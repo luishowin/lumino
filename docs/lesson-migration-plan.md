@@ -1,3 +1,5 @@
+> **Historical / superseded (4 December 2026):** This document records the legacy story-player migration. It does not prescribe the active product direction. See [PRODUCT_SPEC.md](PRODUCT_SPEC.md). The original prototype and documentation are preserved on [archive/legacy-prototype-2026-12-04](https://github.com/luishowin/lumino/tree/archive/legacy-prototype-2026-12-04).
+
 # Story lesson migration
 
 The current player builds a teaching screen followed by three-choice questions. Starter records carry learn/ex/apply/recall fields. Motion groups lessons and six questions under four skills. The mock Practise tutor also consumes starter material. The v4 save contains completions, raw best scores, dated answer events, boosts and rewards. The current card is local to a session.

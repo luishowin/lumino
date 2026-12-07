@@ -35,12 +35,14 @@ const list = (items, tag = 'ul') => `<${tag}>${items.map(s => `<li>${esc(s)}</li
 const formula = s => s ? `<div class="ex">${esc(s)}</div>` : '';
 const button = (action, label) => `<button type="button" class="textbtn" data-action="${action}">${label}</button>`;
 
-export function mountStory(node, lesson, session, { person, dialogue, profile, hint, switchTutor, answer, activity, exit, finish, drawGraph }) {
+export function mountStory(node, lesson, session, { person, dialogue, profile, hint, switchTutor, answer, activity, exit, finish, drawGraph, sceneContext, returnToPlayground }) {
   node.innerHTML = `<header class="topline">${button('exit', '× Exit lesson')}<span data-position></span></header>
+    ${returnToPlayground ? `<div>${button('playground', 'Back to playground')}<p class="muted">${esc(sceneContext)}</p></div>` : ''}
     <div class="bars" aria-hidden="true">${sections.map(() => '<i><b></b></i>').join('')}</div>
     <article class="lesson-card story-page" data-page></article><div data-guide></div>
     <div class="story-nav"><button class="btn secondary" data-action="back">Back</button><button class="btn" data-action="next">Next</button></div>
     <p class="story-status" role="status" aria-live="polite"></p><span class="sr" data-announcement aria-live="polite"></span>`;
+  node.querySelector('[data-action=playground]')?.addEventListener('click', returnToPlayground);
   const page = node.querySelector('[data-page]');
   const status = node.querySelector('[role=status]');
   const announcement = node.querySelector('[data-announcement]');

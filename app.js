@@ -1,5 +1,7 @@
 import { mountOnboarding } from './lumino-app/onboarding.mjs?v=70';
 import { adventureMarkup, mountAdventure } from './adventure/game.mjs?v=59';
+import { mathsLessons } from './lumino-app/maths-scenes.mjs';
+import { mountMaths, playgroundSession } from './lumino-app/maths-playground.mjs';
 import { mountStory, storySession } from './lumino-app/story-lesson.mjs';
 import { LESSONS, RIVALS, TROPHIES, TUTORS, TUTOR_HELP } from './lumino-app/content.mjs?v=59';
 import { LEVELS, SUBJECTS, subjectById, topicById } from './lumino-app/curriculum.mjs?v=34';
@@ -441,13 +443,64 @@ function lesson(sid, options = {}) {
   if (options.skill && practice) {
     session.cards = session.cards.filter(card => [0, 5, 6].includes(card.section));
   }
+  const maths = !practice && mathsLessons[content.id];
+  const playground = maths && playgroundSession(maths);
+  const exit = fromOffer ? welcome : () => home(returnTab);
   let finished = false;
+  let sceneContext;
+
+  function finish(correct, questionCount) {
+    if (finished) return;
+    finished = true;
+    const today = localDay();
+    const newDay = state.lastDay !== today;
+    const result = completeLesson(state, sid, correct, welcomeReward, today, {
+      lessonId: content.id, multiplier, practice, questionCount,
+    });
+    persist();
+    if (!maths) {
+      results({ ...result, questionCount, returnTab });
+      return;
+    }
+    const route = roadmapBands(subject).flatMap(band => band.nodes.filter(node => node.type === 'lesson'));
+    const next = route[route.findIndex(item => item.id === content.id) + 1];
+    const page = screen('Lesson complete', `<div class="math-celebration results-summary">
+      ${spr('star', 6)}<p>${result.gain ? '+' + result.gain + ' XP' : 'Practice saved'}</p>
+      ${newDay ? `<p>${spr('flame', 4)} ${currentStreak(state)}-day streak</p>` : ''}
+      ${result.claimed ? '<p>You earned a streak recharge.</p>' : ''}</div>
+      <button class="btn block" data-next-maths>${next ? 'Next lesson' : 'Back to Maths'}</button>`, {
+      back: () => home(returnTab), backLabel: 'Back to Maths',
+    });
+    click(page, '[data-next-maths]', () => next ? lesson(sid, { content: next.content, returnTab }) : home(returnTab));
+  }
+
+  function showMaths() {
+    const node = mount('<section class="screen math-lesson" aria-label="Maths lesson"></section>');
+    dispose = mountMaths(node, maths, content, playground, {
+      tutorName: tutor().name,
+      reduceMotion, exit,
+      advance(phase) { playground.phase = phase; showMaths(); },
+      structured(description) { sceneContext = description; show(); },
+      answer(choice, right) {
+        const topicId = content.topicId ?? subject.starterTopic;
+        recordAnswer(state, {
+          questionId: content.id + '-playground-transfer', subject: sid, topicId, skillTag: topicId,
+          subtopicId: topicId, givenAnswer: maths.check[1][choice], right,
+        });
+        playground.firstRight = right;
+        persist();
+      },
+      finish: () => finish(Number(playground.firstRight), 1),
+    });
+    focusHeading(node);
+  }
+
   function show() {
     const node = mount('<section class="screen lesson-story" aria-label="Lesson"></section>');
     dispose = mountStory(node, content, session, {
       person: tutor(), dialogue: tutorDialogue, profile: state.profile, drawGraph: drawDistanceGraph,
       hint: content.kind === 'introduction' ? content.concept[0].tutorLine : skill?.hints[tutor().id] ?? TUTOR_HELP[sid][tutor().id][0],
-      exit: fromOffer ? welcome : () => home(returnTab),
+      exit, sceneContext, returnToPlayground: maths ? showMaths : undefined,
       switchTutor() {
         state.tutor = tutor().id === 'linda' ? 'charles' : 'linda';
         persist();
@@ -466,18 +519,11 @@ function lesson(sid, options = {}) {
         });
         persist();
       },
-      finish(correct, questionCount) {
-        if (finished) return;
-        finished = true;
-        const result = completeLesson(state, sid, correct, welcomeReward, localDay(), {
-          lessonId: content.id, multiplier, practice, questionCount,
-        });
-        persist();
-        results({ ...result, questionCount, returnTab });
-      },
+      finish,
     });
   }
-  show();
+  if (maths) showMaths();
+  else show();
 }
 
 function weekRow() {

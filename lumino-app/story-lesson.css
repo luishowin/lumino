@@ -35,3 +35,82 @@
 .balance-controls .btn + .btn { margin-left: .3rem; }
 @media (prefers-reduced-motion: reduce) { .balance-beam { transition: none; } }
 .screen.lesson-story:has(.balance-workshop) .story-page { scroll-padding-block: .5rem; }
+
+.screen.math-lesson { --column: 41rem; gap: .8rem; padding-bottom: calc(1rem + var(--safe-bottom)); }
+.math-card { display: grid; gap: .75rem; align-content: start; padding: clamp(.75rem, 3vw, 1.45rem); }
+.math-card p { margin: 0; }
+.math-heading, .math-tools { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; }
+.math-heading { justify-content: space-between; }
+.math-heading h2 { margin: 0; }
+.math-world {
+  position: relative; isolation: isolate; overflow: hidden; height: clamp(235px, 43vh, 380px);
+  background: repeating-linear-gradient(4deg, #ffffff08 0 1px, transparent 1px 34px), #362921;
+  border: 1px solid #ab8163; border-radius: .7rem;
+}
+.math-zone {
+  position: absolute; display: grid; align-content: start; justify-items: center; padding: .25rem;
+  border: 1px dashed #c6b196; border-radius: .5rem; background: #16120f65; color: #fff0db;
+  font: inherit; font-size: .83rem;
+}
+.math-zone:disabled { opacity: 1; }
+.math-zone[data-zone=left] { margin-top: var(--pan-offset, 0px); }
+.math-zone[data-zone=right] { margin-top: calc(-1 * var(--pan-offset, 0px)); }
+.math-zone:is([data-zone=left], [data-zone=right]) { border-bottom: 4px solid #edcc86; }
+.math-piece {
+  position: absolute; z-index: 2; transform: translate(-50%, -50%); touch-action: none;
+  width: clamp(26px, 8%, 42px); height: clamp(27px, 10%, 45px);
+  display: grid; place-items: center; border: 0; border-radius: 6px; background: transparent;
+  cursor: grab;
+}
+.math-piece::before { content: ''; display: block; width: 75%; height: 68%; border-radius: 4px;
+  background: var(--object, #e08f68); box-shadow: inset 0 -4px #0004, 0 2px 4px #0008; }
+.math-piece[aria-pressed=true], .math-world button:focus-visible { outline: 2px solid #fff39f; outline-offset: 1px; z-index: 3; }
+.math-piece:active { cursor: grabbing; z-index: 4; }
+.math-piece:disabled { opacity: 1; }
+.math-eraser { --object: linear-gradient(105deg, #f6d99c 0 25%, #ee8191 25% 72%, #ea777e 72%); }
+.math-bead { --object: radial-gradient(circle at 34% 25%, #ffdc8c, #de6b24 60%, #842a26); }
+.math-bead::before { width: 52%; height: 50%; border-radius: 50%; }
+.math-lever, .math-stand, .math-cases, .math-cake, .math-bar, .math-pattern, .math-grid {
+  position: absolute; pointer-events: none;
+}
+.math-lever { left: 12%; right: 12%; top: 62%; height: 4px; background: #eac283; transform: rotate(var(--angle, 0deg)); }
+.math-stand { left: 46%; width: 8%; top: 62%; height: 8%; background: #bb977a; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.math-cases { top: 22%; left: 10%; width: 30%; display: flex; gap: .25rem; justify-content: center; margin-top: var(--pan-offset, 0px); }
+.math-cases span { background: #3d9292; box-shadow: inset 0 -3px #0005; border: 1px solid #9cd8d0; border-radius: .4rem; padding: .15rem .5rem; color: white; }
+.math-cake { left: 31%; top: 24%; height: 34%; aspect-ratio: 1; border-radius: 50%; border: 4px solid #d9e7dc;
+  background: repeating-conic-gradient(#fff1 0deg 1.2deg, transparent 1.2deg 90deg),
+    conic-gradient(#ef9b78 0deg, #d66c62 var(--fill), #372c2a var(--fill)); }
+.math-cake.has-small { background: conic-gradient(#ef9b78 0deg, #d66c62 var(--fill), #ad5d56 var(--fill) 330deg, #372c2a 330deg); }
+.math-quarter::before, .math-eighth::before, .math-small::before {
+  --object: linear-gradient(35deg, #f6c797, #d66666); clip-path: polygon(0 100%, 0 4%, 38% 10%, 70% 30%, 92% 62%, 100% 100%); }
+.math-eighth::before { clip-path: polygon(0 100%, 0 10%, 25% 12%, 50% 23%, 72% 43%); }
+.math-small::before { width: 55%; height: 55%; }
+.math-bar { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr); gap: 3px; inset: 28% 32% 42%; }
+.math-bar i, .math-bar b { border-radius: 3px; background: #9a5538; border: 2px outset #af6e50; }
+.math-bar b { background: #201815; border-color: #674d48; }
+.math-chocolate { --object: #ad6445; }
+.math-chocolate[data-size="2"]::before { background: linear-gradient(90deg, #ad6445 48%, #543021 49% 51%, #ad6445 52%); }
+.math-pattern { display: grid; gap: 2px; inset: 23% 17% auto; }
+.math-pattern > div { display: flex; justify-content: center; gap: 3px; height: 8px; }
+.math-end { --object: #f0bc61; }
+.math-motif { --object: #78c5ce; }
+.math-pattern i { border-radius: 2px; width: 18px; background: var(--object); }
+.math-pattern .math-motif { width: 30px; background: repeating-linear-gradient(90deg, #78c5ce 0 8px, #2e544d 8px 10px); }
+.math-grid { inset: 20% 25% 40%; background-color: #b59875;
+  background-image: linear-gradient(to right, #34271f 1px, transparent 1px), linear-gradient(to bottom, #34271f 1px, transparent 1px);
+  background-size: calc(100% / var(--wide)) calc(100% / var(--tall)); border: 1px solid #34271f; }
+.math-paver { --object: linear-gradient(145deg, #d2aa8b, #aa775a); }
+.math-tools label { display: inline-flex; gap: .5rem; align-items: center; }
+.math-next fieldset { display: grid; gap: .4rem; border: 0; padding: 0; margin: 0; }
+.math-next legend { margin-bottom: .4rem; }
+.math-reading { color: var(--mint); min-height: 1.5em; }
+.math-tutor { align-self: end; max-width: 100%; padding: .55rem .7rem; background: var(--surface2); border-radius: .5rem; }
+.math-tutor summary { cursor: pointer; }
+.math-tutor form { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; margin-block: .5rem; }
+.math-tutor label { display: grid; gap: .3rem; }
+.math-tutor input { font: inherit; padding: .5rem; max-width: 100%; }
+.math-world.is-solved { border-color: var(--mint); box-shadow: inset 0 0 0 2px var(--mint); }
+.math-world.is-solved, .math-celebration { animation: maths-confirm .4s ease-out both; }
+@keyframes maths-confirm { from { filter: brightness(1.45); } to { filter: brightness(1); } }
+@media (prefers-reduced-motion: reduce) { .math-world.is-solved, .math-celebration { animation: none; } }
+.reduce-motion :is(.math-world.is-solved, .math-celebration) { animation: none; }

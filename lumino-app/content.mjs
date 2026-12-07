@@ -1,5 +1,5 @@
 export const TUTORS = [
- {id:'linda',name:'Linda',tag:'Clear and structured',hi:'I like things clear and in order.'},
+ {id:'linda',name:'Lizzie',tag:'Clear and structured',hi:'I like things clear and in order.'},
  {id:'charles',name:'Charles',tag:'Relaxed and practical',hi:'I like to keep things relaxed and practical.'}
 ];
 export { starters as LESSONS } from './lessons/index.mjs';

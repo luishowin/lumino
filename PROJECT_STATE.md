@@ -1,14 +1,14 @@
 # LUTOS Learn — project state
 
-**Last updated:** 4 December 2026  
-**Phase:** Product pivot documented; implementation pending  
+**Last updated:** 7 December 2026  
+**Phase:** First Mathematics playground implemented on the feature branch  
 **Canonical requirements:** [PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md)
 
 ## Confirmed repository baseline
 
 - Default branch: `main`. The former `game-first` branch was at the same pre-pivot commit when inspected.
 - Archived snapshot: [archive/legacy-prototype-2026-12-04](https://github.com/luishowin/lumino/tree/archive/legacy-prototype-2026-12-04), verified at `15bbadff3d61413808d2c0253b9be2bd4a435ca5`.
-- The root HTML/CSS/JS, `lumino-app/`, `adventure/`, `tutor/`, assets, manifest, service worker and tests remain the legacy implementation.
+- The root HTML/CSS/JS, `lumino-app/`, `adventure/`, `tutor/`, assets, manifest, service worker and tests formed the starting point for this branch.
 - Previous documentation records 32 playable story lessons, five subject roadmaps, local progress, scripted tutors, Cart Workshop, landscape trails and offline capability. Historical tests and educational review gaps are preserved in the [previous project state](https://github.com/luishowin/lumino/blob/archive/legacy-prototype-2026-12-04/PROJECT_STATE.md).
 - The existing curriculum workbook is described in previous docs but is private and was not inspected. Curriculum research for the new international framework is not complete.
 
@@ -21,22 +21,22 @@
 | Archive of committed prototype | Created and verified |
 | Canonical specification v2.0 | Documented |
 | International curriculum source matrix | Planned; starting sources and schema documented |
-| New experience runtime / Balance Workshop | Not implemented |
+| Balance Workshop | Integrated into the first Linear Equations lesson |
 | Physics / Chemistry / Biology / English new demos | Not implemented; legacy Cart Workshop is a reuse candidate |
 | New design, motion and sound systems | Planned |
 | Accessibility target and test plan | Specified; conformance not verified |
 | Attention/learning pilot | Planned; no efficacy findings |
 | Investor-ready Christmas MVP | Target, not delivered |
 
-The public legacy application may still be available at [lumino-app/](https://luishowin.github.io/lumino/lumino-app/). Its live availability was not checked in this documentation change. No runtime edits, deployment, code execution or browser tests were performed.
+## Changes on the feature branch
 
-## Next implementation sequence
+- Open Mathematics → Linear equations → Introduction to Linear equations. In Playground, learners add or remove weights, undo a move or reset. Challenge asks for a prediction and matching moves. The existing lesson cards connect those moves to equations and a graded quiz. The lesson keeps its original ID and progress history.
+- The introduction now uses illustrated sandpit, wooden block, brick and balance scenes to explain learning through play. The public website describes the approach and links three research sources. The tutor picker shows Lizzie and Charles, with a matching Charles portrait across the picker and dialogue. Dialogue boxes use the shared panel style without the edge stripe.
+- Learn and Practise share a top-left subject dropdown with subject icons, a selected checkmark, keyboard navigation and a focus outline that follows the angled corner. Switching subjects preserves the current tab.
+- All five roadmaps display full-height seasonal park strips with transitions sampled from adjoining artwork. The playground footer, seasonal scenery and new lesson assets are included in offline cache `lumino-v76`.
 
-1. Confirm scope, age-band interpretation, team ownership and review capacity by the proposed 7 December gate.
-2. Pull current documentation, preserve any local changes, run `npm run check` and `npm test`; log baseline.
-3. Build accessible interaction-first Mathematics vertical slice with model, reset, challenge, study and transfer.
-4. Validate scientific model, usability and device performance. Add Physics as second flagship; implement shared primitives only as needed.
-5. Build remaining subject demos, conduct curriculum mapping, polish, accessibility and formative research.
-6. Freeze scope, prepare and deploy investor release after checks. Record actual coverage, test evidence, unresolved limitations and rollback.
+## Verification and next steps
 
-Full details, acceptance criteria, dates and contingencies are in the canonical specification. The historical story lesson migration document is no longer an active product requirement.
+`npm run check` validates 32 story entries and their offline declarations. `npm test` covers the balance model and lesson flow alongside progress, roadmap, practice and installation behaviour. Verify the dropdown, seasonal seams, touch controls and offline reload on devices before release.
+
+Review the maths lesson with learners, then build the Physics, Chemistry, Biology and English playgrounds. Curriculum mapping, accessibility testing and the learning pilot remain open. See the [product specification](docs/PRODUCT_SPEC.md) for the release criteria.

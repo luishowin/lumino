@@ -321,7 +321,7 @@ export function mountAdventure(root, firstId, {
     if (backdrop.complete && backdrop.naturalWidth) {
       const width = Math.max(viewWidth + 245, (HEIGHT + 15) * backdrop.width / backdrop.height);
       const height = width * backdrop.height / backdrop.width;
-      ctx.drawImage(backdrop, Math.round(-pan * (width - viewWidth)), 0, Math.ceil(width), Math.ceil(height));
+      ctx.drawImage(backdrop, Math.round(-pan * (width - viewWidth)), Math.round((HEIGHT - height) / 2), Math.ceil(width), Math.ceil(height));
     }
     if (dim) {
       ctx.fillStyle = '#111c2b82';

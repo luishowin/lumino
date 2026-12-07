@@ -8,9 +8,10 @@ const sandbox = (id, title) => ({ type: 'sandbox', id, title });
 const cart = game(CART_ID, 'Cart Workshop');
 const relay = game('trail-desert', 'Desert canyon relay');
 
+const parkSeasons = ['spring', 'summer', 'autumn', 'winter'];
+
 const routes = {
   physics: {
-    scenes: ['jungle-canyon', 'mountain-forest'],
     topics: [
       { id: 'speed-and-velocity', name: 'Motion', subtitle: 'Speed, distance and time', introSubtitle: 'Motion: speed, distance and time',
         groups: MOTION_SKILLS.map(skill => ({ lessons: skill.lessons,
@@ -21,7 +22,6 @@ const routes = {
     ],
   },
   math: {
-    scenes: ['terraced-valley', 'sunset-valley'],
     topics: [
       { id: 'simple-equations', name: 'Linear equations', starter: true, activities: [game('trail-rice', 'Rice Fields crossing')] },
       { id: 'fractions', subtitle: 'Parts of a whole', sandbox: sandbox('fraction-workshop', 'Fraction workshop') },
@@ -30,7 +30,6 @@ const routes = {
     ],
   },
   chemistry: {
-    scenes: ['temple-ruins', 'jungle-canyon'],
     topics: [
       { id: 'physical-and-chemical-change', starter: true, activities: [game('trail-city', 'City trail')] },
       { id: 'the-periodic-table', subtitle: 'Groups and periods', sandbox: sandbox('elements-workshop', 'Elements workshop') },
@@ -39,7 +38,6 @@ const routes = {
     ],
   },
   biology: {
-    scenes: ['mountain-forest', 'terraced-valley'],
     topics: [
       { id: 'photosynthesis', starter: true, activities: [game('trail-rainforest', 'Rainforest trail')], sandbox: sandbox('biology-lab', 'Biology Lab') },
       { id: 'cell-structure', subtitle: 'Plant and animal cells', sandbox: sandbox('cell-workshop', 'Cell workshop') },
@@ -48,7 +46,6 @@ const routes = {
     ],
   },
   english: {
-    scenes: ['sunset-temple', 'temple-ruins'],
     topics: [
       { id: 'paragraph-structure', name: 'Paragraphs and opening sentences', starter: true, activities: [game('trail-wheat', 'Wheat Fields trail')] },
       { id: 'making-inferences', subtitle: 'Reading for clues', sandbox: sandbox('clue-workshop', 'Clue workshop') },
@@ -59,7 +56,7 @@ const routes = {
 };
 
 export function roadmapBands(subject) {
-  const { topics, scenes } = routes[subject.id];
+  const { topics } = routes[subject.id];
   return topics.map((topic, index) => {
     const name = topic.name ?? topicById(subject, topic.id).name;
     const starter = starters[subject.id];
@@ -78,7 +75,7 @@ export function roadmapBands(subject) {
     }
     nodes.push(...(topic.activities ?? []), topic.sandbox ?? sandbox(topic.id + '-sandbox', name + ' Sandbox'));
     if (index === topics.length - 1) nodes.push({ type: 'end', id: subject.id + '-end', title: 'More topics coming up!' });
-    return { id: topic.id, level: LEVELS[index], name, subtitle, scene: scenes[index % scenes.length], nodes };
+    return { id: topic.id, level: LEVELS[index], name, subtitle, scene: parkSeasons[index % parkSeasons.length], nodes };
   });
 }
 
@@ -122,7 +119,9 @@ export function mapMarkup(subject, bands, state, current) {
     <svg class="roadmap-route" aria-hidden="true"></svg>
     ${bands.map((band, index) => {
       const suggested = placement?.levels[placement.topicId] === band.level.id;
-      return `<section class="map-band" style="--scene:url('../assets/roadmaps/${band.scene}.webp')" aria-label="Topic ${index + 1} · ${band.name}" ${suggested ? 'data-placement' : ''}>
+      const next = bands[index + 1];
+      const seam = next ? ";--seam:url('../assets/parks/" + band.scene + '-' + next.scene + ".webp')" : '';
+      return `<section class="map-band" style="--scene:url('../assets/parks/${band.scene}.webp')${seam}" aria-label="Topic ${index + 1} · ${band.name}" ${suggested ? 'data-placement' : ''}>
         <header class="map-band-heading">${chapterLevel(band.level.name)}
         <h3 class="chapter-title">${band.name}</h3><p><span>Topic ${index + 1} · ${band.subtitle}</span>${suggested ? '<span class="placement-chip">Your level</span>' : ''}</p></header>
         <ol class="map-nodes">${band.nodes.map(item => nodeMarkup(item, stop++ % 2 ? 'right' : 'left', state, current, subject.name)).join('')}</ol></section>`;

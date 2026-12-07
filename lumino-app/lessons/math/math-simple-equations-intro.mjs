@@ -7,6 +7,7 @@ export default {
   "title": "Introduction to Linear equations",
   "estimatedMinutes": 4,
   "intro": {
+    "activityId": "balance-workshop",
     "hook": "Three identical tickets and a 2-shilling fee cost 17 shillings. How can you recover one ticket’s price?",
     "tutorLine": "Undo the fixed fee first."
   },
@@ -31,8 +32,9 @@ export default {
   "concept": [
     {
       "title": "Keep both sides equal",
-      "body": "Doing the same reversible operation to both sides preserves the solutions.",
+      "body": "Taking the same weight off each pan keeps the beam level. Subtracting the same number from both sides of an equation preserves its solutions.",
       "alt": "Picture taking equal weights off both sides of balanced scales.",
+      "math": "x + 3 − 3 = 9 − 3, so x = 6",
       "tutorLine": "Check the original total."
     }
   ],

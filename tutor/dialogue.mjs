@@ -1,6 +1,6 @@
 export const tutors = {
   linda: {
-    name: 'Linda',
+    name: 'Lizzie',
     style: 'Clear and structured',
     welcome: 'We’ll examine each idea, put it to work in a challenge, and check what you remember.',
     lessons: {

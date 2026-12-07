@@ -86,9 +86,9 @@ export function suggestionsFor(subject) {
   return [`Quiz me on ${starter.name}`, `Explain ${other.name} simply`, 'Give me a hard question'];
 }
 
-export function practiseHomeMarkup({ tabs, subject, tutor, mistakes, sessions, suggestions, guided, guidedNote }) {
+export function practiseHomeMarkup({ subject, tutor, mistakes, sessions, suggestions, guided, guidedNote }) {
   const recent = sessions.slice(0, 4);
-  return `${tabs}
+  return `
   <div class="practise-home">
     <section class="pr-hero" data-tutor="${tutor.id}" aria-labelledby="practice-title">
       <div class="pr-portrait" aria-hidden="true"></div>

@@ -1,5 +1,5 @@
 /* Layout: full-bleed 100dvh story. Progress bars on top, headline and slide visual in the middle,
-   tutor bust standing behind a dialogue panel, fine-print hint, then the grass running under the home indicator. */
+   tutor bust standing behind a dialogue panel, fine-print hint, then the playground along the bottom edge. */
 :host{
   color-scheme:dark;
   --bg:#0A141C; --surface:#14232E; --surface2:#1B2F3D; --line:#2A4152;
@@ -29,14 +29,15 @@ button{font:inherit;color:inherit}
   touch-action:manipulation;
 }
 .story img,.story canvas{pointer-events:none;-webkit-user-drag:none}
-.specks{position:absolute;inset:0;pointer-events:none}
-.specks::before{content:"";position:absolute;left:0;top:0;width:4px;height:4px;background:transparent;
-  box-shadow:
-    8vw 14dvh 0 0 rgba(234,244,238,.10),88vw 9dvh 0 0 rgba(234,244,238,.08),22vw 31dvh 0 0 rgba(234,244,238,.07),
-    71vw 26dvh 0 0 rgba(234,244,238,.12),47vw 18dvh 0 0 rgba(234,244,238,.06),93vw 44dvh 0 0 rgba(234,244,238,.09),
-    5vw 52dvh 0 0 rgba(234,244,238,.08),36vw 61dvh 0 0 rgba(234,244,238,.06),82vw 66dvh 0 0 rgba(234,244,238,.10),
-    14vw 78dvh 0 0 rgba(234,244,238,.07),60vw 8dvh 0 0 rgba(234,244,238,.09),55vw 47dvh 0 0 rgba(234,244,238,.05)}
-
+.park-backdrop{
+  position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgb(10 20 28 / .81),rgb(10 20 28 / .53) 46%,rgb(10 20 28 / .75)),
+    var(--park,url("../assets/parks/spring.webp")) center 43% / min(100%,44rem) auto no-repeat;
+  mask-image:linear-gradient(90deg,transparent,black max(4%,calc(50% - 15rem)),black min(96%,calc(50% + 15rem)),transparent)
+}
+.story[data-season="summer"]{--park:url("../assets/parks/summer.webp")}
+.story[data-season="autumn"]{--park:url("../assets/parks/autumn.webp")}
+.story[data-season="winter"]{--park:url("../assets/parks/winter.webp")}
 .top{flex:none;position:relative;z-index:3;
   padding:calc(env(safe-area-inset-top,0px) + 10px) max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px))}
 .bars{display:flex;gap:4px;max-width:30rem;margin:0 auto}
@@ -62,7 +63,7 @@ button{font:inherit;color:inherit}
 .pose-explaining{background-position:100% 0}
 .pose-thinking{background-position:0 100%}
 .pose-encouraging{background-position:100% 100%}
-.panel{position:relative;z-index:2;clip-path:var(--snip);padding:.8rem 1.25rem 1.15rem 1.05rem;border-left:.25rem solid var(--mint);
+.panel{position:relative;z-index:2;clip-path:var(--snip);padding:.8rem 1.25rem 1.15rem 1.05rem;
   background:linear-gradient(120deg,rgb(35 66 69 / .97),rgb(20 35 46 / .97) 70%)}
 .who{display:block;font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mint)}
 .panel p{margin-top:.25rem;font-size:.975rem;line-height:1.45}
@@ -70,39 +71,25 @@ button{font:inherit;color:inherit}
 /* ---------- hint + ground ---------- */
 .hint{flex:none;text-align:center;font-size:.75rem;line-height:1.3;color:var(--muted);padding:.6rem 0 .7rem;min-height:2.1rem}
 .story.is-held .hint{color:var(--mint);font-weight:600}
-.ground{flex:none;position:relative;z-index:2;--g:clamp(36px,10dvh,82px);
-  height:calc(var(--g) + env(safe-area-inset-bottom,0px));
-  background:url("../assets/lumino-grass-soil.webp") left top / auto var(--g) repeat-x,var(--soil);image-rendering:pixelated}
+.ground{
+  --scene-width:clamp(34rem,100vw,64rem);
+  --scene-height:calc(var(--scene-width) * 90 / 1086);
+  flex:none;height:var(--scene-height);overflow:hidden;
+  margin-bottom:env(safe-area-inset-bottom,0px);
+  background:url("../assets/onboarding/grass.webp") center bottom / auto 100% repeat-x;
+  image-rendering:pixelated;pointer-events:none
+}
+.ground::before{
+  content:"";display:block;width:min(100%,var(--scene-width));height:100%;margin:auto;
+  background:var(--bg) url("../assets/onboarding/playground.webp") center bottom / auto 100% no-repeat
+}
 
-/* ---------- slide visuals ---------- */
-.steps{list-style:none;margin:.3rem 0 0;padding:0;display:grid;gap:.95rem}
-.steps li{display:flex;gap:.85rem;align-items:flex-start;opacity:0;animation:fall .6s cubic-bezier(.3,1.25,.55,1) both}
-.steps li:nth-child(1){animation-delay:.15s}.steps li:nth-child(2){animation-delay:.5s}.steps li:nth-child(3){animation-delay:.85s}
-.num{flex:none;display:grid;place-items:center;width:2.125rem;height:2.125rem;background:var(--mint);color:#06131A;font-family:var(--serif);font-size:1.2rem;clip-path:var(--snip-s)}
-.steps h2{font-family:var(--serif);font-size:1.2rem;line-height:1.2;font-weight:400}
-.steps p{color:var(--muted);font-size:.9375rem;line-height:1.4}
-
-.cast{display:flex;align-items:flex-end;justify-content:flex-start;gap:1.6rem;padding-top:.4rem}
-.bob{animation:bob 1s steps(2,end) infinite}
-canvas.px{image-rendering:pixelated;display:block}
+/* Keep each play vignette in the original story column. */
+.play-scene{display:block;width:100%;height:auto;max-height:25dvh;object-fit:contain;image-rendering:pixelated}
 
 .ex{width:fit-content;background:var(--surface);padding:.7rem 1.1rem;clip-path:var(--snip);font:1.3rem/1.55 var(--serif);color:var(--mint)}
 .ex span{display:block;opacity:0;animation:enter .4s var(--ease) both}
 .ex span:nth-child(2){animation-delay:.7s}.ex span:nth-child(3){animation-delay:1.4s}.ex span:nth-child(1){animation-delay:.1s}
-.blocks{display:flex;align-items:flex-end;gap:3px;min-height:92px}
-.blocks i{width:34px;background:var(--mint-d);border-top:6px solid var(--mint);animation:drop .35s steps(4,end) both}
-.blocks i:nth-child(1){height:24px}.blocks i:nth-child(2){height:40px;animation-delay:.15s}.blocks i:nth-child(3){height:56px;animation-delay:.3s}
-.blocks i:nth-child(4){height:72px;animation-delay:.45s}.blocks i:nth-child(5){height:88px;animation-delay:.6s}
-
-.sandbox{position:relative;height:124px;width:100%;max-width:23rem;background:var(--surface);clip-path:var(--snip);overflow:hidden;animation:enter .45s var(--ease) both}
-.sandbox .land{position:absolute;bottom:0;height:34px;width:33%;background:var(--mint-d);border-top:6px solid var(--mint)}
-.sandbox .land.a{left:0}.sandbox .land.b{right:0}
-.sandbox .plank{position:absolute;bottom:22px;left:33%;width:8.5%;height:12px;background:var(--banana);border-top:3px solid #fff3a0;animation:drop .35s steps(4,end) both}
-.sandbox .plank:nth-of-type(1){left:33%;animation-delay:.5s}.sandbox .plank:nth-of-type(2){left:41.5%;animation-delay:.9s}
-.sandbox .plank:nth-of-type(3){left:50%;animation-delay:1.3s}.sandbox .plank:nth-of-type(4){left:58.5%;animation-delay:1.7s}
-.sandbox .hero{position:absolute;bottom:34px;left:8%;animation:walk 1.9s steps(9,end) 2.4s both}
-.sandbox .goal{position:absolute;bottom:34px;right:9%}
-@keyframes walk{to{left:72%}}
 .icons{display:flex;align-items:flex-end;gap:1.1rem}
 .icons img{display:block;image-rendering:pixelated;object-fit:contain;animation:pop .3s steps(3,end) both}
 .icons img:nth-child(2){animation-delay:.2s}.icons img:nth-child(3){animation-delay:.4s}
@@ -116,7 +103,7 @@ canvas.px{image-rendering:pixelated;display:block}
 .pick[aria-pressed="true"]::before{background:var(--surface2)}
 .pick:nth-child(2){animation-delay:.1s}
 .thumb{flex:none;width:3rem;height:3rem;background-size:300% 100%;background-position:0 0;background-repeat:no-repeat;image-rendering:pixelated;background-color:#10232d}
-.thumb.charles{background-image:url("../tutor/assets/charles.webp")}
+.thumb.charles{background-image:url("../tutor/assets/charles-avatar.webp");background-size:cover}
 .thumb.linda{background-image:url("../tutor/assets/linda.webp")}
 .pick b{display:block;font-weight:600}
 .pick small{display:block;color:var(--muted);font-size:.8125rem}
@@ -181,4 +168,10 @@ canvas.px{image-rendering:pixelated;display:block}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0ms!important}
   .bob{animation:none!important}
+}
+
+@media (max-height:660px){
+  .slide-top{gap:.55rem;padding-top:.65rem}
+  .play-scene{max-height:19dvh}
+  .slide .portrait{--pw:clamp(4rem,18dvh,7rem)}
 }

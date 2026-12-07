@@ -59,17 +59,3 @@ export function spr(name,scale,tone,cls){return '<span class="sprite '+(cls||'')
 export function uiIcon(id) {
   return `<img class="ui-icon" src="${iconURL(id)}" alt="">`;
 }
-
-export function drawSky(){
-  var c=document.getElementById('sky'),W=320,H=180;c.width=W;c.height=H;
-  var x=c.getContext('2d');
-  ['#08111A','#0A1620','#0C1B27','#0F2230','#12293A','#163244'].forEach(function(b,i){x.fillStyle=b;x.fillRect(0,Math.floor(i*H/6),W,Math.ceil(H/6)+1)});
-  var s=7;function rnd(){s=(s*16807)%2147483647;return s/2147483647}
-  for(var i=0;i<90;i++){x.globalAlpha=.3+rnd()*.6;x.fillStyle=rnd()>.85?'#FFE135':'#CFE9FF';x.fillRect(Math.floor(rnd()*W),Math.floor(rnd()*H*.55),1,1)}
-  x.globalAlpha=1;
-  // small round moon, drawn as a pixel disc
-  x.fillStyle='#DCEBE6';
-  [[2,0,4],[1,1,6],[0,2,8],[0,3,8],[0,4,8],[0,5,8],[1,6,6],[2,7,4]].forEach(function(r){x.fillRect(262+r[0],22+r[1],r[2],1)});
-  x.fillStyle='#B9CFC9';x.fillRect(265,25,2,2);x.fillRect(263,28,1,1);
-  [['#0E2430',122,.03,12],['#0B1B26',144,.045,9]].forEach(function(l,li){x.fillStyle=l[0];for(var i=0;i<W;i++){var y=Math.floor(l[1]+Math.sin(i*l[2]+li*2)*l[3]+Math.sin(i*l[2]*2.3)*l[3]*.4);x.fillRect(i,y,1,H-y)}});
-}

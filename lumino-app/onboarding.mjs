@@ -2,9 +2,9 @@ export function mountOnboarding(host, preferences, { onTutor, onSubject, onLevel
   const controller = new AbortController();
   const { signal } = controller;
   const root = host.attachShadow({ mode: 'open' });
-  root.innerHTML = `<link rel="stylesheet" href="./onboarding.css?v=44">
+  root.innerHTML = `<link rel="stylesheet" href="./onboarding.css?v=70">
 <div class="story" id="story" role="region" aria-label="Welcome to Lumino">
-  <div class="specks" aria-hidden="true"></div>
+  <div class="park-backdrop" aria-hidden="true"></div>
   <div class="top"><div class="bars" id="bars" aria-hidden="true"></div></div>
   <div class="col" id="col">
     <div class="slide" id="slide"></div>
@@ -13,7 +13,7 @@ export function mountOnboarding(host, preferences, { onTutor, onSubject, onLevel
   <div class="ground" aria-hidden="true"></div>
 </div>
 <section class="flow" id="flow" hidden aria-label="Set up your learning">
-  <div class="specks" aria-hidden="true"></div>
+  <div class="park-backdrop" aria-hidden="true"></div>
   <div class="fl-top"><button class="back" id="flback" type="button" aria-label="Back">←</button></div>
   <div class="fl-body" id="flbody"></div>
   <div class="fl-foot" id="flfoot"></div>
@@ -33,46 +33,39 @@ export function mountOnboarding(host, preferences, { onTutor, onSubject, onLevel
     english:["Reading short texts and writing clear sentences.","Paragraphs, spelling, punctuation and comprehension.","Summaries, descriptive and argument writing, language effects.","Exam-style reading and writing: analysis, evidence and persuasion."]
   };
   var TUTORS={
-    charles:{name:'Charles',tag:'Relaxed and practical',stay:'Glad to stay. I like to keep things relaxed and practical.',end:'Build a streak, earn trophies and see how your XP compares in the sample league. I’ll keep it relaxed and practical.'},
-    linda:{name:'Linda',tag:'Clear and structured',stay:'Happy to take over. I like things clear and in order.',end:'Build a streak, earn trophies and see how your XP compares in the sample league. I’ll keep everything clear and in order.'}
+    charles:{name:'Charles',tag:'Relaxed and practical',stay:'I’m in. Bring me the move that surprised you and we’ll figure it out together.',end:'Pick a subject and find your first lesson on the map. If you start with maths, see how many different ways you can balance those pans.'},
+    linda:{name:'Lizzie',tag:'Clear and structured',stay:'Hi, I’m Lizzie. Show me what you tried first. We can work through what happened from there.',end:'Choose a subject and we’ll open your map. In the maths playground, try changing just one pan first. I’m curious what you’ll notice.'}
   };
-  var P={'.':null,h:'#1B1311',s:'#8A5230',b:'#2A1C16',m:'#6AF4BF',y:'#FFE135',p:'#2B3F52',k:'#0C1217',Y:'#C9AC00',e:'#1B1311'};
-  var SP={
-    hero:['..hhhhhh..','.hhhhhhhh.','.hssssssh.','.hsessesh.','.hssssssh.','..mmmmmm..','.smmmmmms.','.smyyyyms.','.smmmmmms.','..pppppp..','..pp..pp..','..kk..kk..'],
-    lantern:['..kk..','.kkkk.','kyyyyk','kyYYyk','kyyyyk','kyYYyk','kyyyyk','.kkkk.','..kk..']
-  };
-  function sprite(name,scale){
-    var rows=SP[name],w=Math.max.apply(null,rows.map(function(r){return r.length}));
-    var c=document.createElement('canvas');c.width=w;c.height=rows.length;c.className='px';
-    c.style.width=w*scale+'px';c.style.height=rows.length*scale+'px';c.setAttribute('aria-hidden','true');
-    var x=c.getContext('2d');
-    rows.forEach(function(r,y){for(var i=0;i<r.length;i++){var col=P[r[i]];if(col){x.fillStyle=col;x.fillRect(i,y,1,1)}}});
-    return c;
+  function scene(file, description, height) {
+    return '<img class="play-scene" src="../assets/onboarding/'+file+'.webp" width="480" height="'+height+'" alt="'+description+'">';
   }
   function img(n,w,h){return '<img src="'+ICONS[n]+'" alt="" width="'+w+'" height="'+h+'">'}
 
-  var steps='<ol class="steps">'+
-    '<li><span class="num" aria-hidden="true">1</span><div><h2>Learn the idea</h2><p>A short, clear explanation from your tutor.</p></div></li>'+
-    '<li><span class="num" aria-hidden="true">2</span><div><h2>Put it to work</h2><p>Apply what you learned to a challenge in your subject.</p></div></li>'+
-    '<li><span class="num" aria-hidden="true">3</span><div><h2>Lock it in</h2><p>A quick recall check so it sticks.</p></div></li></ol>';
-
-  // Charles introduces Lumino. The selected tutor delivers the final story.
+  // Start with familiar kinds of play, then take the same questions into Lumino.
   var slides=[
-    {head:'Hi, I’m Charles.',pose:'greeting',dur:6000,say:'I’ll be right next to you while you learn. Give me a minute and I’ll show you how Lumino works.'},
-    {head:'Build your way through this.',pose:'explaining',dur:6500,visual:'<div class="cast"><span data-sprite="hero" class="bob"></span><span data-sprite="lantern"></span></div>',
-      say:'Learn an idea with me, then put it to work. Try a lesson, or explore a trail and build a way across.'},
-    {head:'How you learn here',pose:'thinking',dur:7500,visual:steps,say:'Same three steps every time. Simple on purpose.'},
-    {head:'I explain ideas step by step.',pose:'explaining',dur:5500,visual:'<div class="ex"><span>3x + 5 = 20</span><span>3x = 15</span><span>x = 5</span></div>',
-      say:'Short and clear. If a step doesn’t land, say so and I’ll try another way.'},
-    {head:'We try ideas together.',pose:'thinking',dur:5500,visual:'<div class="blocks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>',
-      say:'We start with a small challenge. I’ll nudge, you do the thinking.'},
-    {head:'Then you play it out.',pose:'explaining',dur:6500,
-      visual:'<div class="sandbox" aria-hidden="true"><div class="land a"></div><div class="land b"></div><i class="plank"></i><i class="plank"></i><i class="plank"></i><i class="plank"></i><span class="hero" data-sprite="hero" data-scale="4"></span><span class="goal" data-sprite="lantern" data-scale="4"></span></div>',
-      say:'Take what you just learned into a sandbox game and use it to solve a problem. Build it, test it, fix it.'},
-    {head:'Then I check what stuck.',pose:'encouraging',dur:5500,visual:'<div class="icons">'+img('star',60,56)+img('star',60,56)+img('star',60,56)+'</div>',
-      say:'A quick recall check locks it in. After that, we go further.'},
+    {head:'Where will the water go?',pose:'greeting',dur:9500,
+      visual:scene('sandpit','Two children dig a channel beside a sandcastle and pour water into it.',204),
+      say:'I’m Charles. See that sandcastle? I’d dig a moat. Where would you dig the channel so the water reaches it?'},
+    {head:'How wide can you build it?',pose:'thinking',dur:9000,
+      visual:scene('wooden-bridge','Two children lay a wooden plank across block pillars to make a bridge.',176),
+      say:'Slide the wooden pillars a little farther apart. The bridge holds. A little farther and… clatter. Where was the last spot that worked?'},
+    {head:'One more brick?',pose:'encouraging',dur:9500,
+      visual:scene('brick-arch','Two children snap small coloured bricks together over the opening of an arch.',182),
+      say:'Suppose your toy car is too tall for that arch. Which bricks would you move so it can get through? You can take it apart as often as you like.'},
+    {season:'summer',head:'Step into a digital playground',pose:'explaining',dur:9500,
+      visual:scene('tip-the-pan','A girl places a cube on the lower pan of a tipping balance.',229)+'<div class="ex"><span>Balance Workshop</span></div>',
+      say:'In Lumino’s maths playground, you get a balance and a pile of weights. Make one pan dip. Can you bring it level again without undoing your move?'},
+    {season:'summer',head:'Can you keep it level?',pose:'thinking',dur:9000,
+      visual:scene('lift-a-weight','A learner lifts a cube from the left pan and watches the beam tilt.',231)+'<div class="ex"><span>One weight off the left.</span><span>What about the right?</span></div>',
+      say:'Pick your next move before you try it. If the beam tips the other way, you’ve found something worth another go.'},
+    {season:'autumn',head:'There’s maths in that move',pose:'explaining',dur:9500,
+      visual:scene('match-the-move','Two hands lift matching weights from opposite pans of a level balance.',223)+'<div class="ex"><span>x + 3 = 9</span><span>x + 2 = 8</span></div>',
+      say:'Take one weight off each side and the beam stays level. After play, the study cards walk through a worked example. Those two equations tell the story of your move.'},
+    {season:'winter',head:'Would it work with new numbers?',pose:'encouraging',dur:9500,
+      visual:scene('mystery-weight','A learner studies a mystery box balanced against a stack of weights.',239)+'<div class="ex"><span>x + 4 = 11</span></div>',
+      say:'Picture the two pans. What would you take off each one to find x? A short quiz gives you fresh problems to see what you can work out on your own.'},
     {gate:true,kind:'choose',head:'Pick your tutor',pose:'explaining'},
-    {gate:true,kind:'final',head:'A little every day',pose:'encouraging',
+    {gate:true,kind:'final',head:'What will you try first?',pose:'encouraging',
       visual:'<div class="icons">'+img('flame',48,58)+img('trophy',60,52)+img('star',56,52)+'</div>'}
   ];
 
@@ -100,9 +93,10 @@ export function mountOnboarding(host, preferences, { onTutor, onSubject, onLevel
 
   function render(){
     var s=slides[S.idx],who='charles',say,top='';
+    story.dataset.season=s.season || 'spring';
     if(s.kind==='choose'){
       who=S.touched?S.tutor:'charles';
-      say=S.touched?TUTORS[S.tutor].stay:'Before we start, do you want to keep going with me, or switch to Linda? You can switch any time during a lesson.';
+      say=S.touched?TUTORS[S.tutor].stay:'Want company while you experiment? Lizzie and I are both here. Choose who comes along. You can switch during a lesson.';
       top=chooseTop();
     }else if(s.kind==='final'){
       who=S.tutor;say=TUTORS[who].end;
@@ -110,7 +104,6 @@ export function mountOnboarding(host, preferences, { onTutor, onSubject, onLevel
     }else{say=s.say;top=s.visual||''}
     slideEl.className='slide'+(!s.visual&&!s.gate?' solo':'');
     slideEl.innerHTML='<div class="slide-top"><h1 class="hd">'+s.head+'</h1>'+top+'</div>'+dialogue(who,s.pose,say);
-    [].forEach.call(slideEl.querySelectorAll('[data-sprite]'),function(n){n.replaceChildren(sprite(n.dataset.sprite,+n.dataset.scale||9))});
     live.textContent='Story '+(S.idx+1)+' of '+slides.length+': '+s.head+' '+say;
     paintHint();paint();
   }
@@ -171,7 +164,7 @@ export function mountOnboarding(host, preferences, { onTutor, onSubject, onLevel
     }else{
       title='Plan is set';
       body='<h1 class="hd">'+title+'</h1><div class="plan"><div class="plan-head"><img class="sub-ic" src="'+subj().img+'" alt=""><div><b>'+subj().name+'</b><small>'+lvl().name+'</small></div></div>'+
-        '<ul><li>Your first lesson is ready.</li><li>Learn the idea, put it to work, then a quick recall check.</li><li>Finish a lesson to start your streak.</li></ul>'+
+        '<ul><li>Your first lesson is ready.</li><li>Follow your roadmap and try the first lesson.</li><li>Finish a lesson to start your streak.</li></ul>'+
         '<div class="plan-tutor"><span class="thumb '+S.tutor+'" aria-hidden="true"></span>With '+t.name+'</div></div>';
       foot='<button type="button" class="cta banana" data-act="start"><img src="'+ICONS.flame+'" alt="">Start now and get a free streak recharge</button><button type="button" class="textbtn" data-act="skip">Skip to home screen</button>';
     }

@@ -85,6 +85,7 @@
 .tutor-choice:has(:focus-visible) { outline: 2px solid var(--lime); outline-offset: 2px; }
 .tutor-choice input { accent-color: var(--lime); margin: 0; }
 .tutor-choice .tutor-portrait { --tutor-size: 3.25rem; }
+.tutor-choice .tutor-portrait--charles { background: #10232d url("./assets/charles-avatar.webp") center / cover no-repeat; animation: none; }
 .tutor-choice-copy { display: grid; gap: .15rem; }
 .tutor-choice-copy span { font-size: .875rem; font-weight: 400; color: var(--muted); }
 
@@ -101,7 +102,6 @@
 .tutor-reply:not(:empty) {
   padding: .85rem 1rem;
   margin-top: .85rem;
-  border-inline-start: 3px solid var(--lime);
   background: #112d37;
   line-height: 1.55;
   overflow-wrap: anywhere;

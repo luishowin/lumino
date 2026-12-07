@@ -11,7 +11,7 @@ LUTOS Learn is an interaction-first educational platform: learners manipulate ta
 - [Archived legacy prototype](https://github.com/luishowin/lumino/tree/archive/legacy-prototype-2026-12-04) — original platformer/story-lesson prototype, frozen at commit `15bbadff3d61413808d2c0253b9be2bd4a435ca5`.
 - [Historical story lesson migration](docs/lesson-migration-plan.md) — superseded product flow; retained as technical history.
 
-The platformer campaign is no longer the product direction. The old runtime remains in place until implementation of the new specification begins. The public demo at [lumino-app](https://luishowin.github.io/lumino/lumino-app/) is the legacy prototype, not the new MVP. The repository name remains lumino; final branding is pending.
+The platformer campaign is no longer the product direction. This branch integrates the first Balance Workshop into the existing Mathematics roadmap. The public demo at [lumino-app](https://luishowin.github.io/lumino/lumino-app/) is the legacy prototype, not the new MVP. The repository name remains lumino; final branding is pending.
 
 ## Run the existing prototype locally
 
@@ -23,7 +23,7 @@ npm test
 npm start
 ```
 
-Open http://localhost:4173/ for the legacy introduction or http://localhost:4173/lumino-app/ for the legacy app. The existing application uses browser-local progress and supports offline operation after a successful initial load. Commands and runtime were not changed by the specification update.
+Open http://localhost:4173/ for the introduction or http://localhost:4173/lumino-app/ for the app. The existing application uses browser-local progress and supports offline operation after a successful initial load. To play the workshop, open Mathematics → Linear equations → Introduction to Linear equations.
 
 ## Development
 

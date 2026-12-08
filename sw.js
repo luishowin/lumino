@@ -1,8 +1,8 @@
-const CACHE = "lumino-v68";
+const CACHE = "lumino-v69";
 const RUNTIME = "lumino-runtime";
 const ASSETS = [
   "./", "./index.html", "./lumino-app/", "./lumino-app/index.html", "./learn.html", "./about.html",
-  "./styles.css", "./landing.css", "./app.js?v=68", "./manifest.webmanifest", "./assets/lumino-icon-192.png?v=46", "./assets/lumino-icon-512.png", "./assets/lumino-maskable.png",
+  "./styles.css", "./landing.css", "./app.js?v=69", "./manifest.webmanifest", "./assets/lumino-icon-192.png?v=46", "./assets/lumino-icon-512.png", "./assets/lumino-maskable.png",
   "./assets/lumino-icon-192-white.png?v=67", "./assets/lumino-icon-512-white.png?v=67", "./assets/lumino-maskable-white.png?v=67", "./assets/lumino-apple-touch-white.png?v=67",
   "./assets/lumino-preview.png?v=47", "./assets/lumino-favicon.png?v=46", "./assets/lumino-fire-hydrant.webp", "./assets/lumino-grass-soil.webp",
   "./assets/lumino-linda.webp?v=19", "./assets/lumino-charles.webp?v=19",
@@ -21,15 +21,15 @@ const ASSETS = [
   "./assets/ui-icons/biology.webp", "./assets/ui-icons/english.webp",
   "./assets/ui-icons/avatar-mint.webp", "./assets/ui-icons/avatar-banana.webp",
   "./assets/ui-icons/avatar-coral.webp", "./assets/ui-icons/avatar-sky.webp",
-  "./lumino-app/onboarding.mjs?v=59", "./lumino-app/onboarding.css?v=44",
+  "./lumino-app/onboarding.mjs?v=69", "./lumino-app/onboarding.css?v=69",
   "./tutor/assets/linda.webp", "./tutor/assets/charles.webp",
-  "./lumino-app/app.css?v=68", "./lumino-app/practise.css?v=5", "./lumino-app/practise.mjs?v=59", "./lumino-app/tutor-client.mjs?v=59", "./lumino-app/content.mjs?v=59", "./lumino-app/curriculum.mjs?v=34",
-  "./lumino-app/pixel-art.mjs?v=31", "./lumino-app/progress.mjs?v=60", "./lumino-app/shortcut.mjs?v=68", "./lumino-app/install-guide.mjs?v=1",
-  "./lumino-app/profile.mjs?v=66", "./lumino-app/guardian-preview.mjs?v=59",
+  "./lumino-app/app.css?v=69", "./lumino-app/practise.css?v=5", "./lumino-app/practise.mjs?v=59", "./lumino-app/tutor-client.mjs?v=59", "./lumino-app/content.mjs?v=59", "./lumino-app/curriculum.mjs?v=34",
+  "./lumino-app/pixel-art.mjs?v=31", "./lumino-app/progress.mjs?v=69", "./lumino-app/shortcut.mjs?v=68", "./lumino-app/install-guide.mjs?v=1",
+  "./lumino-app/profile.mjs?v=69", "./lumino-app/guardian-preview.mjs?v=59",
   "./lumino-app/roadmap.mjs?v=62", "./lumino-app/physics-motion.mjs?v=59", "./lumino-app/cart-workshop.mjs?v=34",
   "./lumino-app/story-lesson.css?v=68",
-  "./lumino-app/story-lesson.mjs?v=68",
-  "./lumino-app/speech.mjs?v=1",
+  "./lumino-app/story-lesson.mjs?v=69",
+  "./lumino-app/speech.mjs?v=1", "./lumino-app/tutor-poses.mjs?v=69",
   "./assets/lumino-maskable-192-white.png?v=68", "./assets/shortcuts/learn-96.png", "./assets/shortcuts/bolt-96.png",
   "./lumino-app/lessons/index.mjs",
   "./lumino-app/lessons/physics/physics-speed-and-velocity-intro.mjs",

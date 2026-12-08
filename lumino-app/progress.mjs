@@ -74,7 +74,7 @@ function normalizeProfile(saved) {
     read: saved?.read === true,
     largeText: saved?.largeText === true,
     reduceMotion: saved?.reduceMotion === true,
-    league: saved?.league !== false,
+    league: saved?.league === true,
   };
 }
 

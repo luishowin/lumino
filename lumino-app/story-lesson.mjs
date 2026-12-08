@@ -1,4 +1,4 @@
-import { escapeHTML as esc } from './profile.mjs?v=66';
+import { escapeHTML as esc } from './profile.mjs?v=69';
 import { createDictation, recognitionSupported, say, hush } from './speech.mjs?v=1';
 
 export const sections = ['Introduction', 'Goal', 'Definitions', 'Concept', 'Examples', 'Test', 'Summary', 'Sandbox'];

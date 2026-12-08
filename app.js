@@ -1,16 +1,17 @@
-import { mountOnboarding } from './lumino-app/onboarding.mjs?v=59';
+import { mountOnboarding } from './lumino-app/onboarding.mjs?v=69';
 import { adventureMarkup, mountAdventure } from './adventure/game.mjs?v=68';
-import { mountStory, storySession } from './lumino-app/story-lesson.mjs?v=68';
+import { mountStory, storySession } from './lumino-app/story-lesson.mjs?v=69';
 import { LESSONS, RIVALS, TROPHIES, TUTORS, TUTOR_HELP } from './lumino-app/content.mjs?v=59';
 import { LEVELS, SUBJECTS, subjectById, topicById } from './lumino-app/curriculum.mjs?v=34';
 import { drawSky, hydrate, spr, uiIcon } from './lumino-app/pixel-art.mjs?v=31';
-import { boostRemaining, clearProgress, completeLesson, currentStreak, freshProgress, loadProgress, localDay, recordAnswer, saveProgress, startDailyBoost, weakSkills } from './lumino-app/progress.mjs?v=60';
-import { displayName, escapeHTML, mountProfile } from './lumino-app/profile.mjs?v=66';
+import { AVATARS, NAME_LIMIT, boostRemaining, clearProgress, completeLesson, currentStreak, freshProgress, loadProgress, localDay, recordAnswer, saveProgress, startDailyBoost, weakSkills } from './lumino-app/progress.mjs?v=69';
+import { displayName, escapeHTML, mountProfile } from './lumino-app/profile.mjs?v=69';
 import { bindWorkshop, workshopMarkup } from './lumino-app/cart-workshop.mjs?v=34';
 import { drawDistanceGraph, getPracticeSession, MOTION_SKILLS, motionSkillFor } from './lumino-app/physics-motion.mjs?v=59';
 import { CART_ID, centerCurrentLesson, currentLesson, drawRoadmap, mapMarkup, roadmapBands } from './lumino-app/roadmap.mjs?v=62';
 import { bindPractiseHome, bindSession, clearSessions, loadSessions, newSession, practiseHomeMarkup, saveSessions, sessionMarkup, sessionTitle, suggestionsFor } from './lumino-app/practise.mjs?v=59';
 import { createMockTutor } from './lumino-app/tutor-client.mjs?v=59';
+import { tutorPose } from './lumino-app/tutor-poses.mjs?v=69';
 
 const stage = document.querySelector('#stage');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -76,7 +77,7 @@ function dots(total, filled) {
 
 function tutorDialogue(person, pose, title, body, heading = 'h3') {
   return `<div class="tutor-dialogue" data-tutor-dialogue="${person.id}" data-pose="${pose}">
-    <div class="tutor-dialogue-portrait" aria-hidden="true"></div>
+    ${tutorPose(person.id, pose, 'tutor-dialogue-portrait')}
     <div class="tutor-dialogue-copy">
       <${heading} class="tutor-dialogue-title">${title}</${heading}>
       ${body}
@@ -263,8 +264,15 @@ function welcome() {
     subject: state.subject,
     level: plan?.levels[plan.topicId],
     reduceMotion: state.profile.reduceMotion,
+    name: state.profile.name,
+    avatar: state.profile.avatar,
   }, {
     onTutor(id) { state.tutor = id; persist(); },
+    onProfile({ name, avatar }) {
+      state.profile.name = name.slice(0, NAME_LIMIT);
+      state.profile.avatar = AVATARS.includes(avatar) ? avatar : state.profile.avatar;
+      persist();
+    },
     onSubject(id) { state.subject = id; persist(); },
     onLevel(level) {
       const topicId = subjectById(state.subject).starterTopic;
@@ -500,7 +508,7 @@ function ranksTable(xp) {
   }
   rows.sort((a, b) => b.score - a.score || Number(a.learner) - Number(b.learner));
   return `<ol class="sample-league">${rows.map(({ name, score, learner }, index) =>
-    `<li class="${learner ? 'me' : ''}"><span class="rank">${index + 1}</span><span class="rank-name">${name}${learner ? '' : ' <small>Example</small>'}</span><span class="rank-xp">${score} XP</span></li>`).join('')}</ol>`;
+    `<li class="${learner ? 'me' : ''}"><span class="rank">${index + 1}</span><span class="rank-name">${name}${learner ? '' : ' <small>Example</small>'}</span><span class="rank-xp">${score} ⭐</span></li>`).join('')}</ol>`;
 }
 
 function results({ correct, gain, firstEver, claimed, questionCount, returnTab }) {
@@ -508,12 +516,12 @@ function results({ correct, gain, firstEver, claimed, questionCount, returnTab }
   story([
     scene(5500, copy(gain ? 'Lesson complete' : 'Practice complete')
       + `<div class="results-summary"><div class="stars">${stars}</div><div class="big">+${gain}</div>
-        <p class="muted">XP earned · ${correct} of ${questionCount} challenges right first time</p>
-        ${claimed ? '<p class="muted">You earned a streak recharge.</p>' : ''}</div>`),
+        <p class="muted">stars earned · ${correct} of ${questionCount} right first time</p>
+        ${claimed ? '<p class="muted">You earned a streak shield!</p>' : ''}</div>`),
     scene(5500, copy('Your streak')
       + `<div class="results-summary">${spr('flame', 8, '', 'pop')}<div class="big">${currentStreak(state)}</div>
         <p class="muted">${currentStreak(state) === 1 ? 'Day streak' : 'Days in a row'}</p>${weekRow()}</div>`),
-    scene(6500, copy('Sample league', 'Compare your XP with fictional example scores.') + ranksTable(state.xp)),
+    ...(state.profile.league ? [scene(6500, copy('Sample league', 'See how your stars compare with example players.') + ranksTable(state.xp))] : []),
   ], {
     label: 'Your results',
     skipLabel: 'Skip results',
@@ -658,9 +666,9 @@ function home(tab) {
     <header class="topbar"><a class="brand" href="../"><img class="mark sm" src="../assets/lumino-icon-192.png?v=46" alt="">Lumino</a>
       <div class="stats" aria-label="Your stats">
         <button class="stat stat-link" type="button" data-open-streak title="Open your streak in Ranks">${spr('flame', 2)}${currentStreak(state)}<span class="sr"> day streak</span></button>
-        <span class="stat" title="Streak recharges">${spr('bolt', 2)}${state.recharges}<span class="sr"> streak recharges</span></span>
-        <span class="stat" title="XP">${spr('star', 2)}${state.xp}<span class="sr"> XP</span></span>
-        <span class="stat boost-chip" data-boost hidden title="Double XP time remaining"></span>
+        <span class="stat" title="Streak shields">${spr('bolt', 2)}${state.recharges}<span class="sr"> streak shields</span></span>
+        <span class="stat" title="Stars">${spr('star', 2)}${state.xp}<span class="sr"> stars</span></span>
+        <span class="stat boost-chip" data-boost hidden title="Double stars time left"></span>
       </div>
     </header>
     <div class="body"><div class="home-content"></div></div>
@@ -757,8 +765,8 @@ function bindBoost(node, isLearn) {
     const offer = Boolean(next && !remaining && (state.boostDay === null || state.boostDay < today));
     daily.querySelector('[data-daily-label]').textContent = next ? 'Start today’s lesson' : 'Review a lesson';
     daily.classList.toggle('xp-offer', offer);
-    countdown.textContent = next && remaining ? 'Double XP is active'
-      : offer ? 'Start to unlock 30 minutes of double XP' : '';
+    countdown.textContent = next && remaining ? 'Double stars are on!'
+      : offer ? 'Start a lesson for 30 minutes of double stars' : '';
     countdown.hidden = !countdown.textContent;
   }
 
@@ -911,7 +919,7 @@ function ranksTab(body) {
       <b>${goal ? `Goal of ${goal} days` : 'No streak goal yet'}</b>
       ${goal ? `<progress value="${Math.min(state.bestStreak, goal)}" max="${goal}" aria-label="Best streak toward your goal"></progress>
         <span class="muted">Best streak: ${state.bestStreak} days</span>` : '<span class="muted">Pick a goal to earn a trophy.</span>'}
-      <span class="muted">${state.recharges} streak recharge${state.recharges === 1 ? '' : 's'} available</span>
+      <span class="muted">${state.recharges} streak shield${state.recharges === 1 ? '' : 's'} ready</span>
       <button class="textbtn" type="button" data-goal>${goal ? 'Change streak goal' : 'Set a streak goal'}</button>
     </div>
     <h3 class="section-title">Trophies</h3><div class="trophies">${TROPHIES.map(trophy => {
@@ -919,9 +927,9 @@ function ranksTab(body) {
       return `<div class="pick trophy">${spr('trophy', 4, earned ? trophy.tone : 'off')}<b>${trophy.d} days</b>
         <span class="t">${trophy.name}${earned ? ' · Earned' : ''}</span></div>`;
     }).join('')}</div></section>
-    <section aria-labelledby="ranks-league"><h2 id="ranks-league" class="section-title">Sample league</h2>
-      <p class="muted section-description">Compare your XP with fictional example scores. Your XP is saved on this device.</p>
-      ${ranksTable(state.xp)}</section></div>`;
+    ${state.profile.league ? `<section aria-labelledby="ranks-league"><h2 id="ranks-league" class="section-title">Sample league</h2>
+      <p class="muted section-description">See how your stars compare with example players. Your stars are saved on this device.</p>
+      ${ranksTable(state.xp)}</section>` : ''}</div>`;
   click(body, '[data-goal]', () => chooseGoal(false));
 }
 

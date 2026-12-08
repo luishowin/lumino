@@ -1,7 +1,7 @@
 import { LEVELS, SUBJECTS, subjectById, topicById } from './curriculum.mjs?v=34';
 import { TROPHIES } from './content.mjs?v=59';
 import { hydrate, spr, uiIcon } from './pixel-art.mjs?v=31';
-import { AVATARS, DAILY_GOALS, NAME_LIMIT, currentStreak } from './progress.mjs?v=60';
+import { AVATARS, DAILY_GOALS, NAME_LIMIT, currentStreak } from './progress.mjs?v=69';
 import { openGuardianPreview } from './guardian-preview.mjs?v=59';
 
 export const displayName = profile => profile.name.trim() || 'Learner';
@@ -48,7 +48,7 @@ function profileMarkup(state, tutorPicker) {
   }).format(profile.since * 864e5);
   const summary = [
     [spr('flame', 3, streak ? '' : 'off'), streak, 'Day streak'],
-    [spr('star', 3), xp, 'XP'],
+    [spr('star', 3), xp, 'Stars'],
     [spr('bolt', 3), Object.keys(lessonResults).length, 'Lessons done'],
     [spr('trophy', 3, trophies ? 'bronze' : 'off'), `${trophies} of ${TROPHIES.length}`, 'Trophies'],
   ];
@@ -61,7 +61,7 @@ function profileMarkup(state, tutorPicker) {
     <div class="profile-tiles" aria-label="Learning summary">${summary.map(([icon, value, label]) =>
       `<div class="profile-tile">${icon}<b>${value}</b><small>${label}</small></div>`).join('')}</div>
     ${section('About me', `<div class="profile-row profile-row-stack">
-      <label class="profile-label" for="profile-name">${fieldLabel('Display name', 'Shown on your profile and in the sample league.')}</label>
+      <label class="profile-label" for="profile-name">${fieldLabel('Display name', 'Shown on your profile.')}</label>
       <input class="profile-field" id="profile-name" type="text" maxlength="${NAME_LIMIT}" autocomplete="off" value="${escapeHTML(profile.name)}" data-profile-name-input>
     </div><div class="profile-row profile-row-stack">
       <b class="profile-label">Avatar</b>
@@ -78,7 +78,7 @@ function profileMarkup(state, tutorPicker) {
     </section>
     ${section('Account', `<div class="profile-actions">
       <div class="profile-row"><a class="textbtn" href="../about.html">About Lumino ↗</a></div>
-      <div class="profile-row"><div class="profile-label">${fieldLabel('Reset my progress', 'Erases your plans, XP and streak on this device.')}</div>
+      <div class="profile-row"><div class="profile-label">${fieldLabel('Reset my progress', 'Erases your plans, stars and streak on this device.')}</div>
         <button type="button" class="chip profile-danger" data-reset aria-label="Reset my progress">Reset</button></div>
       <p class="muted profile-status" data-reset-status role="status"></p>
     </div>`)}`;
@@ -110,7 +110,7 @@ function settingsMarkup(profile, tutorName) {
       ${switchRow('music', 'Music', false, 'Coming later', false)}
       ${switchRow('largeText', 'Larger text', profile.largeText, 'Makes text bigger across the app.')}
       ${switchRow('reduceMotion', 'Reduce motion', profile.reduceMotion, 'Turns off most animations.')}`)}
-    ${section('Privacy', switchRow('league', 'Show my sample league entry', profile.league, 'Show your nickname and XP in the example scores on this device.'))}`;
+    ${section('Privacy', switchRow('league', 'Show my sample league entry', profile.league, 'Show your name and stars next to the example players.'))}`;
 }
 
 export function mountProfile(body, { state, tutor, tutorChoices, bindTutorChoices, persist, applyPreferences, openSubject, reset, renderShortcut, onAvatarChange }) {

@@ -397,18 +397,13 @@ html:not(.reduce-motion) .install-sheet[open]{animation:sheet-in .28s var(--ease
   background: linear-gradient(120deg, rgb(35 66 69 / .96), rgb(20 35 46 / .95) 70%);
   pointer-events: none;
 }
-.tutor-dialogue[data-tutor-dialogue="linda"] { --pose-sheet: url("../tutor/assets/linda-poses.webp"); }
-.tutor-dialogue[data-tutor-dialogue="charles"] { --pose-sheet: url("../tutor/assets/charles-poses.webp"); }
 .tutor-dialogue-portrait {
+  display: block;
   width: 100%;
   aspect-ratio: 1;
-  background: var(--pose-sheet) left top / 200% 200% no-repeat;
   image-rendering: pixelated;
   transition-property: none;
 }
-.tutor-dialogue[data-pose="explaining"] .tutor-dialogue-portrait { background-position: right top; }
-.tutor-dialogue[data-pose="thinking"] .tutor-dialogue-portrait { background-position: left bottom; }
-.tutor-dialogue[data-pose="encouraging"] .tutor-dialogue-portrait { background-position: right bottom; }
 .tutor-dialogue-copy {
   align-self: center;
   min-width: 0;

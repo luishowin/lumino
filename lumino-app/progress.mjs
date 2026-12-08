@@ -1,5 +1,5 @@
 import { TROPHIES } from './content.mjs?v=78';
-import { LEVELS, SUBJECTS, subjectById, topicById } from './curriculum.mjs?v=71';
+import { LEVELS, SUBJECTS, subjectById, topicById } from './curriculum.mjs?v=85';
 import { byId, starters, stories } from './lessons/index.mjs';
 import { MOTION_LESSONS, PHYSICS_STARTER } from './physics-motion.mjs?v=59';
 

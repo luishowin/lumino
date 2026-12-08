@@ -1,5 +1,5 @@
 import { balanceMarkup, bindBalanceWorkshop, challengeComplete, createTrial } from './balance-workshop.mjs?v=78';
-import { escapeHTML as esc } from './profile.mjs?v=81';
+import { escapeHTML as esc } from './profile.mjs?v=85';
 import { createDictation, recognitionSupported, say, hush } from './speech.mjs?v=1';
 import { renderVisual } from './visuals.mjs?v=1';
 import { dragArea, buzz } from './playground/core.mjs?v=1';
@@ -61,7 +61,7 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'ok'];
 const keypad = () => `<div class="keypad" role="group" aria-label="Number pad">${KEYS.map(k =>
   `<button type="button" data-key="${k}" class="${k === 'ok' ? 'key-ok' : k === 'del' ? 'key-del' : ''}" aria-label="${k === 'del' ? 'Delete' : k === 'ok' ? 'Check' : k}">${k === 'del' ? '⌫' : k === 'ok' ? '✓' : k}</button>`).join('')}</div>`;
 
-export function mountStory(node, lesson, session, { person, dialogue, profile, hint, switchTutor, answer, activity, exit, finish, drawGraph, playground }) {
+export function mountStory(node, lesson, session, { person, dialogue, profile, hint, answer, activity, exit, finish, drawGraph, playground }) {
   const micro = lesson.kind === 'micro';
   const names = micro ? KID_SECTIONS : sections;
   const used = session.used ?? ALL;
@@ -185,7 +185,7 @@ export function mountStory(node, lesson, session, { person, dialogue, profile, h
       : section === 5 && done && micro ? (right || value === 'solved' ? 'Brilliant!' : 'That’s OK. Mistakes help us learn.') : item.tutorLine ?? lines[section];
     const pose = section === 5 ? (done ? (right || value === 'solved' || item.type === 'explain' ? 'celebrating' : 'oops') : 'thinking')
       : section === 0 ? 'greeting' : section >= 6 ? 'celebrating' : section === 4 ? 'pointing-down' : 'explaining';
-    node.querySelector('[data-guide]').innerHTML = dialogue(person, pose, person.name, `<p>${esc(line)}</p>${button('tutor', person.id === 'linda' ? 'Switch to Charles' : 'Switch to Lizzie')}`);
+    node.querySelector('[data-guide]').innerHTML = dialogue(person, pose, person.name, `<p>${esc(line)}</p>`);
     node.querySelector('[data-position]').textContent = micro ? `${session.position + 1} of ${session.cards.length}` : `${balanceMode ? tag : sections[section]} · ${session.position + 1} of ${session.cards.length}`;
     const widths = fills(current(), used);
     node.querySelectorAll('.bars b').forEach((b, i) => { b.style.transform = `scaleX(${widths[i]})`; });
@@ -314,7 +314,6 @@ export function mountStory(node, lesson, session, { person, dialogue, profile, h
       // handled by the playground or the order question
     } else switch (target.dataset.action) {
       case 'exit': exit(); break;
-      case 'tutor': switchTutor(); break;
       case 'next': go(1); break;
       case 'back': go(-1); break;
       case 'activity': activity(item.activityId); break;

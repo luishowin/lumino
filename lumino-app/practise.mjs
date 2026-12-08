@@ -1,8 +1,8 @@
 // Practise: prompt-first home and the live-tutor session screen.
 // Pure helpers (storage, markup, titles) are exported separately so they can be unit tested.
 
-import { subjectById, topicById } from './curriculum.mjs?v=71';
-import { cleanQuestion } from './tutor-client.mjs?v=81';
+import { subjectById, topicById } from './curriculum.mjs?v=85';
+import { cleanQuestion } from './tutor-client.mjs?v=85';
 
 export const PRACTISE_KEY = 'lumino.practise.v1';
 export const SESSION_GOAL = 5;

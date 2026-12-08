@@ -5,6 +5,15 @@ export const LEVELS = [
   { id: 'advanced', name: 'Seniors', description: 'Apply what you know to more demanding IGCSE-style questions.' },
 ];
 
+// School years for each level, so learners and guardians can pick by year group.
+// Sciences and English follow IGCSE topics, so they run from upper primary to the IGCSE exam year.
+const SECONDARY_GRADES = {
+  beginner: { band: 'Upper primary', name: 'Years 5–6', ages: '9–11' },
+  'beginner-plus': { band: 'Lower secondary', name: 'Years 7–9', ages: '11–14' },
+  intermediate: { band: 'Upper secondary', name: 'Year 10', ages: '14–15' },
+  advanced: { band: 'Upper secondary', name: 'Year 11', ages: '15–16' },
+};
+
 const topic = (id, name, beginner, intermediate, advanced) => ({
   id, name, goals: {
     beginner,
@@ -18,7 +27,12 @@ export const SUBJECTS = [
   {
     // Cambridge Primary Mathematics, Stages 3–6 (ages 7–11). Goals are written as "I can…" for children.
     id: 'math', name: 'Mathematics', icon: 'ic-math', starterTopic: 'place-value',
-    levelNames: { beginner: 'Stage 3', 'beginner-plus': 'Stage 4', intermediate: 'Stage 5', advanced: 'Stage 6' },
+    grades: {
+      beginner: { band: 'Lower primary', name: 'Year 3', ages: '7–8' },
+      'beginner-plus': { band: 'Lower primary', name: 'Year 4', ages: '8–9' },
+      intermediate: { band: 'Upper primary', name: 'Year 5', ages: '9–10' },
+      advanced: { band: 'Upper primary', name: 'Year 6', ages: '10–11' },
+    },
     levelDescriptions: {
       beginner: 'Ages 7–8. Numbers to 1000, adding, equal groups, halves and quarters.',
       'beginner-plus': 'Ages 8–9. Rounding, times tables, fractions of amounts, time and shapes.',
@@ -26,7 +40,7 @@ export const SUBJECTS = [
       advanced: 'Ages 10–11. Percentages, ratio, missing numbers, coordinates and chance.',
     },
     groups: [
-      { name: 'Stage 3 · ages 7–8', topics: [
+      { name: 'Year 3 · ages 7–8', topics: [
         topic('place-value', 'Place value',
           'I can say what each digit in a 3-digit number is worth.',
           'I can compare and order numbers up to 1000.',
@@ -48,7 +62,7 @@ export const SUBJECTS = [
           'I can work out change from 100 shillings.',
           'I can find different ways to pay the same amount.'),
       ] },
-      { name: 'Stage 4 · ages 8–9', topics: [
+      { name: 'Year 4 · ages 8–9', topics: [
         topic('rounding', 'Rounding',
           'I can round a number to the nearest 10.',
           'I can round a number to the nearest 100.',
@@ -70,7 +84,7 @@ export const SUBJECTS = [
           'I can find a line of symmetry.',
           'I can complete a symmetrical picture.'),
       ] },
-      { name: 'Stage 5 · ages 9–10', topics: [
+      { name: 'Year 5 · ages 9–10', topics: [
         topic('decimals', 'Decimals',
           'I can say what tenths are worth.',
           'I can order numbers with one decimal place.',
@@ -92,7 +106,7 @@ export const SUBJECTS = [
           'I can draw a bar chart from a table.',
           'I can answer questions by comparing bars.'),
       ] },
-      { name: 'Stage 6 · ages 10–11', topics: [
+      { name: 'Year 6 · ages 10–11', topics: [
         topic('percentages', 'Fractions, decimals and percentages',
           'I can say that 50% is one half.',
           'I can find 10% and 50% of an amount.',
@@ -428,10 +442,10 @@ export const SUBJECTS = [
 
 export const subjectById = id => SUBJECTS.find(subject => subject.id === id);
 
-/** Levels with subject-specific names, e.g. "Stage 3" for maths. */
+/** Levels named by school year, e.g. "Year 3" for maths, with their school band and ages. */
 export const levelsFor = subject => LEVELS.map(level => ({
   ...level,
-  name: subject?.levelNames?.[level.id] ?? level.name,
+  ...(subject ? (subject.grades ?? SECONDARY_GRADES)[level.id] : {}),
   description: subject?.levelDescriptions?.[level.id] ?? level.description,
 }));
 

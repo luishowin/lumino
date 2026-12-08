@@ -1,4 +1,4 @@
-import { subjectById } from './curriculum.mjs?v=71';
+import { subjectById } from './curriculum.mjs?v=85';
 import { hydrate, spr, uiIcon } from './pixel-art.mjs?v=81';
 
 const children = [

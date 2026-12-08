@@ -1,4 +1,4 @@
-import { levelsFor, topicById } from './curriculum.mjs?v=71';
+import { levelsFor, topicById } from './curriculum.mjs?v=85';
 import { byId, starters } from './lessons/index.mjs';
 import { MOTION_SKILLS } from './physics-motion.mjs?v=59';
 
@@ -26,7 +26,7 @@ const routes = {
     ],
   },
   math: {
-    // Cambridge Primary Stage 3 first. Each topic is a chapter of short lessons that ends in a playground.
+    // Cambridge Primary Stage 3 (Year 3) first. Each topic is a chapter of short lessons that ends in a playground.
     topics: [
       { id: 'place-value', level: 'beginner', subtitle: 'Hundreds, tens and ones',
         lessons: ['math-place-value-hundreds', 'math-place-value-compare'], sandbox: sandbox('place-value-builder', 'Place value builder') },

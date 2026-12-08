@@ -134,6 +134,10 @@ button{font:inherit;color:inherit}
 .pick.level b{font-family:var(--serif);font-weight:400;font-size:1.2rem;line-height:1.2}
 .pick.level small{margin-top:.2rem;line-height:1.35}
 .pick{animation-delay:calc(var(--i,0) * 70ms)}
+.band{margin:.2rem 0 -.6rem;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mint)}
+.pick.soon b{color:var(--muted)}
+.pick.soon small{opacity:.7}
+.soon-tag{flex:none;margin-left:auto;align-self:center;padding:.15rem .5rem;font-style:normal;font-size:.75rem;font-weight:600;color:var(--muted);border:1px solid currentColor;border-radius:999px;opacity:.85}
 .checks{list-style:none;margin:.2rem 0 0;padding:0;display:grid;gap:.8rem}
 .checks li{display:flex;align-items:center;gap:.75rem;color:var(--muted);transition:color .2s}
 .checks li.on{color:var(--text)}
@@ -153,8 +157,8 @@ button{font:inherit;color:inherit}
 .plan li::before{content:"";flex:none;width:.5rem;height:.5rem;margin-top:.45rem;background:var(--mint)}
 .plan-tutor{display:flex;align-items:center;gap:.6rem;color:var(--muted);font-size:.875rem}
 .plan-tutor .thumb{width:2.25rem;height:2.25rem}
-.cta.banana{background:var(--banana);color:#1A1600;gap:.55rem;text-align:center;line-height:1.25;padding-block:.6rem}
-.cta.banana img{width:1.35rem;height:1.6rem;object-fit:contain;image-rendering:pixelated;flex:none}
+.cta.purple{position:relative;isolation:isolate;background:#B98CFF;color:#F4EDFF;text-align:center;line-height:1.25;padding-block:.6rem}
+.cta.purple::before{content:"";position:absolute;inset:2px;z-index:-1;clip-path:var(--snip-s);background:#4B3577}
 
 /* ---------- end state ---------- */
 .textbtn{background:none;border:0;padding:.5rem .6rem;min-height:2.75rem;color:var(--mint);font-weight:600;cursor:pointer}

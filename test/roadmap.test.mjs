@@ -31,7 +31,7 @@ test('every roadmap topic begins with exactly one playable X.00 and numbers only
         assert.match(band.nodes.filter(n => n.type !== 'end').at(-1).type, /^(sandbox|playground)$/);
         band.nodes.filter(n => n.type === 'game').forEach(n => games.add(n.id));
       });
-      assert.equal(bands[0].level.name, 'Stage 3');
+      assert.equal(bands[0].level.name, 'Year 3');
       continue;
     }
     assert.deepEqual(bands.map(b => b.level.id), LEVELS.map(l => l.id));

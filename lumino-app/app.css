@@ -178,15 +178,15 @@ body{background:var(--bg) url("../assets/parks/spring.webp") center 42% / max(10
 .topbar:has(.subject-picker[open]){position:relative;z-index:6}
 .subject-picker{position:relative;color:var(--mint)}
 .subject-picker summary{--rim:var(--line);position:relative;isolation:isolate;display:flex;align-items:center;gap:.45rem;
-  min-height:2.75rem;padding:.35rem .75rem;background:var(--rim);clip-path:var(--snip-s);cursor:pointer;font-weight:600;list-style:none}
+  min-height:1.9rem;padding:.2rem .55rem;background:var(--rim);clip-path:var(--snip-s);cursor:pointer;font-weight:600;list-style:none}
 .subject-picker summary::-webkit-details-marker{display:none}
 .subject-picker summary::before{content:"";position:absolute;inset:2px;z-index:-1;background:var(--surface);
   clip-path:polygon(0 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%)}
 .subject-picker[open] summary,.subject-picker summary:focus-visible{--rim:var(--banana)}
 .subject-picker summary:focus-visible{outline:none}
-.subject-picker summary i{width:.45rem;height:.45rem;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-.15rem .1rem 0 .15rem}
-.subject-picker[open] summary i{transform:rotate(225deg);margin-top:.2rem}
-.subject-picker .ui-icon{width:1.65rem;height:1.65rem;object-fit:contain}
+.subject-picker summary i{width:.45rem;height:.45rem;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-.1rem) rotate(45deg)}
+.subject-picker[open] summary i{transform:translateY(.1rem) rotate(225deg)}
+.subject-picker .ui-icon{width:1.3rem;height:1.3rem;object-fit:contain}
 .subject-options{position:absolute;top:calc(100% + .3rem);left:0;min-width:11.5rem;padding:.3rem;background:var(--surface);
   border:1px solid var(--line);border-radius:.4rem;box-shadow:0 .5rem 1rem #06101880;max-height:55dvh;overflow:auto}
 .subject-options button{display:flex;align-items:center;gap:.6rem;width:100%;min-height:2.75rem;padding:.35rem .6rem;
@@ -414,7 +414,7 @@ html:not(.reduce-motion) .install-sheet[open]{animation:sheet-in .28s var(--ease
   z-index: -1;
   inset: var(--panel-top, .5rem) 0 0 var(--panel-start, .6rem);
   border: var(--stroke) solid var(--line);
-  border-radius: .35rem 1.15rem .35rem .35rem;
+  border-radius: .35rem;
   background: linear-gradient(120deg, rgb(35 66 69 / .96), rgb(20 35 46 / .95) 70%);
   pointer-events: none;
 }
@@ -606,6 +606,25 @@ body:has(.home) .storage-notice { bottom: calc(4.5rem + var(--safe-bottom)); }
 .map-band:first-of-type .map-band-heading{min-height:max(8.5rem,calc(50dvh - 9rem));align-content:center}
 .map-band:last-child{padding-bottom:max(calc(var(--dock-height) + 4.6rem),40dvh)}
 .has-roadmap .shortcut-offer{margin-bottom:calc(var(--dock-height) + 4.6rem)}
+/* Full-bleed roadmap: each season's park spans the viewport and scrolls with the path,
+   while the path, headings and lesson stops keep the phone-width column. */
+body:has(.has-roadmap){background:var(--bg)}
+.has-roadmap .body{padding-inline:0;padding-top:0}
+.has-roadmap .home-content{max-width:none}
+.has-roadmap .roadmap{--column:34rem;max-width:none;border:0;border-radius:0}
+.has-roadmap .map-band{aspect-ratio:auto;min-height:calc(min(100vw,var(--column)) * 3);background-size:cover,cover}
+.has-roadmap .map-band > .map-nodes{width:min(100%,var(--column));margin-inline:auto}
+.has-roadmap .map-band:first-of-type{padding-top:calc(3.25rem + 3.4rem + var(--safe-top))}
+/* The top bar floats over the map with a blur that fades out downwards. */
+.home.has-roadmap > .topbar{position:absolute;inset:0 0 auto;z-index:6;isolation:isolate}
+.has-roadmap .topbar::before,.has-roadmap .topbar::after{content:"";position:absolute;inset:0 0 auto;z-index:-1;height:calc(100% + 2.5rem);pointer-events:none}
+.has-roadmap .topbar::before{-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);mask-image:linear-gradient(to top,transparent,#000 60%)}
+.has-roadmap .topbar::after{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);mask-image:linear-gradient(to top,transparent 35%,#000 85%);
+  background:linear-gradient(to top,transparent,rgb(10 20 28 / 32%) 50%,rgb(10 20 28 / 80%))}
+@media (prefers-reduced-transparency:reduce){
+  .has-roadmap .topbar::before{display:none}
+  .has-roadmap .topbar::after{mask-image:none;-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(to top,transparent,var(--bg) 55%)}
+}
 .map-band-heading{position:relative;display:grid;justify-items:center;gap:.28rem;width:fit-content;max-width:calc(100% - 2rem);margin-inline:auto;
   padding:.2rem .5rem;text-align:center;text-shadow:0 1px 2px rgb(10 20 28 / 70%),0 0 14px rgb(10 20 28 / 85%)}
 .map-band-heading::before{content:"";position:absolute;z-index:1;left:50%;top:50%;width:calc(100% + 8rem);height:calc(100% + 4rem);

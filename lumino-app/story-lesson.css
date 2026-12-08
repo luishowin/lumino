@@ -13,8 +13,10 @@
 .story-nav [aria-disabled=true] { --fill: var(--surface2); --edge: var(--line); color: var(--text); }
 .story-status { font-size: .85rem; }
 .story-status:empty { position: absolute; }
-.lesson-story .tutor-dialogue { --portrait-width: clamp(4rem, 16vw, 5.5rem); }
-.lesson-story .tutor-dialogue-copy { padding: .75rem; }
+.lesson-story .tutor-dialogue { --portrait-width: clamp(2.75rem, 11vw, 3.25rem); --panel-top: 0px; }
+.lesson-story .tutor-dialogue-copy { padding: .35rem .75rem .45rem; }
+.lesson-story .tutor-dialogue-title { font-size: .85rem; }
+.lesson-story .tutor-dialogue-copy p:not(:empty) { margin-top: .1rem; font-size: 1.15rem; line-height: 1.3; }
 .lesson-story .story-feedback { padding-left: .8rem; }
 .lesson-story :focus-visible { outline: 2px solid var(--banana); outline-offset: 2px; }
 .answer-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }

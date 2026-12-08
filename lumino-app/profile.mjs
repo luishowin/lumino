@@ -1,8 +1,8 @@
-import { SUBJECTS, levelsFor, subjectById, topicById } from './curriculum.mjs?v=71';
+import { SUBJECTS, levelsFor, subjectById, topicById } from './curriculum.mjs?v=85';
 import { TROPHIES } from './content.mjs?v=78';
 import { hydrate, spr, uiIcon } from './pixel-art.mjs?v=81';
-import { AVATARS, DAILY_GOALS, NAME_LIMIT, currentStreak } from './progress.mjs?v=81';
-import { openGuardianPreview } from './guardian-preview.mjs?v=81';
+import { AVATARS, DAILY_GOALS, NAME_LIMIT, currentStreak } from './progress.mjs?v=85';
+import { openGuardianPreview } from './guardian-preview.mjs?v=85';
 
 export const displayName = profile => profile.name.trim() || 'Learner';
 export const canReadAloud = () => 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;

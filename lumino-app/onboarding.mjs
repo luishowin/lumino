@@ -2,7 +2,7 @@ export function mountOnboarding(host, preferences, { onTutor, onSubject, onLevel
   const controller = new AbortController();
   const { signal } = controller;
   const root = host.attachShadow({ mode: 'open' });
-  root.innerHTML = `<link rel="stylesheet" href="./onboarding.css?v=78">
+  root.innerHTML = `<link rel="stylesheet" href="./onboarding.css?v=86">
 <div class="story" id="story" role="region" aria-label="Welcome to Lumino">
   <div class="park-backdrop" aria-hidden="true"></div>
   <div class="top"><div class="bars" id="bars" aria-hidden="true"></div></div>
@@ -24,9 +24,8 @@ export function mountOnboarding(host, preferences, { onTutor, onSubject, onLevel
   var SUBJECTS=[
     {id:"math",name:"Mathematics",img:"../assets/ui-icons/math.webp"},{id:"physics",name:"Physics",img:"../assets/ui-icons/physics.webp"},
     {id:"chemistry",name:"Chemistry",img:"../assets/ui-icons/chemistry.webp"},{id:"biology",name:"Biology",img:"../assets/ui-icons/biology.webp"},{id:"english",name:"English",img:"../assets/ui-icons/english.webp"}];
-  var LEVELS=[{id:"beginner",name:"Absolute beginner"},{id:"beginner-plus",name:"Beginner plus"},{id:"intermediate",name:"Intermediate"},{id:"advanced",name:"Senior"}];
   var EXPECT={
-    math:["Counting, place value and the four operations.","Fractions, decimals, percentages and simple equations.","Algebra, graphs, geometry and ratio.","Functions, trigonometry and exam-style problems."],
+    math:["Numbers to 1000, adding, equal groups, halves and quarters.","Rounding, times tables, fractions of amounts, time and shapes.","Decimals, equivalent fractions, area, angles and charts.","Percentages, ratio, missing numbers, coordinates and chance."],
     physics:["Everyday forces, energy and simple measurement.","Speed, motion graphs, density and pressure.","Forces and motion, energy, waves and basic electricity.","Exam-style problems on mechanics, circuits and heat."],
     chemistry:["States of matter, mixtures and the particle model.","Atoms, elements, compounds and simple reactions.","Bonding, the periodic table, acids and bases.","Reaction rates, energy changes, organic chemistry and calculations."],
     biology:["Living things, cells and what plants and animals need.","Organs, nutrition and how ecosystems work.","Enzymes, transport, respiration and inheritance.","Exam-style problems on genetics, homeostasis and experiments."],
@@ -96,7 +95,7 @@ export function mountOnboarding(host, preferences, { onTutor, onSubject, onLevel
     story.dataset.season=s.season || 'spring';
     if(s.kind==='choose'){
       who=S.touched?S.tutor:'charles';
-      say=S.touched?TUTORS[S.tutor].stay:'Want company while you experiment? Lizzie and I are both here. Choose who comes along. You can switch during a lesson.';
+      say=S.touched?TUTORS[S.tutor].stay:'Want company while you experiment? Lizzie and I are both here. Choose who comes along. You can change tutors later in your profile.';
       top=chooseTop();
     }else if(s.kind==='final'){
       who=S.tutor;say=TUTORS[who].end;
@@ -139,7 +138,8 @@ export function mountOnboarding(host, preferences, { onTutor, onSubject, onLevel
   function startFlow(){S.flow=true;S.step='subject';story.hidden=true;flow.hidden=false;flowRender()}
   function backToStories(){clearTimers();S.flow=false;flow.hidden=true;story.hidden=false;S.idx=slides.length-1;S.elapsed=0;render()}
   function subj(){return SUBJECTS.filter(function(x){return x.id===S.subject})[0]}
-  function lvl(){return LEVELS.filter(function(x){return x.id===S.level})[0]}
+  function levels(){return preferences.levels(S.subject)}
+  function lvl(){return levels().filter(function(x){return x.id===S.level})[0]}
   var CHECK='<svg viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true"><path fill="#06131A" d="M0 3h1v1h1v1h1V4h1V3h1V2h1V1h1v1H6v1H5v1H4v1H3v1H2V5H1V4H0z"/></svg>';
 
   function flowRender(){
@@ -151,9 +151,14 @@ export function mountOnboarding(host, preferences, { onTutor, onSubject, onLevel
       body='<h1 class="hd">'+title+'</h1><p class="fine">You can add the other subjects later.</p><div class="choices" role="group" aria-label="Subject">'+
         SUBJECTS.map(function(x,i){return '<button type="button" class="pick" style="--i:'+i+'" data-subject="'+x.id+'" aria-pressed="'+(S.subject===x.id)+'"><img class="sub-ic" src="'+x.img+'" alt=""><b>'+x.name+'</b></button>'}).join('')+'</div>';
     }else if(S.step==='level'){
-      title='What’s your level in '+subj().name+'?';
-      body='<h1 class="hd">'+title+'</h1><div class="choices" role="group" aria-label="Level">'+
-        LEVELS.map(function(x,i){return '<button type="button" class="pick level" style="--i:'+i+'" data-level="'+x.id+'" aria-pressed="'+(S.level===x.id)+'"><span><b>'+x.name+'</b><small class="muted">'+EXPECT[S.subject][i]+'</small></span></button>'}).join('')+'</div>';
+      title='Which school year are you in?';
+      body='<h1 class="hd">'+title+'</h1><p class="fine">We’ll start '+subj().name+' at the right place for you.</p>'+
+        levels().map(function(x,i){
+          var head=i===0||levels()[i-1].band!==x.band?(i?'</div>':'')+'<h2 class="band">'+x.band+'</h2><div class="choices" role="group" aria-label="'+x.band+'">':'';
+          return head+'<button type="button" class="pick level'+(x.available?'':' soon')+'" style="--i:'+i+'" data-level="'+x.id+'" aria-pressed="'+(S.level===x.id)+'"'+
+            (x.available?'':' aria-describedby="soon-'+x.id+'"')+'><span><b>'+x.name+'</b><small class="muted">Ages '+x.ages+' · '+EXPECT[S.subject][i]+'</small></span>'+
+            (x.available?'':'<em class="soon-tag" id="soon-'+x.id+'">Available soon</em>')+'</button>';
+        }).join('')+'</div>';
       foot='<p class="fine">Not sure? Pick the closest one. You can change it any time.</p>';
     }else if(S.step==='prep'){
       title='Preparing your lessons';
@@ -166,7 +171,7 @@ export function mountOnboarding(host, preferences, { onTutor, onSubject, onLevel
       body='<h1 class="hd">'+title+'</h1><div class="plan"><div class="plan-head"><img class="sub-ic" src="'+subj().img+'" alt=""><div><b>'+subj().name+'</b><small>'+lvl().name+'</small></div></div>'+
         '<ul><li>Your first lesson is ready.</li><li>Follow your roadmap and try the first lesson.</li><li>Finish a lesson to start your streak.</li></ul>'+
         '<div class="plan-tutor"><span class="thumb '+S.tutor+'" aria-hidden="true"></span>With '+t.name+'</div></div>';
-      foot='<button type="button" class="cta banana" data-act="start"><img src="'+ICONS.flame+'" alt="">Start now and get a free streak recharge</button><button type="button" class="textbtn" data-act="skip">Skip to home screen</button>';
+      foot='<button type="button" class="cta purple" data-act="start">Start now and get a free streak recharge</button><button type="button" class="textbtn" data-act="skip">Skip to home screen</button>';
     }
     flBody.innerHTML=body;flFoot.innerHTML=foot;flBody.scrollTop=0;
     live.textContent=title;

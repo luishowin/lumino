@@ -1,16 +1,16 @@
-import { mountOnboarding } from './lumino-app/onboarding.mjs?v=78';
+import { mountOnboarding } from './lumino-app/onboarding.mjs?v=86';
 import { adventureMarkup, mountAdventure } from './adventure/game.mjs?v=81';
-import { mountStory, storySession } from './lumino-app/story-lesson.mjs?v=82';
+import { mountStory, storySession } from './lumino-app/story-lesson.mjs?v=85';
 import { LESSONS, RIVALS, TROPHIES, TUTORS, TUTOR_HELP } from './lumino-app/content.mjs?v=78';
-import { SUBJECTS, levelsFor, subjectById, topicById } from './lumino-app/curriculum.mjs?v=71';
+import { SUBJECTS, levelsFor, subjectById, topicById } from './lumino-app/curriculum.mjs?v=85';
 import { hydrate, spr, uiIcon } from './lumino-app/pixel-art.mjs?v=81';
-import { AVATARS, NAME_LIMIT, boostRemaining, clearProgress, completeLesson, currentStreak, freshProgress, loadProgress, localDay, recordAnswer, saveProgress, startDailyBoost, weakSkills } from './lumino-app/progress.mjs?v=81';
-import { displayName, escapeHTML, mountProfile } from './lumino-app/profile.mjs?v=81';
+import { AVATARS, NAME_LIMIT, boostRemaining, clearProgress, completeLesson, currentStreak, freshProgress, loadProgress, localDay, recordAnswer, saveProgress, startDailyBoost, weakSkills } from './lumino-app/progress.mjs?v=85';
+import { displayName, escapeHTML, mountProfile } from './lumino-app/profile.mjs?v=85';
 import { bindWorkshop, workshopMarkup } from './lumino-app/cart-workshop.mjs?v=34';
 import { drawDistanceGraph, getPracticeSession, MOTION_SKILLS, motionSkillFor } from './lumino-app/physics-motion.mjs?v=59';
-import { CART_ID, PLAYGROUNDS, centerCurrentLesson, currentLesson, drawRoadmap, mapMarkup, roadmapBands } from './lumino-app/roadmap.mjs?v=81';
-import { bindPractiseHome, bindSession, clearSessions, loadSessions, newSession, practiseHomeMarkup, saveSessions, sessionMarkup, sessionTitle, suggestionsFor } from './lumino-app/practise.mjs?v=81';
-import { createMockTutor } from './lumino-app/tutor-client.mjs?v=81';
+import { CART_ID, PLAYGROUNDS, centerCurrentLesson, currentLesson, drawRoadmap, mapMarkup, roadmapBands } from './lumino-app/roadmap.mjs?v=85';
+import { bindPractiseHome, bindSession, clearSessions, loadSessions, newSession, practiseHomeMarkup, saveSessions, sessionMarkup, sessionTitle, suggestionsFor } from './lumino-app/practise.mjs?v=85';
+import { createMockTutor } from './lumino-app/tutor-client.mjs?v=85';
 import { tutorPose } from './lumino-app/tutor-poses.mjs?v=69';
 import { mountNumberBalance } from './lumino-app/playground/number-balance.mjs?v=73';
 
@@ -264,6 +264,13 @@ function welcome() {
     tutor: state.tutor,
     subject: state.subject,
     level: plan?.levels[plan.topicId],
+    // Each subject's levels as school years, marking the years that have no lessons yet.
+    levels: id => {
+      const subject = subjectById(id);
+      const bands = roadmapBands(subject);
+      return levelsFor(subject).map(level => ({ ...level,
+        available: bands.some(band => band.level.id === level.id && band.nodes.some(node => node.type === 'lesson')) }));
+    },
     reduceMotion: state.profile.reduceMotion,
     name: state.profile.name,
     avatar: state.profile.avatar,
@@ -466,12 +473,6 @@ function lesson(sid, options = {}) {
       playground: (host, item, onSolved, start) => mountNumberBalance(host, { challenges: [item.challenge], compact: true, tutor: tutor().id, onSolved, start,
         solved: new Set(start ? [item.challenge.id] : []) }),
       exit: fromOffer ? welcome : () => home(returnTab),
-      switchTutor() {
-        state.tutor = tutor().id === 'linda' ? 'charles' : 'linda';
-        persist();
-        show();
-        stage.querySelector('[data-action=tutor]').focus();
-      },
       activity(id) {
         if (id === CART_ID) launchWorkshop(show, 'Back to lesson');
         else if (PLAYGROUNDS.has(id)) openPlayground(id, show);

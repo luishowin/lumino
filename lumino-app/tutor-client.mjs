@@ -12,7 +12,7 @@
 // Nothing in practise.mjs changes when that happens.
 
 import { LESSONS, TUTOR_HELP } from './content.mjs?v=78';
-import { SUBJECTS, subjectById, topicById } from './curriculum.mjs?v=71';
+import { SUBJECTS, subjectById, topicById } from './curriculum.mjs?v=85';
 
 const sleep = (ms, signal) => new Promise((resolve, reject) => {
   if (signal?.aborted) return reject(new DOMException('Aborted', 'AbortError'));

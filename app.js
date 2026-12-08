@@ -1,4 +1,4 @@
-import { mountOnboarding } from './lumino-app/onboarding.mjs?v=71';
+import { mountOnboarding } from './lumino-app/onboarding.mjs?v=74';
 import { adventureMarkup, mountAdventure } from './adventure/game.mjs?v=68';
 import { mountStory, storySession } from './lumino-app/story-lesson.mjs?v=73';
 import { LESSONS, RIVALS, TROPHIES, TUTORS, TUTOR_HELP } from './lumino-app/content.mjs?v=71';

@@ -1,4 +1,4 @@
-const CACHE = "lumino-v73";
+const CACHE = "lumino-v74";
 const RUNTIME = "lumino-runtime";
 const ASSETS = [
   "./", "./index.html", "./lumino-app/", "./lumino-app/index.html", "./learn.html", "./about.html",
@@ -21,7 +21,7 @@ const ASSETS = [
   "./assets/ui-icons/biology.webp", "./assets/ui-icons/english.webp",
   "./assets/ui-icons/avatar-mint.webp", "./assets/ui-icons/avatar-banana.webp",
   "./assets/ui-icons/avatar-coral.webp", "./assets/ui-icons/avatar-sky.webp",
-  "./lumino-app/onboarding.mjs?v=71", "./lumino-app/onboarding.css?v=70",
+  "./lumino-app/onboarding.mjs?v=74", "./lumino-app/onboarding.css?v=74",
   "./tutor/assets/linda.webp", "./tutor/assets/charles.webp",
   "./lumino-app/app.css?v=69", "./lumino-app/practise.css?v=5", "./lumino-app/practise.mjs?v=59", "./lumino-app/tutor-client.mjs?v=71", "./lumino-app/content.mjs?v=71", "./lumino-app/curriculum.mjs?v=71",
   "./lumino-app/pixel-art.mjs?v=31", "./lumino-app/progress.mjs?v=71", "./lumino-app/shortcut.mjs?v=68", "./lumino-app/install-guide.mjs?v=1",

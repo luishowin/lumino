@@ -1,6 +1,6 @@
 # Lumino
 
-Lumino is a STEAM learning adventure for learners, parents and guardians. Build your way through this. Learn an idea, apply it to a problem and see what you can recall.
+Lumino is a STEAM learning adventure for learners aged 7–11, and for their parents and guardians. Build your way through this. Learn an idea, apply it to a problem and see what you can recall.
 
 See the [project state](PROJECT_STATE.md) for what’s live, curriculum progress and the proposed next milestone.
 
@@ -8,7 +8,7 @@ The planned learning resource center will help learners revisit concepts and fin
 
 ## Learning direction
 
-In the planned exploration game, learners will apply physics and chemistry by building gadgets, testing them in simplified simulations, and using them to get through the trails. The Biology Lab will let learners simulate living processes and run experiments. The Math Playground will let them change quantities and see how related values, graphs and equations respond. Planned English practice includes stories and other reading, spaced exercises, and conversations with AI tutors.
+In the planned exploration game, learners will apply physics and chemistry by building gadgets, testing them in simplified simulations, and using them to get through the trails. The Biology Lab will let learners simulate living processes and run experiments. Maths follows Cambridge Primary Stages 3–6 in short micro lessons that use a number keypad, drag-to-order questions and hands-on playgrounds. The first playground is Number Balance, where learners drag blocks onto a pan balance to explore =, < and >. Planned English practice includes stories and other reading, spaced exercises, and conversations with AI tutors.
 
 That practice also builds judgment for working with AI. Learners should be able to question a suggestion, check its assumptions and evidence, and decide how to improve it.
 

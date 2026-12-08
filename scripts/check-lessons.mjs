@@ -3,6 +3,8 @@ import { readdir, readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { stories, starters } from '../lumino-app/lessons/index.mjs';
 import { LEVELS, subjectById, topicById } from '../lumino-app/curriculum.mjs';
+import { VISUAL_KINDS } from '../lumino-app/visuals.mjs';
+import { PLAYGROUNDS } from '../lumino-app/roadmap.mjs';
 import { MOTION_SKILLS } from '../lumino-app/physics-motion.mjs';
 import { trails } from '../adventure/levels.mjs';
 
@@ -19,6 +21,7 @@ export function validateLessons(lessons) {
     const subject = subjectById(l.subject);
     check(subject && stable(l.id) && !lessonIds.has(l.id), 'unknown subject or invalid/duplicate lesson id');
     lessonIds.add(l.id);
+    if (l.kind === 'micro') { validateMicro(l, subject, check, questionIds); continue; }
     const intro = l.kind === 'introduction';
     if (intro) check(topicById(subject, l.topicId) && l.estimatedMinutes >= 3 && l.estimatedMinutes <= 5, 'intro topic and length');
     const skills = new Set(intro ? [l.topicId] : l.subject === 'physics' ? MOTION_SKILLS.map(s => s.id) : [subject.starterTopic]);
@@ -54,6 +57,40 @@ export function validateLessons(lessons) {
     check(range(l.summary?.takeaways, 3, 5) && l.summary.takeaways.every(text) && text(l.summary.formula), 'summary');
     check(l.sandbox === null, 'sandbox');
   }
+}
+
+const visualOk = v => v === undefined || (Array.isArray(v) ? v.every(visualOk) : VISUAL_KINDS.includes(v?.kind));
+
+// Micro lessons for ages 7–11: one skill, a short concept, 3–6 hands-on questions, no reading-heavy cards.
+function validateMicro(l, subject, check, questionIds) {
+  check(topicById(subject, l.topicId), 'micro lesson topic');
+  check(text(l.title) && LEVELS.some(level => level.id === l.level) && l.estimatedMinutes >= 2 && l.estimatedMinutes <= 4, 'micro metadata');
+  check(text(l.intro?.hook) && text(l.intro.tutorLine) && visualOk(l.intro.visual), 'intro');
+  check(l.goal === undefined && l.definitions === undefined, 'micro lessons have no goal or key-word cards');
+  check(range(l.concept, 1, 2) && l.concept.every(c => [c.title, c.body, c.alt, c.tutorLine].every(text) && c.alt !== c.body && visualOk(c.visual)), 'concept');
+  check(range(l.examples ?? [], 0, 1) && (l.examples ?? []).every(e => text(e.title) && text(e.tutorLine) && range(e.steps, 2, 5) && visualOk(e.visual)), 'watch-me example');
+  check(range(l.quiz, 3, 6), 'quiz length');
+  const graded = l.quiz.filter(q => ['mcq', 'number', 'order'].includes(q.type));
+  check(graded.length >= 2, 'at least two graded questions');
+  for (const q of l.quiz) {
+    check(stable(q.id) && !questionIds.has(q.id), 'invalid or duplicate question id ' + q.id);
+    questionIds.add(q.id);
+    check(q.skillId === l.topicId && text(q.q) && visualOk(q.visual), 'skill, prompt or visual on ' + q.id);
+    if (q.type === 'mcq') {
+      check(range(q.options, 2, 4) && q.options.every(text) && new Set(q.options.map(o => o.trim().toLowerCase())).size === q.options.length, 'distinct options on ' + q.id);
+      check(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length && text(q.why), 'answer or why on ' + q.id);
+    } else if (q.type === 'number') {
+      check(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < 1e6 && text(q.why), 'number answer on ' + q.id);
+    } else if (q.type === 'order') {
+      check(range(q.items, 2, 6) && q.items.every(text) && [...q.items].sort().join('|') === [...q.answer].sort().join('|') && q.items.join('|') !== q.answer.join('|') && text(q.why), 'order items on ' + q.id);
+    } else if (q.type === 'playground') {
+      check(PLAYGROUNDS.has(q.playground) && text(q.challenge?.id) && Array.isArray(q.challenge.tray), 'playground on ' + q.id);
+    } else {
+      check(q.type === 'explain' && text(q.model), 'unknown question type on ' + q.id);
+    }
+  }
+  check(range(l.summary?.takeaways, 1, 3) && l.summary.takeaways.every(text), 'summary');
+  check(l.playground === null || (PLAYGROUNDS.has(l.playground?.id) && text(l.playground.title)), 'playground');
 }
 
 export async function checkCatalogue() {

@@ -11,8 +11,8 @@
 // Phase 2 swaps in createLiveTutor, which reads the same events from a Worker endpoint.
 // Nothing in practise.mjs changes when that happens.
 
-import { LESSONS, TUTOR_HELP } from './content.mjs?v=59';
-import { SUBJECTS, subjectById, topicById } from './curriculum.mjs?v=34';
+import { LESSONS, TUTOR_HELP } from './content.mjs?v=71';
+import { SUBJECTS, subjectById, topicById } from './curriculum.mjs?v=71';
 
 const sleep = (ms, signal) => new Promise((resolve, reject) => {
   if (signal?.aborted) return reject(new DOMException('Aborted', 'AbortError'));
@@ -27,9 +27,9 @@ const sleep = (ms, signal) => new Promise((resolve, reject) => {
 // Each is tagged with a real curriculum topic id so mistake tracking lines up with the roadmap.
 const BANK = {
   math: [
-    { topicId: 'simple-equations', stem: 'Solve 5x − 3 = 22.', options: ['x = 4', 'x = 5', 'x = 19'], answer: 1, explanation: 'Add 3 to both sides to get 5x = 25, then divide by 5.' },
-    { topicId: 'fractions', stem: 'Which fraction is equal to 2/4?', options: ['1/2', '2/8', '4/2'], answer: 0, explanation: 'Divide the top and bottom by 2 and you get 1/2.' },
-    { topicId: 'multiply-and-divide', stem: 'A pack holds 12 bolts. How many bolts are in 7 packs?', options: ['19', '84', '72'], answer: 1, explanation: '7 equal groups of 12 is 7 × 12 = 84.' },
+    { topicId: 'place-value', stem: 'In 652, what is the 5 worth?', options: ['5', '50', '500'], answer: 1, explanation: 'The 5 is in the tens place, so it is worth 50.' },
+    { topicId: 'halves-and-quarters', stem: 'What is half of 14?', options: ['7', '12', '28'], answer: 0, explanation: 'Share 14 into 2 equal groups: 7 each.' },
+    { topicId: 'equal-groups', stem: 'There are 5 bags with 10 marbles each. How many marbles?', options: ['15', '50', '510'], answer: 1, explanation: '5 groups of 10 is 5 × 10 = 50.' },
   ],
   physics: [
     { topicId: 'speed-and-velocity', stem: 'A robot travels 90 m in 15 s. What is its average speed?', options: ['6 m/s', '75 m/s', '1350 m/s'], answer: 0, explanation: 'Average speed is distance ÷ time: 90 ÷ 15 = 6 m/s.' },
@@ -56,7 +56,7 @@ const BANK = {
 function bankFor(subjectId) {
   const subject = subjectById(subjectId) ?? SUBJECTS[0];
   const starter = LESSONS[subject.id];
-  const starterQuestions = starter.quiz.slice(0, 2).map((item, index) => ({
+  const starterQuestions = starter.quiz.filter(item => item.type === 'mcq').slice(0, 2).map((item, index) => ({
     topicId: subject.starterTopic,
     stem: item.q, options: item.options, answer: item.answer, explanation: item.why, key: `${subject.id}-starter-${index}`,
   }));

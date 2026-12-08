@@ -1,13 +1,14 @@
 # Lumino project state
 
-**Last updated 23 November 2026**
+**Last updated 8 December 2026**
 
 Lumino’s first public prototype is live. The local build uses eight-section story lessons, with **“Build your way through this”** as the direction for the exploration game. [Open the live prototype](https://luishowin.github.io/lumino/lumino-app/)
 
 ## Current prototype
 
-- Learners choose Linda or Charles, take a short confidence check and get a suggested starting point. The tutors use scripted explanations and hints.
-- All five subjects have four playable topic introductions. Motion also has eight skills lessons. Mathematics, Chemistry, Biology and English each retain their original starter.
+- Lumino is for learners aged 7–11. The welcome is a tap-to-continue introduction that is read aloud. Learners pick Linda or Charles, add a name and avatar, then play a four-puzzle warm-up that quietly places them at Cambridge Primary Stage 3–6. The tutors use scripted explanations and hints.
+- Maths follows Cambridge Primary Stages 3–6. Stage 3 has eight three-minute micro lessons across four topics: place value, adding and subtracting, equal groups, and halves and quarters. They use pictures (base-ten blocks, number lines, fraction bars and groups), a number keypad, drag-to-order questions and an embedded Number Balance playground. The Number Balance playground is also on the roadmap with five challenges. The earlier IGCSE maths lessons were retired. Saves that referred to them keep their XP and streak.
+- Physics, Chemistry, Biology and English each have four playable topic introductions. Motion also has eight skills lessons. Chemistry, Biology and English each keep their original starter.
 - Six landscape trails include the Rice Fields bridge build and the canyon relay. Chemistry and Biology offer optional trail activities alongside their starter lessons.
 - Profile shows the learner’s actual XP, streak, completed starters and trophies, with editable name and avatar, subject plans and tutor selection. Settings cover local goals, reminders, lesson help, display preferences and the sample league.
 - The read-only guardian preview uses two sample learners. Guardian invitations, household accounts, enforcement of limits, and sound and music are future work.
@@ -40,11 +41,10 @@ The v4 storage key and lesson IDs carry forward. Historical best scores retain t
 
 ## Curriculum progress
 
-The five handpicked Cambridge IGCSE syllabuses guide what Lumino teaches. The private authoring workbook maps 1,466 entries to syllabus pages and links five current starters and six planned activities to objectives. Five one-page subject maps give authors a quick overview. The workbook, source PDFs and maps are kept in the local curriculum folder.
+Maths now follows Cambridge Primary Mathematics, Stages 3–6. The other four subjects are still mapped to the handpicked Cambridge IGCSE syllabuses below until they are rebased for ages 7–11. The private authoring workbook maps 1,466 entries to syllabus pages and links five current starters and six planned activities to objectives. Five one-page subject maps give authors a quick overview. The workbook, source PDFs and maps are kept in the local curriculum folder.
 
 | Subject | Cambridge IGCSE syllabus | Exam years |
 | --- | --- | --- |
-| Mathematics | 0580 | 2025–2027 |
 | Physics | 0625 | 2026–2028 |
 | Chemistry | 0620 | 2026–2028 |
 | Biology | 0610 | 2023–2025 |

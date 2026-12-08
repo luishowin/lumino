@@ -24,7 +24,8 @@ test('legacy progress becomes prior achievements and keeps the starting topic', 
   assert.equal(state.tutor, 'charles');
   assert.equal(state.subject, 'math');
   assert.equal(state.onboarded, true);
-  assert.deepEqual(state.plans, { math: { topicId: 'linear-equations', levels: {} } });
+  // The secondary maths topic it pointed at was retired, so no maths plan carries over.
+  assert.deepEqual(state.plans, {});
   assert.deepEqual(state.previous, ['physics', 'math']);
   assert.deepEqual(state.completed, []);
   assert.deepEqual(loadProgress(storage), state);
@@ -94,7 +95,6 @@ test('v3 roadmap positions migrate to topic IDs without assigning a difficulty',
   const state = loadProgress(storage);
   assert.deepEqual(state.plans, {
     physics: { topicId: 'friction', levels: {} },
-    math: { topicId: 'maxima-and-minima', levels: {} },
   });
   assert.equal(state.onboarded, true);
   assert.equal(state.tutor, 'charles');

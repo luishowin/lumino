@@ -1,7 +1,7 @@
-import { LEVELS, SUBJECTS, subjectById, topicById } from './curriculum.mjs?v=34';
-import { TROPHIES } from './content.mjs?v=59';
+import { SUBJECTS, levelsFor, subjectById, topicById } from './curriculum.mjs?v=71';
+import { TROPHIES } from './content.mjs?v=71';
 import { hydrate, spr, uiIcon } from './pixel-art.mjs?v=31';
-import { AVATARS, DAILY_GOALS, NAME_LIMIT, currentStreak } from './progress.mjs?v=69';
+import { AVATARS, DAILY_GOALS, NAME_LIMIT, currentStreak } from './progress.mjs?v=71';
 import { openGuardianPreview } from './guardian-preview.mjs?v=59';
 
 export const displayName = profile => profile.name.trim() || 'Learner';
@@ -29,7 +29,7 @@ function fieldLabel(title, detail = '') {
 
 function subjectRow(subject, plan, completed) {
   const topic = plan && topicById(subject, plan.topicId);
-  const level = topic && LEVELS.find(item => item.id === plan.levels[topic.id]);
+  const level = topic && levelsFor(subject).find(item => item.id === plan.levels[topic.id]);
   const status = topic ? [topic.name, level?.name].filter(Boolean).join(' · ') : completed ? 'Starter lesson completed' : 'Not started';
   const action = topic ? 'Change' : 'Start';
   return `<div class="profile-row">${uiIcon(subject.id)}

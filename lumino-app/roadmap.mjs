@@ -1,10 +1,12 @@
-import { LEVELS, topicById } from './curriculum.mjs?v=34';
+import { levelsFor, topicById } from './curriculum.mjs?v=71';
 import { byId, starters } from './lessons/index.mjs';
 import { MOTION_SKILLS } from './physics-motion.mjs?v=59';
 
 export const CART_ID = 'cart-workshop';
 const game = (id, title) => ({ type: 'game', id, title });
 const sandbox = (id, title) => ({ type: 'sandbox', id, title });
+const playground = (id, title) => ({ type: 'playground', id, title });
+export const PLAYGROUNDS = new Set(['number-balance']);
 const cart = game(CART_ID, 'Cart Workshop');
 const relay = game('trail-desert', 'Desert canyon relay');
 
@@ -21,12 +23,18 @@ const routes = {
     ],
   },
   math: {
+    // Cambridge Primary Stage 3 first. Each topic is a chapter of short lessons that ends in a playground.
     scenes: ['terraced-valley', 'sunset-valley'],
     topics: [
-      { id: 'simple-equations', name: 'Linear equations', starter: true, activities: [game('trail-rice', 'Rice Fields crossing')] },
-      { id: 'fractions', subtitle: 'Parts of a whole', sandbox: sandbox('fraction-workshop', 'Fraction workshop') },
-      { id: 'patterns-and-rules', subtitle: 'Finding the nth term', sandbox: sandbox('math-playground', 'Math Playground') },
-      { id: 'quadratics', subtitle: 'Solving real-world quadratics', sandbox: sandbox('quadratic-lab', 'Quadratic lab') },
+      { id: 'place-value', level: 'beginner', subtitle: 'Hundreds, tens and ones',
+        lessons: ['math-place-value-hundreds', 'math-place-value-compare'], sandbox: sandbox('place-value-builder', 'Place value builder') },
+      { id: 'add-and-subtract', level: 'beginner', subtitle: 'Jumping on the number line',
+        lessons: ['math-add-tens', 'math-subtract-count-back'], sandbox: sandbox('number-line-hopper', 'Number line hopper') },
+      { id: 'equal-groups', level: 'beginner', subtitle: 'Groups, times and =',
+        lessons: ['math-equal-groups', 'math-balance-equals'], activities: [game('trail-rice', 'Rice Fields crossing')],
+        sandbox: playground('number-balance', 'Number Balance') },
+      { id: 'halves-and-quarters', level: 'beginner', subtitle: 'Fair shares',
+        lessons: ['math-halves', 'math-quarters'], sandbox: sandbox('fraction-builder', 'Fraction builder') },
     ],
   },
   chemistry: {
@@ -60,25 +68,28 @@ const routes = {
 
 export function roadmapBands(subject) {
   const { topics, scenes } = routes[subject.id];
+  const levels = levelsFor(subject);
   return topics.map((topic, index) => {
     const name = topic.name ?? topicById(subject, topic.id).name;
     const starter = starters[subject.id];
     const subtitle = topic.subtitle ?? starter.title;
-    const intro = byId.get(`${subject.id}-${topic.id}-intro`);
-    const groups = topic.groups ?? (topic.starter ? [{ lessons: [starter] }] : []);
-    let ordinal = 0;
+    const intro = topic.lessons ? null : byId.get(`${subject.id}-${topic.id}-intro`);
+    const groups = topic.lessons ? [{ lessons: topic.lessons.map(id => byId.get(id)) }]
+      : topic.groups ?? (topic.starter ? [{ lessons: [starter] }] : []);
+    let ordinal = intro ? 0 : 1;
     function lesson(content) {
       return { type: 'lesson', id: content.id, title: content.title, content,
         number: `${index + 1}.${String(ordinal++).padStart(2, '0')}` };
     }
-    const nodes = [lesson(intro)];
-    nodes[0].subtitle = topic.introSubtitle ?? subtitle;
+    const nodes = intro ? [lesson(intro)] : [];
+    if (intro) nodes[0].subtitle = topic.introSubtitle ?? subtitle;
     for (const group of groups) {
       nodes.push(...group.lessons.map(lesson), ...(group.activities ?? []));
     }
     nodes.push(...(topic.activities ?? []), topic.sandbox ?? sandbox(topic.id + '-sandbox', name + ' Sandbox'));
     if (index === topics.length - 1) nodes.push({ type: 'end', id: subject.id + '-end', title: 'More topics coming up!' });
-    return { id: topic.id, level: LEVELS[index], name, subtitle, scene: scenes[index % scenes.length], nodes };
+    const level = levels.find(item => item.id === topic.level) ?? levels[Math.min(index, levels.length - 1)];
+    return { id: topic.id, level, name, subtitle, scene: scenes[index % scenes.length], nodes };
   });
 }
 
@@ -105,7 +116,7 @@ function nodeMarkup(item, side, state, current, subjectName) {
   const done = item.type === 'lesson' ? state.lessonResults[item.id] : state.gameResults[item.id] === 'completed';
   const active = item.id === current?.id;
   const status = active ? 'Current lesson' : done ? 'Completed' : 'Upcoming';
-  const detail = { lesson: status, game: done ? 'Game · Completed' : 'Game', sandbox: 'Sandbox · Coming soon' }[item.type];
+  const detail = { lesson: status, game: done ? 'Game · Completed' : 'Game', sandbox: 'Sandbox · Coming soon', playground: done ? 'Playground · Played' : 'Playground' }[item.type];
   const label = [item.number, item.title, detail].filter(Boolean).join(' · ');
   return `<li class="map-stop" data-side="${side}"><button type="button" class="map-node" data-node-state="${active ? 'current' : done ? 'completed' : item.type}"
       data-map-node="${item.id}" aria-label="${label}" ${active ? 'aria-current="step"' : ''}>
@@ -115,13 +126,14 @@ function nodeMarkup(item, side, state, current, subjectName) {
 }
 
 export function mapMarkup(subject, bands, state, current) {
-  let stop = 0;
+  let stop = 0, placed = false;
   const placement = state.plans[subject.id];
   return `<div class="roadmap" role="region" aria-label="${subject.name} roadmap">
     <svg width="0" height="0" aria-hidden="true" class="compass-def"><defs><g id="map-compass" stroke="currentColor" stroke-linecap="round">${compass}<circle cx="40" cy="40" r="25.5" stroke-width="2.5"/></g></defs></svg>
     <svg class="roadmap-route" aria-hidden="true"></svg>
     ${bands.map((band, index) => {
-      const suggested = placement?.levels[placement.topicId] === band.level.id;
+      const suggested = !placed && placement?.levels[placement.topicId] === band.level.id;
+      if (suggested) placed = true;
       return `<section class="map-band" style="--scene:url('../assets/roadmaps/${band.scene}.webp')" aria-label="Topic ${index + 1} · ${band.name}" ${suggested ? 'data-placement' : ''}>
         <header class="map-band-heading">${chapterLevel(band.level.name)}
         <h3 class="chapter-title">${band.name}</h3><p><span>Topic ${index + 1} · ${band.subtitle}</span>${suggested ? '<span class="placement-chip">Your level</span>' : ''}</p></header>

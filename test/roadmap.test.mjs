@@ -17,6 +17,23 @@ test('every roadmap topic begins with exactly one playable X.00 and numbers only
   for (const subject of SUBJECTS) {
     const bands = roadmapBands(subject);
     assert.doesNotMatch(mapMarkup(subject, bands, freshProgress()), /map-divider/);
+    if (subject.id === 'math') {
+      // Maths chapters are short micro lessons numbered from X.01, ending in a sandbox or playground.
+      bands.forEach((band, i) => {
+        const items = band.nodes.filter(n => n.type === 'lesson');
+        items.forEach((item, n) => {
+          assert.equal(item.number, `${i + 1}.${String(n + 1).padStart(2, '0')}`);
+          assert.equal(item.content.kind, 'micro');
+          assert.equal(item.content.topicId, band.id);
+          assert.equal(item.content.level, band.level.id);
+          lessons.push(item.id);
+        });
+        assert.match(band.nodes.filter(n => n.type !== 'end').at(-1).type, /^(sandbox|playground)$/);
+        band.nodes.filter(n => n.type === 'game').forEach(n => games.add(n.id));
+      });
+      assert.equal(bands[0].level.name, 'Stage 3');
+      continue;
+    }
     assert.deepEqual(bands.map(b => b.level.id), LEVELS.map(l => l.id));
     bands.forEach((band, i) => {
       const [intro] = band.nodes;
@@ -100,13 +117,19 @@ test('the deprecated game caption is absent from the Learn UI', async () => {
   for (const file of ['../app.js', '../lumino-app/roadmap.mjs']) assert.doesNotMatch(await readFile(new URL(file, import.meta.url), 'utf8'), outdated);
 });
 
-test('a learner who finished the former topic resumes at topic two and can still take the first introduction', () => {
-  const saved = { onboarded: true, subject: 'math', completed: ['math'], xp: 60, streak: 4 };
+test('a learner from the retired secondary maths keeps XP and streak and starts primary maths at 1.01', () => {
+  const saved = { onboarded: true, subject: 'math', completed: ['math'], xp: 60, streak: 4,
+    lessonResults: { 'math-starter': { attempts: 1, best: 2 }, 'math-quadratics-intro': { attempts: 1, best: 3, bestOf: 3 } },
+    roadmapStarts: { math: 'math-fractions-intro' },
+    plans: { math: { topicId: 'simple-equations', levels: { 'simple-equations': 'advanced' } } },
+    answerHistory: [{ subject: 'math', questionId: 'math-starter-q1', topicId: 'simple-equations', subtopicId: 'simple-equations',
+      skillTag: 'simple-equations', right: false, givenAnswer: '8', timestamp: Date.now() }] };
   const storage = { getItem: key => key === PROGRESS_KEY ? JSON.stringify(saved) : null, setItem() {} };
   const state = loadProgress(storage);
   const bands = roadmapBands(subjectById('math'));
-  assert.equal(currentLesson(bands, state.lessonResults, state.roadmapStarts.math).number, '2.00');
-  assert.deepEqual(Object.keys(state.lessonResults), ['math-starter']);
+  assert.equal(currentLesson(bands, state.lessonResults, state.roadmapStarts.math).number, '1.01');
+  assert.equal(state.plans.math, undefined);
+  assert.deepEqual(state.answerHistory, []);
   assert.equal(state.xp, 60);
   assert.equal(state.streak, 4);
 });

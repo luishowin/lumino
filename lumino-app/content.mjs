@@ -8,8 +8,8 @@ export const RIVALS = [['Amani',140],['Wanjiru',96],['Kip',52],['Zuri',33],['Oti
 
 export const TUTOR_HELP = {
   math: {
-    linda: ['Keep an equation balanced by applying the same operation to both sides.', 'Undo the added power first, then find the size of one equal share.', 'Look for the operation that will leave 2x on its own.'],
-    charles: ['Picture two pans on a scale. Remove the same weight from both and they stay level.', 'Set aside the four extra units. Split what remains between the two equal parts.', 'Which move cancels the extra four on the left?'],
+    linda: ['Read the question slowly, then look at the picture.', 'Break the number into hundreds, tens and ones.', 'Check your answer by working backwards.'],
+    charles: ['Picture it! Draw it in your head or on paper.', 'Try a smaller number first, then the real one.', 'Does your answer make sense? Is it too big or too small?'],
   },
   physics: {
     linda: ['Average speed is the total distance divided by the total time.', 'Share the 60 metres equally across the 12 seconds.', 'Choose the operation that gives metres per second.'],

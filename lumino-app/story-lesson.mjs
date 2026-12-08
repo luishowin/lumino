@@ -1,17 +1,40 @@
-import { escapeHTML as esc } from './profile.mjs?v=69';
+import { escapeHTML as esc } from './profile.mjs?v=71';
 import { createDictation, recognitionSupported, say, hush } from './speech.mjs?v=1';
+import { renderVisual } from './visuals.mjs?v=1';
+import { dragArea, buzz } from './playground/core.mjs?v=1';
 
 export const sections = ['Introduction', 'Goal', 'Definitions', 'Concept', 'Examples', 'Test', 'Summary', 'Sandbox'];
+// Micro lessons (ages 7–11) skip goals and key words, and only end in a playground when they have one.
+const KID_SECTIONS = ['Let’s go', '', '', 'Learn', 'Watch me', 'Your turn', 'Stars', 'Play'];
+export const GRADED = new Set(['mcq', 'number', 'order']);
+const ALL = sections.map((_, i) => i);
 
 export function storySession(lesson) {
-  const cards = [[lesson.intro], [lesson.goal], [lesson.definitions], lesson.concept,
-    lesson.examples, lesson.quiz, [lesson.summary], [{}]].flatMap((items, section) =>
-    items.map((item, index) => ({ item, section, index, count: items.length })));
-  return { cards, position: 0, answers: new Map(), drafts: new Map(), alternate: new Set() };
+  const micro = lesson.kind === 'micro';
+  const groups = micro
+    ? [[lesson.intro], [], [], lesson.concept, lesson.examples ?? [], lesson.quiz, [lesson.summary], lesson.playground ? [lesson.playground] : []]
+    : [[lesson.intro], [lesson.goal], [lesson.definitions], lesson.concept, lesson.examples, lesson.quiz, [lesson.summary], [{}]];
+  const cards = groups.flatMap((items, section) => items.map((item, index) => ({ item, section, index, count: items.length })));
+  const used = groups.flatMap((items, section) => items.length ? [section] : []);
+  return { cards, used, position: 0, answers: new Map(), drafts: new Map(), alternate: new Set() };
 }
 
-export function fills({ section, index, count }) {
-  return sections.map((_, i) => i < section ? 1 : i > section ? 0 : (index + 1) / count);
+export function fills({ section, index, count }, used = ALL) {
+  return used.map(i => i < section ? 1 : i > section ? 0 : (index + 1) / count);
+}
+
+export function isCorrect(q, value) {
+  if (q.type === 'mcq') return value === q.answer;
+  if (q.type === 'number') return value !== '' && Number(value) === q.answer;
+  if (q.type === 'order') return Array.isArray(value) && value.map(i => q.items[i]).join('|') === q.answer.join('|');
+  return false;
+}
+
+/** Human-readable answer, for review history and feedback. */
+export function answerText(q, value) {
+  if (q.type === 'mcq') return q.options[value];
+  if (q.type === 'order') return value.map(i => q.items[i]).join(', ');
+  return String(value);
 }
 
 export function move(session, direction) {
@@ -25,10 +48,17 @@ export function move(session, direction) {
 const list = (items, tag = 'ul') => `<${tag}>${items.map(s => `<li>${esc(s)}</li>`).join('')}</${tag}>`;
 const formula = s => s ? `<div class="ex">${esc(s)}</div>` : '';
 const button = (action, label) => `<button type="button" class="textbtn" data-action="${action}">${label}</button>`;
+const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'ok'];
+const keypad = () => `<div class="keypad" role="group" aria-label="Number pad">${KEYS.map(k =>
+  `<button type="button" data-key="${k}" class="${k === 'ok' ? 'key-ok' : k === 'del' ? 'key-del' : ''}" aria-label="${k === 'del' ? 'Delete' : k === 'ok' ? 'Check' : k}">${k === 'del' ? '⌫' : k === 'ok' ? '✓' : k}</button>`).join('')}</div>`;
 
-export function mountStory(node, lesson, session, { person, dialogue, profile, hint, switchTutor, answer, activity, exit, finish, drawGraph }) {
-  node.innerHTML = `<header class="topline">${button('exit', '× Exit lesson')}<span data-position></span></header>
-    <div class="bars" aria-hidden="true">${sections.map(() => '<i><b></b></i>').join('')}</div>
+export function mountStory(node, lesson, session, { person, dialogue, profile, hint, switchTutor, answer, activity, exit, finish, drawGraph, playground }) {
+  const micro = lesson.kind === 'micro';
+  const names = micro ? KID_SECTIONS : sections;
+  const used = session.used ?? ALL;
+  node.classList.toggle('kid', micro);
+  node.innerHTML = `<header class="topline">${button('exit', micro ? '× Exit' : '× Exit lesson')}<span data-position></span></header>
+    <div class="bars" aria-hidden="true">${used.map(() => '<i><b></b></i>').join('')}</div>
     <article class="lesson-card story-page" data-page></article><div data-guide></div>
     <div class="story-nav"><button class="btn secondary" data-action="back">Back</button><button class="btn" data-action="next">Next</button></div>
     <p class="story-status" role="status" aria-live="polite"></p><span class="sr" data-announcement aria-live="polite"></span>`;
@@ -37,8 +67,10 @@ export function mountStory(node, lesson, session, { person, dialogue, profile, h
   const announcement = node.querySelector('[data-announcement]');
   const next = node.querySelector('[data-action=next]');
   const current = () => session.cards[session.position];
-  const graded = lesson.quiz.filter(q => q.type === 'mcq');
-  const score = () => graded.filter(q => session.answers.get(q.id) === q.answer).length;
+  const graded = lesson.quiz.filter(q => GRADED.has(q.type));
+  const score = () => graded.filter(q => session.answers.has(q.id) && isCorrect(q, session.answers.get(q.id))).length;
+  let cleanupCard = null;
+  const layouts = new Map();
   const speech = profile.read && window.speechSynthesis;
   const canDictate = recognitionSupported();
   let base = '';
@@ -68,51 +100,90 @@ export function mountStory(node, lesson, session, { person, dialogue, profile, h
     const value = session.answers.get(item.id);
     const done = session.answers.has(item.id);
     const alt = session.alternate.has(session.position);
+    cleanupCard?.();
+    cleanupCard = null;
+    const right = done && isCorrect(item, value);
     const lines = ['Let’s start with a puzzle.', 'Keep these targets in mind.', 'Try saying each term out loud.',
       'Picture what happens at each step.', 'Follow the example one step at a time.',
       done ? 'Compare your reasoning with the explanation.' : 'Take a moment to think it through.',
       'Which idea will you remember tomorrow?', 'Finish here to save your result.'];
     let title, body;
     switch (section) {
-      case 0: title = lesson.title; body = `<p>${esc(item.hook)}</p>`; break;
+      case 0: title = lesson.title; body = `<p>${esc(item.hook)}</p>${renderVisual(item.visual)}`; break;
       case 1: title = 'By the end you can…'; body = list(item) + `<p class="muted">About ${lesson.estimatedMinutes} minutes</p>`; break;
       case 2: title = 'Key words'; body = `<dl>${item.map(d => `<dt>${esc(d.term)}</dt><dd>${esc(d.meaning)}</dd>`).join('')}</dl>`; break;
       case 3:
         title = item.title;
-        body = `<p>${esc(alt ? item.alt : item.body)}</p>${formula(item.math)}${item.visual === 'distance-graph' ? '<canvas class="distance-graph" width="400" height="220" role="img" aria-label="Distance rises from zero to 6 metres at 2 seconds, to 18 metres at 5 seconds, then stays there until 7 seconds."></canvas>' : ''}${button('alt', alt ? 'Show original' : 'Explain it another way')}`;
+        body = `<p>${esc(alt ? item.alt : item.body)}</p>${formula(item.math)}${typeof item.visual === 'object' ? renderVisual(item.visual) : ''}${item.visual === 'distance-graph' ? '<canvas class="distance-graph" width="400" height="220" role="img" aria-label="Distance rises from zero to 6 metres at 2 seconds, to 18 metres at 5 seconds, then stays there until 7 seconds."></canvas>' : ''}${button('alt', alt ? 'Show original' : 'Explain it another way')}`;
         break;
       case 4:
         title = item.title;
-        body = (item.steps ? list(item.steps, 'ol') : '') + (item.body ? `<p>${esc(item.body)}</p>` : '') + (item.activityId ? button('activity', 'Try it →') : '');
+        body = (item.steps ? list(item.steps, 'ol') : '') + (item.body ? `<p>${esc(item.body)}</p>` : '') + renderVisual(item.visual) + (item.activityId ? button('activity', 'Try it →') : '');
         break;
       case 5:
         title = item.q;
+        body = renderVisual(item.visual);
         if (item.type === 'mcq') {
-          body = `<div class="choices">${item.options.map((o, i) => `<button class="choice ${done && i === item.answer ? 'right' : done && i === value ? 'wrong' : ''}" data-option="${i}" ${done ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>`;
-          if (done) body += `<p class="story-feedback">${value === item.answer ? 'Correct.' : 'Correct answer: ' + esc(item.options[item.answer]) + '.'} ${esc(item.why)}</p>`;
+          body += `<div class="choices${micro ? ' kid-choices' : ''}" style="--n:${item.options.length}">${item.options.map((o, i) => `<button class="choice ${done && i === item.answer ? 'right' : done && i === value ? 'wrong' : ''}" data-option="${i}" ${done ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>`;
+        } else if (item.type === 'number') {
+          const draft = done ? String(value) : session.drafts.get(item.id) ?? '';
+          body += `<div class="number-answer"><output class="number-entry${done ? (right ? ' right' : ' wrong') : ''}" data-entry aria-live="polite">${esc(draft) || '?'}</output>${item.unit ? `<span class="unit">${esc(item.unit)}</span>` : ''}</div>${done ? '' : keypad()}`;
+        } else if (item.type === 'order') {
+          const slots = done ? value : session.drafts.get(item.id) ?? item.answer.map(() => null);
+          const used = new Set(slots.filter(i => i !== null));
+          body += `<div class="order-area no-tapnav"><ol class="order-slots">${slots.map((chip, i) => `<li class="order-slot drop-zone${done ? (item.items[chip] === item.answer[i] ? ' right' : ' wrong') : ''}" data-slot="${i}">${chip === null ? '<span class="slot-hint">' + (i + 1) + '</span>' : `<button type="button" class="chip" data-chip="${chip}" ${done ? 'disabled' : ''}>${esc(item.items[chip])}</button>`}</li>`).join('')}</ol>
+            ${done ? '' : `<div class="order-tray drop-zone" data-slot="tray">${item.items.map((label, i) => used.has(i) ? '' : `<button type="button" class="chip" data-chip="${i}">${esc(label)}</button>`).join('')}</div>
+            <button type="button" class="btn" data-action="check-order" ${slots.includes(null) ? 'disabled' : ''}>Check</button>`}</div>`;
+        } else if (item.type === 'playground') {
+          body += `<div class="pg-embed no-tapnav" data-playground></div>${done ? '' : '<button type="button" class="textbtn skip-play" data-action="skip-play">Skip for now</button>'}`;
         } else {
           body = `<label>Your explanation<textarea data-draft ${done ? 'readonly' : ''}>${esc(value ?? session.drafts.get(item.id) ?? '')}</textarea></label>`;
           if (done) body += `<p class="story-feedback"><b>A model answer</b><br>${esc(item.model)}</p>`;
           else body += `<div class="answer-tools">${canDictate ? '<button type="button" class="mic" data-action="speak" aria-pressed="false" aria-label="Speak your answer"><i aria-hidden="true"></i><span>Speak</span></button>' : '<p class="muted">Type your answer in the box.</p>'}<button type="button" class="btn" data-action="submit">Submit</button></div><p class="mic-status" role="status" aria-live="polite"></p>`;
         }
-        if (!done) body += profile.hints ? `<p class="muted">${esc(hint)}</p>` : button('hint', 'Give me a hint');
+        if (done && GRADED.has(item.type)) {
+          const reveal = item.type === 'mcq' ? item.options[item.answer] : item.type === 'order' ? item.answer.join(', ') : item.answer + (item.unit ? ' ' + item.unit : '');
+          body += `<p class="story-feedback${right ? ' yes' : ''}">${right ? (micro ? 'Yes! ⭐' : 'Correct.') : (micro ? 'Good try! The answer is ' : 'Correct answer: ') + esc(reveal) + '.'} ${esc(item.why)}</p>`;
+        } else if (done && item.type === 'playground') {
+          body += `<p class="story-feedback${value === 'solved' ? ' yes' : ''}">${value === 'solved' ? 'You did it! ⭐ ' + esc(item.why ?? '') : 'No problem. You can play any time from the map.'}</p>`;
+        }
+        if (!done && item.type !== 'playground') body += profile.hints ? `<p class="muted">${esc(item.hint ?? hint)}</p>` : button('hint', 'Give me a hint');
         break;
-      case 6: title = `You scored ${score()} / ${graded.length}`; body = list(item.takeaways) + formula(item.formula); break;
-      case 7: title = 'Sandbox'; body = '<button class="btn" disabled>Coming soon</button>'; break;
+      case 6:
+        title = micro ? `You got ${score()} of ${graded.length} stars!` : `You scored ${score()} / ${graded.length}`;
+        body = (micro ? `<div class="star-row" aria-hidden="true">${graded.map((_, i) => `<i class="${i < score() ? 'on' : ''}" style="--i:${i}"></i>`).join('')}</div>` : '') + list(item.takeaways) + formula(item.formula);
+        break;
+      case 7:
+        title = micro ? `Play: ${item.title}` : 'Sandbox';
+        body = micro ? `<p>${esc(item.body ?? 'Try it yourself in the playground.')}</p><button class="btn" data-action="open-playground">Open ${esc(item.title)}</button>` : '<button class="btn" disabled>Coming soon</button>';
+        break;
     }
-    const tag = section === 5 ? 'Test your understanding' : section === 4 ? ({ problem: 'Worked problem', 'real-world': 'Real world', activity: 'Optional activity' })[item.kind] : sections[section];
+    const tag = section === 5 ? (micro ? 'Your turn' : 'Test your understanding') : section === 4 ? (micro ? 'Watch me' : ({ problem: 'Worked problem', 'real-world': 'Real world', activity: 'Optional activity' })[item.kind]) : names[section];
     page.innerHTML = `<span class="tag-label">${tag}${count > 1 ? ' · ' + (index + 1) + ' of ' + count : ''}</span><h2 tabindex="-1">${esc(title)}</h2>${body}`;
     const graph = page.querySelector('canvas');
     if (graph) drawGraph(graph);
-    const line = item.tutorLine ?? lines[section];
-    const pose = section === 5 ? (done ? 'encouraging' : 'thinking') : section === 0 ? 'greeting' : section >= 6 ? 'encouraging' : 'explaining';
+    if (micro) lines.splice(0, lines.length, 'Let’s go!', '', '', 'Here’s the big idea.', 'Watch how I do it.',
+      done ? 'Nice work. On to the next one!' : 'You can do this!', 'Look at all those stars!', 'Let’s play!');
+    const line = section === 5 && done && micro ? (right || value === 'solved' ? 'Brilliant!' : 'That’s OK. Mistakes help us learn.') : item.tutorLine ?? lines[section];
+    const pose = section === 5 ? (done ? (right || value === 'solved' || item.type === 'explain' ? 'celebrating' : 'oops') : 'thinking')
+      : section === 0 ? 'greeting' : section >= 6 ? 'celebrating' : section === 4 ? 'pointing-down' : 'explaining';
     node.querySelector('[data-guide]').innerHTML = dialogue(person, pose, person.name, `<p>${esc(line)}</p>${button('tutor', person.id === 'linda' ? 'Switch to Charles' : 'Switch to Linda')}`);
-    node.querySelector('[data-position]').textContent = `${sections[section]} · ${session.position + 1} of ${session.cards.length}`;
-    const widths = fills(current());
+    node.querySelector('[data-position]').textContent = micro ? `${session.position + 1} of ${session.cards.length}` : `${sections[section]} · ${session.position + 1} of ${session.cards.length}`;
+    const widths = fills(current(), used);
     node.querySelectorAll('.bars b').forEach((b, i) => { b.style.transform = `scaleX(${widths[i]})`; });
     node.querySelector('[data-action=back]').disabled = session.position === 0;
     next.textContent = session.position === session.cards.length - 1 ? 'Finish' : 'Next';
     next.setAttribute('aria-disabled', String(section === 5 && !done));
+    if (section === 5 && !done && item.type === 'order') bindOrder(item);
+    if (section === 5 && item.type === 'playground') {
+      cleanupCard = playground?.(page.querySelector('[data-playground]'), item, (id, layout) => {
+        if (session.answers.has(item.id)) return;
+        session.answers.set(item.id, 'solved');
+        layouts.set(item.id, layout);
+        buzz(15);
+        setTimeout(() => { if (current().item === item) render(false); }, 1400);
+      }, layouts.get(item.id));
+    }
     status.textContent = '';
     announcement.textContent = '';
     page.scrollTop = 0;
@@ -125,15 +196,67 @@ export function mountStory(node, lesson, session, { person, dialogue, profile, h
       }
     } else if (done) {
       const feedback = page.querySelector('.story-feedback');
+      if (!feedback) return;
+      page.classList.remove('cheer', 'shake'); void page.offsetWidth;
+      if (micro) page.classList.add(right || value === 'solved' ? 'cheer' : GRADED.has(item.type) ? 'shake' : 'cheer');
       feedback.scrollIntoView({ block: 'nearest' });
       next.focus({ preventScroll: true });
       announcement.textContent = feedback.innerText;
     }
   }
 
+  function submitAnswer(item, value) {
+    if (session.answers.has(item.id)) return;
+    session.answers.set(item.id, value);
+    const ok = isCorrect(item, value);
+    answer(item, answerText(item, value), ok);
+    buzz(ok ? 12 : [8, 40, 8]);
+    hush();
+    render(false);
+  }
+
+  function bindOrder(item) {
+    let picked = null;
+    const slots = () => session.drafts.get(item.id) ?? item.answer.map(() => null);
+    const place = (chip, slot) => {
+      const next = slots().map(c => c === chip ? null : c);
+      if (slot !== 'tray') next[Number(slot)] = chip;
+      session.drafts.set(item.id, next);
+      buzz(6);
+      render(false);
+    };
+    cleanupCard = dragArea(page.querySelector('.order-area'), {
+      itemSelector: '[data-chip]', zoneSelector: '[data-slot]',
+      onDrop: (chip, zone) => place(Number(chip.dataset.chip), zone ? zone.dataset.slot : 'tray'),
+      onPick(chip, zone) {
+        if (chip) { picked = Number(chip.dataset.chip); page.querySelectorAll('[data-chip]').forEach(c => c.classList.toggle('picked', c === chip)); return; }
+        if (zone && picked !== null) place(picked, zone.dataset.slot);
+      },
+    });
+  }
+
+  function typeDigit(key) {
+    const item = current().item;
+    if (item.type !== 'number' || session.answers.has(item.id)) return;
+    let draft = session.drafts.get(item.id) ?? '';
+    if (key === 'ok') {
+      if (!draft) { status.textContent = 'Tap the numbers to type your answer.'; return; }
+      submitAnswer(item, draft); return;
+    }
+    draft = key === 'del' ? draft.slice(0, -1) : (draft + key).replace(/^0+(?=\d)/, '').slice(0, 6);
+    session.drafts.set(item.id, draft);
+    const entry = page.querySelector('[data-entry]');
+    entry.textContent = draft || '?';
+    entry.classList.remove('bump'); void entry.offsetWidth; entry.classList.add('bump');
+  }
+
   function go(direction) {
     const result = move(session, direction);
-    if (result === 'locked') { status.textContent = current().item.type === 'mcq' ? 'Pick an answer to continue.' : 'Submit your explanation to continue.'; return; }
+    if (result === 'locked') {
+      const type = current().item.type;
+      status.textContent = { mcq: 'Pick an answer to continue.', number: 'Type your answer and tap ✓.', order: 'Put them in order, then tap Check.', playground: 'Solve it, or tap Skip for now.' }[type] ?? 'Submit your explanation to continue.';
+      return;
+    }
     stopMic();
     if (result === 'finished') finish(score(), graded.length);
     else render();
@@ -153,15 +276,15 @@ export function mountStory(node, lesson, session, { person, dialogue, profile, h
     const target = e.target.closest('button');
     const item = current().item;
     if (!target) {
-      if (!page.contains(e.target) || e.target.closest('textarea,input,label,a,select') || window.getSelection()?.toString()) return;
+      if (!page.contains(e.target) || e.target.closest('textarea,input,label,a,select,.no-tapnav,.vis,.keypad') || window.getSelection()?.toString()) return;
       const rect = page.getBoundingClientRect();
       go(e.clientX - rect.left < rect.width * .35 ? -1 : 1);
     } else if (target.hasAttribute('data-option') && !session.answers.has(item.id)) {
-      const choice = Number(target.dataset.option);
-      session.answers.set(item.id, choice);
-      answer(item, choice);
-      hush();
-      render(false);
+      submitAnswer(item, Number(target.dataset.option));
+    } else if (target.dataset.key) {
+      typeDigit(target.dataset.key);
+    } else if (target.closest('[data-playground],.order-area') && !target.dataset.action) {
+      // handled by the playground or the order question
     } else switch (target.dataset.action) {
       case 'exit': exit(); break;
       case 'tutor': switchTutor(); break;
@@ -172,7 +295,10 @@ export function mountStory(node, lesson, session, { person, dialogue, profile, h
         if (session.alternate.has(session.position)) session.alternate.delete(session.position);
         else session.alternate.add(session.position);
         render(); break;
-      case 'hint': status.textContent = hint; break;
+      case 'hint': status.textContent = item.hint ?? hint; break;
+      case 'check-order': submitAnswer(item, session.drafts.get(item.id)); break;
+      case 'skip-play': session.answers.set(item.id, 'skipped'); render(false); break;
+      case 'open-playground': activity(item.id); break;
       case 'speak': listen(); break;
       case 'submit': {
         const submit = async () => {
@@ -189,9 +315,14 @@ export function mountStory(node, lesson, session, { person, dialogue, profile, h
   };
   function key(e) {
     if (e.target.closest('textarea,input,select,[contenteditable=true]') || e.altKey || e.ctrlKey || e.metaKey) return;
-    if (['ArrowLeft', 'ArrowRight'].includes(e.key)) { e.preventDefault(); go(e.key === 'ArrowRight' ? 1 : -1); }
+    if (['ArrowLeft', 'ArrowRight'].includes(e.key)) { e.preventDefault(); go(e.key === 'ArrowRight' ? 1 : -1); return; }
+    if (current().item.type === 'number') {
+      if (/^\d$/.test(e.key)) { e.preventDefault(); typeDigit(e.key); }
+      else if (e.key === 'Backspace') { e.preventDefault(); typeDigit('del'); }
+      else if (e.key === 'Enter') { e.preventDefault(); typeDigit('ok'); }
+    }
   }
   document.addEventListener('keydown', key);
   render();
-  return () => { stopMic(); hush(); document.removeEventListener('keydown', key); };
+  return () => { stopMic(); hush(); cleanupCard?.(); document.removeEventListener('keydown', key); };
 }

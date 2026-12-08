@@ -1,17 +1,18 @@
-import { mountOnboarding } from './lumino-app/onboarding.mjs?v=70';
+import { mountOnboarding } from './lumino-app/onboarding.mjs?v=71';
 import { adventureMarkup, mountAdventure } from './adventure/game.mjs?v=68';
-import { mountStory, storySession } from './lumino-app/story-lesson.mjs?v=70';
-import { LESSONS, RIVALS, TROPHIES, TUTORS, TUTOR_HELP } from './lumino-app/content.mjs?v=59';
-import { LEVELS, SUBJECTS, subjectById, topicById } from './lumino-app/curriculum.mjs?v=34';
+import { mountStory, storySession } from './lumino-app/story-lesson.mjs?v=73';
+import { LESSONS, RIVALS, TROPHIES, TUTORS, TUTOR_HELP } from './lumino-app/content.mjs?v=71';
+import { SUBJECTS, levelsFor, subjectById, topicById } from './lumino-app/curriculum.mjs?v=71';
 import { drawSky, hydrate, spr, uiIcon } from './lumino-app/pixel-art.mjs?v=31';
-import { AVATARS, NAME_LIMIT, boostRemaining, clearProgress, completeLesson, currentStreak, freshProgress, loadProgress, localDay, recordAnswer, saveProgress, startDailyBoost, weakSkills } from './lumino-app/progress.mjs?v=69';
-import { displayName, escapeHTML, mountProfile } from './lumino-app/profile.mjs?v=69';
+import { AVATARS, NAME_LIMIT, boostRemaining, clearProgress, completeLesson, currentStreak, freshProgress, loadProgress, localDay, recordAnswer, saveProgress, startDailyBoost, weakSkills } from './lumino-app/progress.mjs?v=71';
+import { displayName, escapeHTML, mountProfile } from './lumino-app/profile.mjs?v=71';
 import { bindWorkshop, workshopMarkup } from './lumino-app/cart-workshop.mjs?v=34';
 import { drawDistanceGraph, getPracticeSession, MOTION_SKILLS, motionSkillFor } from './lumino-app/physics-motion.mjs?v=59';
-import { CART_ID, centerCurrentLesson, currentLesson, drawRoadmap, mapMarkup, roadmapBands } from './lumino-app/roadmap.mjs?v=62';
+import { CART_ID, PLAYGROUNDS, centerCurrentLesson, currentLesson, drawRoadmap, mapMarkup, roadmapBands } from './lumino-app/roadmap.mjs?v=71';
 import { bindPractiseHome, bindSession, clearSessions, loadSessions, newSession, practiseHomeMarkup, saveSessions, sessionMarkup, sessionTitle, suggestionsFor } from './lumino-app/practise.mjs?v=59';
-import { createMockTutor } from './lumino-app/tutor-client.mjs?v=59';
+import { createMockTutor } from './lumino-app/tutor-client.mjs?v=71';
 import { tutorPose } from './lumino-app/tutor-poses.mjs?v=69';
+import { mountNumberBalance } from './lumino-app/playground/number-balance.mjs?v=73';
 
 const stage = document.querySelector('#stage');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -275,10 +276,17 @@ function welcome() {
     },
     onSubject(id) { state.subject = id; persist(); },
     onLevel(level) {
-      const topicId = subjectById(state.subject).starterTopic;
+      const subject = subjectById(state.subject);
+      const topicId = subject.starterTopic;
       state.plans[state.subject] = {
         topicId, levels: { ...state.plans[state.subject]?.levels, [topicId]: level },
       };
+      // Start at the first lesson written for the learner's stage, or the nearest one below it.
+      const order = levelsFor(subject).map(item => item.id);
+      const bands = roadmapBands(subject).filter(band => order.indexOf(band.level.id) <= order.indexOf(level));
+      const first = bands.find(band => band.level.id === level) ?? bands.at(-1);
+      const start = first?.nodes.find(node => node.type === 'lesson');
+      if (start) state.roadmapStarts[state.subject] = start.id;
       persist();
     },
     onFinish(action) {
@@ -321,7 +329,7 @@ function chooseTopic(subject, returnTab, focusedTopic) {
       return `<details class="topic-group"${open ? ' open' : ''}>
         <summary>${group.name}</summary>
         <div class="choices">${group.topics.map(topic => {
-          const level = LEVELS.find(item => item.id === plan?.levels[topic.id]);
+          const level = levelsFor(subject).find(item => item.id === plan?.levels[topic.id]);
           const label = level?.name ?? (liveTopics.has(topic.id) ? 'Introduction available' : '');
           return `<button type="button" class="choice" data-topic="${topic.id}">
             <span><b>${topic.name}</b>${label ? `<small>${label}</small>` : ''}</span></button>`;
@@ -346,7 +354,7 @@ function chooseLevel(subject, topic, returnTab, recommendation) {
     <p class="muted">${subject.name} · ${topic.name}</p>
     <button type="button" class="textbtn" data-help-level>Help me choose</button>
     </div>
-    <div class="choices" role="group" aria-label="Starting level">${LEVELS.map(level => {
+    <div class="choices" role="group" aria-label="Starting level">${levelsFor(subject).map(level => {
       const recommended = recommendation === level.id;
       const note = recommended ? ' · Recommended' : saved === level.id ? ' · Your current level' : '';
       const availability = levelAvailability(subject, topic, level);
@@ -359,7 +367,7 @@ function chooseLevel(subject, topic, returnTab, recommendation) {
     </div>`,
   { back: () => chooseTopic(subject, returnTab, topic.id), backLabel: 'Change topic' });
   for (const button of node.querySelectorAll('[data-level]')) {
-    const level = LEVELS.find(item => item.id === button.dataset.level);
+    const level = levelsFor(subject).find(item => item.id === button.dataset.level);
     button.addEventListener('click', () => reviewPlan(subject, topic, level, returnTab, recommendation));
   }
   click(node, '[data-help-level]', () => confidenceCheck(subject, topic, returnTab));
@@ -381,16 +389,16 @@ function confidenceCheck(subject, topic, returnTab) {
     side: '<span class="muted" data-count></span>',
   });
   function draw() {
-    node.querySelector('[data-question]').textContent = topic.goals[LEVELS[index].id];
-    node.querySelector('[data-count]').textContent = `Question ${index + 1} of ${LEVELS.length}`;
-    node.querySelector('[data-dots]').innerHTML = dots(LEVELS.length, index);
+    node.querySelector('[data-question]').textContent = topic.goals[levelsFor(subject)[index].id];
+    node.querySelector('[data-count]').textContent = `Question ${index + 1} of ${levelsFor(subject).length}`;
+    node.querySelector('[data-dots]').innerHTML = dots(levelsFor(subject).length, index);
   }
   const buttons = [...node.querySelectorAll('[data-confidence]')];
   for (const button of buttons) {
     button.addEventListener('click', () => {
-      if (button.dataset.confidence !== 'yes') recommendation ??= LEVELS[index].id;
+      if (button.dataset.confidence !== 'yes') recommendation ??= levelsFor(subject)[index].id;
       index++;
-      if (index === LEVELS.length) {
+      if (index === levelsFor(subject).length) {
         chooseLevel(subject, topic, returnTab, recommendation ?? 'advanced');
       } else {
         draw();
@@ -454,7 +462,9 @@ function lesson(sid, options = {}) {
     const node = mount('<section class="screen lesson-story" aria-label="Lesson"></section>');
     dispose = mountStory(node, content, session, {
       person: tutor(), dialogue: tutorDialogue, profile: state.profile, drawGraph: drawDistanceGraph,
-      hint: content.kind === 'introduction' ? content.concept[0].tutorLine : skill?.hints[tutor().id] ?? TUTOR_HELP[sid][tutor().id][0],
+      hint: ['introduction', 'micro'].includes(content.kind) ? content.concept[0].tutorLine : skill?.hints[tutor().id] ?? TUTOR_HELP[sid][tutor().id][0],
+      playground: (host, item, onSolved, start) => mountNumberBalance(host, { challenges: [item.challenge], compact: true, tutor: tutor().id, onSolved, start,
+        solved: new Set(start ? [item.challenge.id] : []) }),
       exit: fromOffer ? welcome : () => home(returnTab),
       switchTutor() {
         state.tutor = tutor().id === 'linda' ? 'charles' : 'linda';
@@ -464,13 +474,13 @@ function lesson(sid, options = {}) {
       },
       activity(id) {
         if (id === CART_ID) launchWorkshop(show, 'Back to lesson');
+        else if (PLAYGROUNDS.has(id)) openPlayground(id, show);
         else openTrail(id, { onBack: show, onWorkshop: show });
       },
-      answer(question, choice) {
+      answer(question, givenAnswer, right) {
         recordAnswer(state, {
           questionId: question.id, subject: sid, topicId: content.topicId ?? subject.starterTopic,
-          subtopicId: question.skillId, skillTag: question.skillId,
-          givenAnswer: question.options[choice], right: choice === question.answer,
+          subtopicId: question.skillId, skillTag: question.skillId, givenAnswer, right,
         });
         persist();
       },
@@ -486,6 +496,21 @@ function lesson(sid, options = {}) {
     });
   }
   show();
+}
+
+// Hands-on playgrounds. Solved challenges are remembered on this device.
+function openPlayground(id, onBack = () => home('learn')) {
+  const node = mount('<section class="screen playground-screen" aria-label="Playground"></section>');
+  const solved = new Set(state.playgrounds[id] ?? []);
+  const stop = mountNumberBalance(node, {
+    tutor: tutor().id, solved, onBack,
+    onSolved() {
+      state.playgrounds[id] = [...solved];
+      state.gameResults[id] = 'completed';
+      persist();
+    },
+  });
+  dispose = stop;
 }
 
 function weekRow() {
@@ -814,6 +839,7 @@ function learnTab(body) {
     if (!item?.id) return;
     if (item.type === 'lesson') lesson(subject.id, { content: item.content });
     else if (item.id === CART_ID) launchWorkshop();
+    else if (item.type === 'playground') openPlayground(item.id);
     else if (item.type === 'game') openTrail(item.id.slice('trail-'.length));
     else {
       clearTimeout(timer);

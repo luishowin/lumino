@@ -1,6 +1,6 @@
-import { TROPHIES } from './content.mjs?v=59';
-import { LEVELS, SUBJECTS, subjectById, topicById } from './curriculum.mjs?v=34';
-import { byId, stories } from './lessons/index.mjs';
+import { TROPHIES } from './content.mjs?v=71';
+import { LEVELS, SUBJECTS, subjectById, topicById } from './curriculum.mjs?v=71';
+import { byId, starters, stories } from './lessons/index.mjs';
 import { MOTION_LESSONS, PHYSICS_STARTER } from './physics-motion.mjs?v=59';
 
 export const PROGRESS_KEY = 'lumino.app.v4';
@@ -56,7 +56,7 @@ const BOOST_LENGTH = 30 * 60_000;
 const ANSWER_WINDOW = 14 * 86_400_000;
 const ANSWER_LIMIT = 400;
 
-export const starterLessonId = subject => subject === 'physics' ? PHYSICS_STARTER : `${subject}-starter`;
+export const starterLessonId = subject => subject === 'physics' ? PHYSICS_STARTER : starters[subject]?.id ?? `${subject}-starter`;
 export const AVATARS = ['mint', 'banana', 'coral', 'sky'];
 export const DAILY_GOALS = [5, 10, 15, 20];
 export const NAME_LIMIT = 16;
@@ -83,7 +83,7 @@ export function freshProgress() {
     tutor: null, subject: null, plans: {}, completed: [], previous: [],
     onboarded: false, xp: 0, streak: 0, bestStreak: 0, lastDay: null,
     days: [], recharges: 0, rechargeGiven: false, commit: null,
-    roadmapStarts: {}, lessonResults: {}, gameResults: {}, answerHistory: [], practiceSerial: 0,
+    roadmapStarts: {}, lessonResults: {}, gameResults: {}, playgrounds: {}, answerHistory: [], practiceSerial: 0,
     boostDay: null, boostUntil: 0,
     profile: normalizeProfile(),
   };
@@ -114,7 +114,8 @@ function migratePlan(subject, value) {
 }
 
 function creditStarters(state) {
-  for (const subject of state.completed) {
+  // The original maths starter was retired with the move to primary maths; don't credit its replacement.
+  for (const subject of state.completed.filter(id => id !== 'math')) {
     state.lessonResults[starterLessonId(subject)] ??= { attempts: 1, best: null };
   }
 }
@@ -153,6 +154,9 @@ function normalize(saved, readPlan = validPlan) {
   for (const [gameId, result] of Object.entries(saved.gameResults ?? {})) {
     if (id(gameId) && ['completed', 'skipped'].includes(result)) state.gameResults[gameId] = result;
   }
+  for (const [playground, solved] of Object.entries(saved.playgrounds ?? {})) {
+    if (id(playground) && Array.isArray(solved)) state.playgrounds[playground] = [...new Set(solved.filter(id))].slice(0, 100);
+  }
   if (Array.isArray(saved.answerHistory)) {
     state.answerHistory = saved.answerHistory.filter(item => item &&
       subjectById(item.subject) && [item.questionId, item.topicId, item.subtopicId, item.skillTag].every(id) &&
@@ -162,7 +166,8 @@ function normalize(saved, readPlan = validPlan) {
     if (event.subtopicId !== 'starter') return event;
     const skill = subjectById(event.subject).starterTopic;
     return { ...event, subtopicId: skill, skillTag: skill };
-  });
+  // Drop review evidence for topics that are no longer taught (the retired secondary maths topics).
+  }).filter(event => event.subject !== 'math' || topicById(subjectById('math'), event.subtopicId));
   state.practiceSerial = count(saved.practiceSerial);
   state.boostDay = day(saved.boostDay);
   state.boostUntil = count(saved.boostUntil);
@@ -179,12 +184,12 @@ function restoreRoadmapStarts(state, savedStarts) {
       if (saved?.subject === sid) state.roadmapStarts[sid] = saved.id;
       continue;
     }
-    const previous = sid === 'physics' ? MOTION_LESSONS : [byId.get(starterLessonId(sid))];
+    const previous = sid === 'physics' ? MOTION_LESSONS : [byId.get(starterLessonId(sid))].filter(Boolean);
     const used = previous.some(l => state.lessonResults[l.id]) || state.plans[sid] || (state.onboarded && state.subject === sid);
     if (!used) continue;
     const next = previous.find(l => !state.lessonResults[l.id]) ??
       stories.find(l => l.subject === sid && l.kind === 'introduction' && l.level === 'beginner-plus');
-    state.roadmapStarts[sid] = next.id;
+    if (next) state.roadmapStarts[sid] = next.id;
   }
 }
 
@@ -222,7 +227,8 @@ export function loadProgress(storage) {
     state.subject ||= id;
     const subject = subjectById(id);
     if (subject && legacy.intro === true) {
-      state.plans[id] ||= migratePlan(subject, { level: legacy.level }) || migratePlan(subject, { level: 0 });
+      const plan = state.plans[id] || migratePlan(subject, { level: legacy.level }) || migratePlan(subject, { level: 0 });
+      if (plan) state.plans[id] = plan;
     }
     state.onboarded ||= legacy.intro === true;
     state.previous = subjectList(legacy.complete);

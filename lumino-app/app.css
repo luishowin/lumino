@@ -13,7 +13,6 @@
   --safe-right:env(safe-area-inset-right, 0px);
   --safe-bottom:env(safe-area-inset-bottom, 0px);
   --safe-left:env(safe-area-inset-left, 0px);
-  --ground-h:82px;
   --ease:cubic-bezier(.22,.61,.36,1);
 }
 *,*::before,*::after{box-sizing:border-box}
@@ -72,18 +71,8 @@ body{background:var(--bg) url("../assets/parks/spring.webp") center 42% / max(10
 /* ---------- story shell ---------- */
 .story{position:absolute;inset:0}
 .bars{display:flex;gap:4px}
-.bars i{flex:1;height:4px;background:rgba(234,244,238,.2);overflow:hidden}
+.bars i{flex:1;height:3px;background:rgba(234,244,238,.22);overflow:hidden}
 .bars b{display:block;height:100%;background:var(--mint);transform-origin:left;transform:scaleX(0)}
-.ground{
-  flex:none;
-  height:var(--ground-h);
-  height:clamp(36px, 10dvh, var(--ground-h));
-  margin-bottom:var(--safe-bottom);
-  background:
-    url("../assets/lumino-grass-soil.webp") left bottom / auto 100% repeat-x,
-    linear-gradient(transparent 11%, #673718 12% 60%, #422012 60%);
-  image-rendering:pixelated;
-}
 
 /* intro slide 2: sequence */
 .steps{list-style:none;margin:1.7rem 1.25rem 0;padding:0;display:grid;gap:.85rem;position:relative;z-index:2}
@@ -103,14 +92,11 @@ body{background:var(--bg) url("../assets/parks/spring.webp") center 42% / max(10
 /* demo scenes */
 @keyframes drop{to{opacity:1;transform:none}}
 .stars{display:flex;gap:.75rem;justify-content:center}
-.stars .sprite{opacity:.25;animation:starlit .4s steps(3,end) both}
-.stars .sprite:nth-child(1){animation-delay:.4s}.stars .sprite:nth-child(2){animation-delay:1.2s}.stars .sprite:nth-child(3){animation-delay:2s}
-@keyframes starlit{from{opacity:.25;transform:scale(.6)}to{opacity:1;transform:none}}
 
 /* ---------- plain screens ---------- */
 .screen{--column:42rem;position:absolute;inset:0;overflow:auto;display:flex;flex-direction:column;gap:1.05rem;padding-block:calc(1.05rem + var(--safe-top)) calc(1.7rem + var(--safe-bottom))}
 .screen.onboarding,.story{--column:32rem}
-:is(.screen,.story-content){
+.screen{
   padding-left:max(calc(var(--gutter) + var(--safe-left)), (100% - var(--column)) / 2);
   padding-right:max(calc(var(--gutter) + var(--safe-right)), (100% - var(--column)) / 2);
 }
@@ -152,8 +138,6 @@ body{background:var(--bg) url("../assets/parks/spring.webp") center 42% / max(10
 
 /* results */
 .big{font-family:var(--serif);font-size:clamp(3rem,15vw,4.7rem);line-height:1}
-.pop{animation:pop .5s steps(5,end) both}
-@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
 .week{list-style:none;display:flex;gap:.5rem;margin:0;padding:0}
 .week li{display:grid;justify-items:center;gap:.15rem;color:var(--muted);font-size:.8125rem;font-weight:600;min-width:2.25rem}
 .week li.today{color:var(--text)}
@@ -319,23 +303,60 @@ html:not(.reduce-motion) .install-sheet[open]{animation:sheet-in .28s var(--ease
   .bob,.pulse,.mark.xl,.enter,.tabs,.dock-expand{animation:none!important}
 }
 
-/* Story scenes scroll independently from their controls on short displays. */
-.story { display: flex; flex-direction: column; padding-top: var(--safe-top); }
-.story-footer { display: grid; grid-template-columns: 44px minmax(0,var(--column)) 44px;
-  justify-content: space-between; align-items: end; gap: clamp(.4rem, 2vw, 1rem); flex: none;
-  padding: 0 calc(.6rem + var(--safe-right)) .3rem calc(.6rem + var(--safe-left)); }
-.story-edge { display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
-  border: var(--stroke) solid var(--line); border-radius: 50%; background: var(--surface);
-  color: var(--mint); font-size: 1.6rem; line-height: 1; cursor: pointer; touch-action: manipulation; }
-.story-edge:not(:disabled):hover { background: var(--surface2); }
-.story-edge:disabled { opacity: .35; cursor: default; }
-.story-actions { display: flex; justify-content: center; flex-wrap: wrap; column-gap: clamp(.5rem, 3vw, 1rem); }
-@media (prefers-reduced-motion: reduce) { .story [data-pause] { display: none; } }
-.story-content { flex: 1; min-height: 0; z-index: 2; overflow: auto; display: flex; flex-direction: column;
-  align-items: stretch; gap: 1.05rem; padding-block: 1.6rem .85rem; touch-action: pan-y pinch-zoom; }
-.story-content > * { flex-shrink: 0; }
-.story-copy h2 { font-size: clamp(1.7rem, 6vw + .35rem, 2.35rem); line-height: 1.08; }
+/* ---------- results story: the welcome story's park, ground and tap controls ---------- */
+.story { display: flex; flex-direction: column; overflow: hidden; background: var(--bg);
+  -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.story .sprite-art { pointer-events: none; -webkit-user-drag: none; }
+.story .park-backdrop { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgb(10 20 28 / .81), rgb(10 20 28 / .53) 46%, rgb(10 20 28 / .75)),
+    var(--park, url("../assets/parks/spring.webp")) center 43% / min(100%, 44rem) auto no-repeat;
+  mask-image: linear-gradient(90deg, transparent, black max(4%, calc(50% - 15rem)), black min(96%, calc(50% + 15rem)), transparent);
+  animation: fade .5s var(--ease) both; }
+.story-top { position: relative; z-index: 3; flex: none; display: flex; align-items: center; gap: .5rem;
+  width: min(100%, 30rem); margin-inline: auto;
+  padding: calc(var(--safe-top) + 6px) max(12px, var(--safe-right)) 0 max(12px, var(--safe-left)); }
+.story-top .bars { flex: 1; }
+.story-skip { flex: none; min-height: 2.75rem; padding-inline: .5rem; color: var(--muted); font-size: .875rem; }
+.story-content { position: relative; z-index: 2; flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column;
+  scrollbar-width: none; touch-action: pan-y pinch-zoom; }
+.story-content::-webkit-scrollbar { display: none; }
+.story-slide { flex: 1 0 auto; display: flex; flex-direction: column; align-items: stretch; gap: 1.05rem; padding-block: 1.1rem .5rem;
+  padding-inline: max(calc(var(--gutter) + var(--safe-left)), (100% - var(--column)) / 2) max(calc(var(--gutter) + var(--safe-right)), (100% - var(--column)) / 2); }
+.story-slide > * { flex-shrink: 0; }
+.story-done { margin-top: auto; }
+.story-copy h2 { font-size: clamp(1.9rem, 8.4vw, 2.6rem); line-height: 1.06; letter-spacing: -.01em; text-wrap: balance; }
 .story-copy p { margin-top: .7rem; max-width: 26rem; }
+.story-keys { position: absolute; z-index: 4; inset: auto 0 calc(var(--safe-bottom) + 3rem); display: flex; justify-content: center; gap: 1rem; pointer-events: none; }
+.story-keys button:not(:focus-visible) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.story-keys button:focus-visible { pointer-events: auto; background: var(--surface); }
+.story-hint { position: relative; z-index: 2; flex: none; min-height: 2.1rem; padding: .6rem 1rem .7rem; text-align: center;
+  font-size: .75rem; line-height: 1.3; color: var(--muted); }
+.story.is-held .story-hint { color: var(--mint); font-weight: 600; }
+.story-ground { --scene-width: clamp(34rem, 100vw, 64rem); --scene-height: calc(var(--scene-width) * 90 / 1086);
+  position: relative; z-index: 1; flex: none; height: var(--scene-height); overflow: hidden; margin-bottom: var(--safe-bottom);
+  background: url("../assets/onboarding/grass.webp") center bottom / auto 100% repeat-x; image-rendering: pixelated; pointer-events: none; }
+.story-ground::before { content: ""; display: block; width: min(100%, var(--scene-width)); height: 100%; margin: auto;
+  background: var(--bg) url("../assets/onboarding/playground.webp") center bottom / auto 100% no-repeat; }
+
+/* Entrances: one quick, eased stagger per slide. Transform and opacity only, so nothing flickers. */
+.story-slide:not([hidden]) > :not(.results-summary, .sample-league) { animation: rise .36s var(--ease) both; animation-delay: calc(var(--i, 0) * 70ms); }
+.story-slide:not([hidden]) .results-summary > :not(.stars, .results-flame, .week) { animation: rise .36s var(--ease) both; }
+.story-slide .results-summary > :nth-child(2) { animation-delay: .2s; }
+.story-slide .results-summary > :nth-child(3) { animation-delay: .3s; }
+.story-slide .results-summary > :nth-child(4) { animation-delay: .38s; }
+.story-slide:not([hidden]) .stars .sprite { animation: star-in .42s cubic-bezier(.34, 1.56, .64, 1) both; }
+.stars .sprite:nth-child(1) { animation-delay: .12s; }
+.stars .sprite:nth-child(2) { animation-delay: .21s; }
+.stars .sprite:nth-child(3) { animation-delay: .3s; }
+.story-slide:not([hidden]) .results-flame { animation: star-in .46s cubic-bezier(.34, 1.56, .64, 1) .1s both; }
+.story-slide:not([hidden]) .week li { animation: rise .3s var(--ease) both; animation-delay: calc(.42s + var(--d, 0) * 40ms); }
+.story-slide:not([hidden]) .sample-league li { animation: rise .32s var(--ease) both; animation-delay: calc(.18s + var(--d, 0) * 45ms); }
+.story-slide:not([hidden]) > .story-done { animation-delay: .55s; }
+.results-summary .big { font-variant-numeric: tabular-nums; }
+.results-note { color: var(--banana); font-weight: 600; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes star-in { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 .story-content .steps { margin: 0; }
 .story-cast { display: flex; flex: none; justify-content: center; align-items: end; flex-wrap: wrap; gap: clamp(.85rem, 4vw, 2.125rem); margin-top: auto; padding-top: .85rem; }
 .story-example { width: fit-content; margin-top: .85rem; background: var(--bg); color: var(--mint); padding: .65rem 1rem;
@@ -379,7 +400,6 @@ html:not(.reduce-motion) .install-sheet[open]{animation:sheet-in .28s var(--ease
   animation-delay: 0ms !important;
   transition-duration: .01ms !important;
 }
-.reduce-motion .story [data-pause] { display: none; }
 .tutor-sprite { flex: none; width: var(--tutor-size); height: var(--tutor-size); image-rendering: pixelated;
   background-size: contain; background-position: center; background-repeat: no-repeat; }
 .tutor-sprite--linda {
@@ -436,22 +456,6 @@ html:not(.reduce-motion) .install-sheet[open]{animation:sheet-in .28s var(--ease
 .tutor-dialogue-feedback strong { color: var(--banana); }
 .tutor-dialogue-feedback[data-result="right"] strong { color: var(--mint); }
 .tutor-dialogue-copy .tutor-help { padding-inline: 0; text-align: start; }
-
-.story.story--dialogue { --column: 60rem; }
-.story--dialogue .tutor-dialogue {
-  --portrait-width: clamp(10rem, 36vw, 22rem);
-  --panel-top: 15%;
-  --panel-start: 9%;
-  margin-block: auto;
-}
-.story--dialogue .tutor-dialogue-copy { padding: clamp(1rem, 3.5vw, 2.25rem); }
-.story--dialogue .tutor-dialogue-title { font-size: clamp(1.85rem, 5.2vw, 3.15rem); }
-.story--dialogue .tutor-dialogue-copy p { max-width: 42ch; font-size: clamp(1rem, 2.2vw, 1.125rem); }
-.story--dialogue :is(.stars,.story-blocks) { justify-content: flex-start; margin-top: .9rem; }
-@media (max-width: 30rem) {
-  .story--dialogue .tutor-dialogue { --panel-top: 35%; --panel-start: 0px; grid-template-columns: minmax(0,1fr); }
-  .story--dialogue .tutor-dialogue-portrait { width: min(64%, 12rem); justify-self: center; }
-}
 
 .pick small { display: block; }
 .lesson-card h2 { font-size: clamp(1.3rem, 4.25vw, 1.7rem); }

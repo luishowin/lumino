@@ -95,149 +95,165 @@ function screen(title, body, { back, backLabel = 'Back', side = '' } = {}) {
   return node;
 }
 
-function story(slides, { label, onDone, start = 0, skipLabel = 'Skip story', dialogue = false }) {
-  const node = mount(`<section class="story${dialogue ? ' story--dialogue' : ''}" aria-label="${label}">
-    <div class="story-content"></div>
-    <div class="story-footer" role="group" aria-label="Story controls">
-      <button class="story-edge" type="button" data-prev aria-label="Previous slide"><span aria-hidden="true">‹</span></button>
-      <div class="story-tools">
-        <div class="bars" aria-hidden="true">${slides.map(() => '<i><b></b></i>').join('')}</div>
-        <span class="sr" data-story-position aria-live="polite"></span>
-        <div class="story-actions">
-          <button class="textbtn" type="button" data-pause>Pause</button>
-          <button class="textbtn" type="button" data-skip>${skipLabel}</button>
-        </div>
-      </div>
-      <button class="story-edge" type="button" data-next aria-label="Next slide"><span aria-hidden="true">›</span></button>
+// Results play like the welcome story: bars on top, tap right for next and left for back,
+// hold to pause. Every slide is built once, so its art never reloads and nothing flashes.
+function story(slides, { label, onDone, skipLabel = 'Skip', doneLabel = 'Continue', season = 'spring' }) {
+  const node = mount(`<section class="story" aria-label="${label}" style="--park:url('../assets/parks/${season}.webp')">
+    <div class="park-backdrop" aria-hidden="true"></div>
+    <div class="story-top">
+      <div class="bars" aria-hidden="true">${slides.map(() => '<i><b></b></i>').join('')}</div>
+      <button class="textbtn story-skip" type="button" data-skip>${skipLabel}</button>
     </div>
-    <div class="ground" aria-hidden="true"></div>
+    <div class="story-content">${slides.map((slide, i) => `<div class="story-slide" data-slide="${i}" hidden>${slide.html}${
+      i === slides.length - 1 ? `<button type="button" class="btn block story-done" data-done>${doneLabel}</button>` : ''}</div>`).join('')}</div>
+    <div class="story-keys">
+      <button class="textbtn" type="button" data-prev>Previous slide</button>
+      <button class="textbtn" type="button" data-next>Next slide</button>
+    </div>
+    <p class="story-hint" aria-hidden="true"></p>
+    <span class="sr" data-story-position aria-live="polite"></span>
+    <div class="story-ground" aria-hidden="true"></div>
   </section>`);
   const content = node.querySelector('.story-content');
-  const footer = node.querySelector('.story-footer');
-  const prev = node.querySelector('[data-prev]');
-  const pause = node.querySelector('[data-pause]');
-  const next = node.querySelector('[data-next]');
+  const views = [...content.querySelectorAll('.story-slide')];
+  const hint = node.querySelector('.story-hint');
   const position = node.querySelector('[data-story-position]');
   const fills = [...node.querySelectorAll('.bars b')];
-  let index = start;
-  let paused = false;
-  let pointer = null;
-  let tappedEdge = null;
+  const last = slides.length - 1;
+  let index = 0;
+  let held = false;
+  let gesture = null;
+  let lastNav = 0;
   let elapsed = 0;
   let lastTime;
   let animation;
   let dead = false;
-  let reduced = reduceMotion();
+
+  for (const view of views) {
+    [...view.children].forEach((child, i) => child.style.setProperty('--i', i));
+    view.querySelectorAll('.week, .sample-league').forEach(list => [...list.children].forEach((row, i) => row.style.setProperty('--d', i)));
+  }
 
   function paint() {
     fills.forEach((bar, i) => {
-      const fill = i < index ? 1 : i > index ? 0 : reduced ? 1 : elapsed / slides[index].duration;
+      const fill = i < index ? 1 : i > index ? 0 : reduceMotion() ? 1 : elapsed / slides[index].duration;
       bar.style.transform = `scaleX(${Math.min(1, fill)})`;
     });
   }
 
+  function paintHint() {
+    node.classList.toggle('is-held', held);
+    hint.textContent = held ? 'Paused'
+      : index === last ? (index ? 'Tap the left side to go back.' : '')
+      : 'Tap right for next, left for back. Hold to pause.';
+  }
+
+  function countUp(view) {
+    for (const number of view.querySelectorAll('[data-count]')) {
+      const target = Number(number.dataset.count);
+      const prefix = number.dataset.prefix ?? '';
+      if (reduceMotion() || !target) {
+        number.textContent = prefix + target;
+        continue;
+      }
+      const begin = performance.now() + 220;
+      number.textContent = prefix + 0;
+      const step = now => {
+        if (dead || view.hidden) return;
+        const t = Math.max(0, Math.min(1, (now - begin) / 650));
+        number.textContent = prefix + Math.round(target * (1 - (1 - t) ** 3));
+        if (t < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+  }
+
   function show(moveFocus) {
     elapsed = 0;
-    content.innerHTML = slides[index].html;
-    hydrate(content);
+    views.forEach((view, i) => { view.hidden = i !== index; });
+    const view = views[index];
     content.scrollTop = 0;
-    prev.disabled = index === 0;
-    next.setAttribute('aria-label', index === slides.length - 1 ? 'Continue' : 'Next slide');
+    countUp(view);
     position.textContent = `Slide ${index + 1} of ${slides.length}`;
-    if (moveFocus) focusHeading(content);
+    if (moveFocus) focusHeading(view);
+    paintHint();
     paint();
   }
 
   function advance(offset) {
     if (dead || index + offset < 0) return;
-    if (index + offset >= slides.length) {
+    if (index + offset > last) {
       onDone();
       return;
     }
     const active = document.activeElement;
     index += offset;
-    show(content.contains(active) || active === prev && index === 0);
+    show(content.contains(active) || node.querySelector('.story-keys').contains(active));
   }
 
   function tick(time) {
     const delta = lastTime === undefined ? 0 : Math.min(100, time - lastTime);
     lastTime = time;
-    if (reduced !== reduceMotion()) {
-      reduced = reduceMotion();
-      paint();
-    }
-    if (!reduced && !paused && pointer === null && !document.hidden && !footer.querySelector(':focus-visible:not([data-pause])')) {
-      elapsed += delta;
-      if (elapsed >= slides[index].duration) advance(1);
+    const waiting = index === last && elapsed >= slides[index].duration;
+    if (!reduceMotion() && !held && !document.hidden && !waiting) {
+      elapsed = Math.min(slides[index].duration, elapsed + delta);
+      // The last slide waits for Continue instead of leaving on its own.
+      if (elapsed >= slides[index].duration && index < last) advance(1);
       else paint();
     }
     if (!dead) animation = requestAnimationFrame(tick);
   }
 
   const input = new AbortController();
-  node.addEventListener('pointerdown', event => {
-    if (!event.isPrimary) {
-      pointer = null;
-      return;
+  // The click that trails a navigation tap would land on whatever is under the finger next. Swallow it.
+  node.addEventListener('click', event => {
+    if (performance.now() - lastNav < 350) {
+      event.stopPropagation();
+      event.preventDefault();
     }
-    if (event.button !== 0) return;
-    const edge = event.target.closest('.story-edge');
-    if (edge) {
-      tappedEdge = null;
-      if (edge.disabled || event.pointerType === 'mouse') return;
-    } else if (!content.contains(event.target) || event.target.closest('button, a, input, select, textarea, summary')) {
-      return;
-    }
-    const bounds = node.getBoundingClientRect();
-    pointer = {
-      id: event.pointerId,
-      x: event.clientX,
-      y: event.clientY,
-      edge,
-      canSwipe: !edge && event.pointerType !== 'mouse' && event.clientX >= bounds.left + 24 && event.clientX <= bounds.right - 24,
-    };
+  }, true);
+  node.addEventListener('contextmenu', event => {
+    if (event.target.closest('.story-content')) event.preventDefault();
   });
-  function movedTooFar(event, gesture) {
-    return Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) > 12;
-  }
+  node.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.pointerType === 'mouse' && event.button !== 0) return;
+    if (event.target.closest('button, a, input, select, textarea, summary')) return;
+    const timer = setTimeout(() => {
+      if (gesture?.timer !== timer || gesture.moved) return;
+      gesture.held = held = true;
+      paintHint();
+    }, 220);
+    gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, held: false, moved: false, timer };
+  });
+  window.addEventListener('pointermove', event => {
+    if (event.pointerId !== gesture?.id || gesture.moved) return;
+    if (Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) > 10) {
+      gesture.moved = true;
+      clearTimeout(gesture.timer);
+    }
+  }, { signal: input.signal });
   function release(event) {
-    if (event.pointerId !== pointer?.id) return;
-    const gesture = pointer;
-    pointer = null;
-    if (event.type !== 'pointerup') return;
-    if (gesture.edge) {
-      if (!movedTooFar(event, gesture) && document.elementFromPoint(event.clientX, event.clientY)?.closest('.story-edge') === gesture.edge) {
-        tappedEdge = gesture.edge;
-        advance(tappedEdge === prev ? -1 : 1);
-      }
+    if (event.pointerId !== gesture?.id) return;
+    const done = gesture;
+    gesture = null;
+    clearTimeout(done.timer);
+    if (done.held) {
+      held = false;
+      lastNav = performance.now();
+      paintHint();
       return;
     }
-    if (!gesture.canSwipe) return;
-    const dx = event.clientX - gesture.x;
-    const dy = event.clientY - gesture.y;
-    if (Math.abs(dx) >= 48 && Math.abs(dx) >= Math.abs(dy) * 1.5) advance(dx > 0 ? -1 : 1);
+    if (event.type !== 'pointerup' || done.moved) return;
+    const bounds = content.getBoundingClientRect();
+    lastNav = performance.now();
+    advance((event.clientX - bounds.left) / bounds.width < 1 / 3 ? -1 : 1);
   }
-  window.addEventListener('pointermove', event => {
-    if (pointer?.edge && event.pointerId === pointer.id && movedTooFar(event, pointer)) pointer = null;
-  }, { signal: input.signal });
   window.addEventListener('pointerup', release, { signal: input.signal });
   window.addEventListener('pointercancel', release, { signal: input.signal });
-  function clickEdge(event) {
-    const edge = event.currentTarget;
-    // The browser may emit a compatibility click after an already handled touch tap.
-    if (edge === tappedEdge && (event.detail > 0 || event.pointerType)) {
-      tappedEdge = null;
-      return;
-    }
-    advance(edge === prev ? -1 : 1);
-  }
-  prev.addEventListener('click', clickEdge);
-  next.addEventListener('click', clickEdge);
+  click(node, '[data-prev]', () => advance(-1));
+  click(node, '[data-next]', () => advance(1));
   click(node, '[data-skip]', onDone);
-  click(node, '[data-pause]', () => {
-    paused = !paused;
-    pause.textContent = paused ? 'Resume' : 'Pause';
-  });
+  click(node, '[data-done]', onDone);
   node.addEventListener('keydown', event => {
     if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
@@ -245,9 +261,11 @@ function story(slides, { label, onDone, start = 0, skipLabel = 'Skip story', dia
       advance(event.key === 'ArrowLeft' ? -1 : 1);
     }
   });
+  hydrate(content);
   dispose = () => {
     dead = true;
     input.abort();
+    clearTimeout(gesture?.timer);
     cancelAnimationFrame(animation);
   };
   show(true);
@@ -492,7 +510,8 @@ function lesson(sid, options = {}) {
           lessonId: content.id, multiplier, practice, questionCount,
         });
         persist();
-        results({ ...result, questionCount, returnTab });
+        const season = roadmapBands(subject).find(band => band.nodes.some(node => node.id === content.id))?.scene;
+        results({ ...result, questionCount, returnTab, season });
       },
     });
   }
@@ -537,20 +556,23 @@ function ranksTable(xp) {
     `<li class="${learner ? 'me' : ''}"><span class="rank">${index + 1}</span><span class="rank-name">${name}${learner ? '' : ' <small>Example</small>'}</span><span class="rank-xp">${score} ⭐</span></li>`).join('')}</ol>`;
 }
 
-function results({ correct, gain, firstEver, claimed, questionCount, returnTab }) {
-  const stars = [1, 2, 3].map(index => spr('star', 6, index <= 1 + Math.floor(correct * 2 / questionCount) ? '' : 'off')).join('');
+function results({ correct, gain, firstEver, claimed, questionCount, returnTab, season }) {
+  const earned = 1 + Math.floor(correct * 2 / questionCount);
+  const stars = [1, 2, 3].map(index => spr('star', 6, index <= earned ? '' : 'off')).join('');
+  const streak = currentStreak(state);
   story([
     scene(5500, copy(gain ? 'Lesson complete' : 'Practice complete')
-      + `<div class="results-summary"><div class="stars">${stars}</div><div class="big">+${gain}</div>
+      + `<div class="results-summary"><div class="stars" style="--earned:${earned}">${stars}</div>
+        <div class="big" data-count="${gain}" data-prefix="+">+${gain}</div>
         <p class="muted">stars earned · ${correct} of ${questionCount} right first time</p>
-        ${claimed ? '<p class="muted">You earned a streak shield!</p>' : ''}</div>`),
+        ${claimed ? '<p class="results-note">You earned a streak shield!</p>' : ''}</div>`),
     scene(5500, copy('Your streak')
-      + `<div class="results-summary">${spr('flame', 8, '', 'pop')}<div class="big">${currentStreak(state)}</div>
-        <p class="muted">${currentStreak(state) === 1 ? 'Day streak' : 'Days in a row'}</p>${weekRow()}</div>`),
+      + `<div class="results-summary">${spr('flame', 8, '', 'results-flame')}<div class="big" data-count="${streak}">${streak}</div>
+        <p class="muted">${streak === 1 ? 'Day streak' : 'Days in a row'}</p>${weekRow()}</div>`),
     ...(state.profile.league ? [scene(6500, copy('Sample league', 'See how your stars compare with example players.') + ranksTable(state.xp))] : []),
   ], {
     label: 'Your results',
-    skipLabel: 'Skip results',
+    season,
     onDone: () => {
       if (firstEver && !state.commit) chooseGoal(true);
       else home(returnTab);

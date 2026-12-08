@@ -1,4 +1,4 @@
-const CACHE = "lumino-v79";
+const CACHE = "lumino-v80";
 const RUNTIME = "lumino-runtime";
 const ASSETS = [
   "./", "./index.html", "./lumino-app/", "./lumino-app/index.html", "./learn.html", "./about.html",
@@ -11,6 +11,7 @@ const ASSETS = [
   "./assets/landscapes/city.webp", "./assets/landscapes/rainforest.webp", "./assets/landscapes/desert.webp",
   "./assets/parks/spring-summer.webp", "./assets/parks/summer-autumn.webp", "./assets/parks/autumn-winter.webp",
   "./assets/parks/spring.webp", "./assets/parks/summer.webp", "./assets/parks/autumn.webp", "./assets/parks/winter.webp",
+  "./assets/parks/winter-spring.webp", "./assets/parks/winter-winter-spring.webp", "./assets/parks/winter-spring-spring.webp",
   "./assets/onboarding/tip-the-pan.webp", "./assets/onboarding/lift-a-weight.webp",
   "./assets/onboarding/match-the-move.webp", "./assets/onboarding/mystery-weight.webp",
   "./assets/onboarding/sandpit.webp", "./assets/onboarding/wooden-bridge.webp",
@@ -26,7 +27,7 @@ const ASSETS = [
   "./lumino-app/app.css?v=78", "./lumino-app/practise.css?v=5", "./lumino-app/practise.mjs?v=59", "./lumino-app/tutor-client.mjs?v=71", "./lumino-app/content.mjs?v=78", "./lumino-app/curriculum.mjs?v=71",
   "./lumino-app/pixel-art.mjs?v=31", "./lumino-app/progress.mjs?v=71", "./lumino-app/shortcut.mjs?v=68", "./lumino-app/install-guide.mjs?v=1",
   "./lumino-app/profile.mjs?v=71", "./lumino-app/guardian-preview.mjs?v=59",
-  "./lumino-app/roadmap.mjs?v=79", "./lumino-app/physics-motion.mjs?v=59", "./lumino-app/cart-workshop.mjs?v=34",
+  "./lumino-app/roadmap.mjs?v=80", "./lumino-app/physics-motion.mjs?v=59", "./lumino-app/cart-workshop.mjs?v=34",
   "./lumino-app/balance-workshop.mjs?v=78", "./lumino-app/workshop/", "./lumino-app/workshop/index.html",
   "./lumino-app/story-lesson.css?v=78",
   "./lumino-app/story-lesson.mjs?v=78",

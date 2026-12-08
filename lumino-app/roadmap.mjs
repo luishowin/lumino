@@ -10,8 +10,9 @@ export const PLAYGROUNDS = new Set(['number-balance']);
 const cart = game(CART_ID, 'Cart Workshop');
 const relay = game('trail-desert', 'Desert canyon relay');
 
-const parkSeasons = ['spring', 'summer', 'autumn', 'winter'];
-const parkSeams = new Set(['spring-summer', 'summer-autumn', 'autumn-winter']);
+// winter-spring is a thaw scene, so a fifth band carries winter back into spring before the cycle repeats.
+const parkSeasons = ['spring', 'summer', 'autumn', 'winter', 'winter-spring'];
+const parkSeams = new Set(['spring-summer', 'summer-autumn', 'autumn-winter', 'winter-winter-spring', 'winter-spring-spring']);
 
 const routes = {
   physics: {

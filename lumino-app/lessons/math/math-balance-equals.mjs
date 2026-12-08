@@ -7,7 +7,6 @@ export default {
   title: 'Balance it!',
   estimatedMinutes: 3,
   intro: {
-    activityId: 'balance-workshop',
     hook: 'A balance stays level when both sides weigh the same. What does that have to do with = ?',
     tutorLine: 'The = sign is like a balance.',
   },

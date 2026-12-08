@@ -6,6 +6,7 @@ import mathEqualGroups from './math/math-equal-groups.mjs';
 import mathBalanceEquals from './math/math-balance-equals.mjs';
 import mathHalves from './math/math-halves.mjs';
 import mathQuarters from './math/math-quarters.mjs';
+import mathMysteryCrate from './math/math-mystery-crate.mjs';
 import physicsSpeedAndVelocityIntro from './physics/physics-speed-and-velocity-intro.mjs';
 import physicsSimpleCircuitsIntro from './physics/physics-simple-circuits-intro.mjs';
 import physicsConservationOfEnergyIntro from './physics/physics-conservation-of-energy-intro.mjs';
@@ -43,6 +44,7 @@ export const stories = [
   mathBalanceEquals,
   mathHalves,
   mathQuarters,
+  mathMysteryCrate,
   physicsSpeedAndVelocityIntro,
   physicsSimpleCircuitsIntro,
   physicsConservationOfEnergyIntro,

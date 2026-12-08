@@ -15,7 +15,7 @@
 ## Primary maths and playgrounds · 8 December 2026
 
 - Mathematics follows Cambridge Primary Stages 3–6 for learners aged 7–11. Stage 3 has eight three-minute micro lessons across place value, adding and subtracting, equal groups, and halves and quarters. The lessons use pictures (base-ten blocks, number lines, fraction bars and groups), a number keypad and drag-to-order questions. The earlier IGCSE maths lessons were retired. Old saves keep their XP and streak and restart maths at 1.01.
-- Number Balance is a drag-and-drop pan balance with five challenges. It appears on the roadmap and inside lesson 3.02. Lesson 3.02, Balance it!, also opens with the Balance Workshop, which used to sit in the retired linear-equations lesson.
+- Number Balance is a drag-and-drop pan balance with five challenges. It appears on the roadmap and inside lesson 3.02, Balance it!. The Balance Workshop, which used to sit in the retired linear-equations lesson, now opens lesson 5.01, The mystery crate, in Stage 6 Missing numbers. There, letters stand for unknown numbers.
 - Dictation shows live text and keeps the last words when you tap Submit. The PWA adds iOS splash screens, home-screen shortcuts and an update prompt.
 
 ## Direction and release status

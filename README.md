@@ -13,7 +13,7 @@ LUTOS Learn is an interaction-first educational platform: learners manipulate ta
 
 The platformer campaign is no longer the product direction. This branch integrates the first Balance Workshop into the existing Mathematics roadmap. The public demo at [lumino-app](https://luishowin.github.io/lumino/lumino-app/) is the legacy prototype, not the new MVP. The repository name remains lumino; final branding is pending.
 
-Mathematics now follows Cambridge Primary Stages 3–6 for learners aged 7–11. Its roadmap has short micro lessons with a number keypad and drag-to-order questions, plus the Number Balance playground. Lesson 3.02 opens with the Balance Workshop.
+Mathematics now follows Cambridge Primary Stages 3–6 for learners aged 7–11. Its roadmap has short micro lessons with a number keypad and drag-to-order questions, plus the Number Balance playground. The Stage 6 lesson The mystery crate opens with the Balance Workshop.
 
 ## Run the existing prototype locally
 

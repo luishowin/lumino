@@ -8,7 +8,7 @@ import { AVATARS, NAME_LIMIT, boostRemaining, clearProgress, completeLesson, cur
 import { displayName, escapeHTML, mountProfile } from './lumino-app/profile.mjs?v=71';
 import { bindWorkshop, workshopMarkup } from './lumino-app/cart-workshop.mjs?v=34';
 import { drawDistanceGraph, getPracticeSession, MOTION_SKILLS, motionSkillFor } from './lumino-app/physics-motion.mjs?v=59';
-import { CART_ID, PLAYGROUNDS, centerCurrentLesson, currentLesson, drawRoadmap, mapMarkup, roadmapBands } from './lumino-app/roadmap.mjs?v=78';
+import { CART_ID, PLAYGROUNDS, centerCurrentLesson, currentLesson, drawRoadmap, mapMarkup, roadmapBands } from './lumino-app/roadmap.mjs?v=79';
 import { bindPractiseHome, bindSession, clearSessions, loadSessions, newSession, practiseHomeMarkup, saveSessions, sessionMarkup, sessionTitle, suggestionsFor } from './lumino-app/practise.mjs?v=59';
 import { createMockTutor } from './lumino-app/tutor-client.mjs?v=71';
 import { tutorPose } from './lumino-app/tutor-poses.mjs?v=69';

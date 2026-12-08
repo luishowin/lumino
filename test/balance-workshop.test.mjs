@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import lesson from '../lumino-app/lessons/math/math-balance-equals.mjs';
+import lesson from '../lumino-app/lessons/math/math-mystery-crate.mjs';
 import { move, storySession } from '../lumino-app/story-lesson.mjs';
 import { bindBalanceWorkshop, MAX_UNITS, moveWeights, readBalance, startBalance } from '../lumino-app/balance-workshop.mjs';
 
@@ -34,7 +34,7 @@ test('empty or full pans reject an invalid move without changing either side', (
   assert.deepEqual(limit, { left: MAX_UNITS, right: 0 });
 });
 
-test('Balance it! opens on the Balance Workshop, then advances into the lesson cards', () => {
+test('The Stage 6 mystery crate lesson opens on the Balance Workshop, then advances into the lesson cards', () => {
   const session = storySession(lesson);
   assert.equal(session.cards[0].item.balanceMode, 'play');
   assert.equal(move(session, 1), 'moved');

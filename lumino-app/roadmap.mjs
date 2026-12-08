@@ -11,6 +11,7 @@ const cart = game(CART_ID, 'Cart Workshop');
 const relay = game('trail-desert', 'Desert canyon relay');
 
 const parkSeasons = ['spring', 'summer', 'autumn', 'winter'];
+const parkSeams = new Set(['spring-summer', 'summer-autumn', 'autumn-winter']);
 
 const routes = {
   physics: {
@@ -35,6 +36,8 @@ const routes = {
         sandbox: playground('number-balance', 'Number Balance') },
       { id: 'halves-and-quarters', level: 'beginner', subtitle: 'Fair shares',
         lessons: ['math-halves', 'math-quarters'], sandbox: sandbox('fraction-builder', 'Fraction builder') },
+      { id: 'missing-numbers', level: 'advanced', subtitle: 'Find the mystery number',
+        lessons: ['math-mystery-crate'], sandbox: sandbox('mystery-number-lab', 'Mystery number lab') },
     ],
   },
   chemistry: {
@@ -132,7 +135,7 @@ export function mapMarkup(subject, bands, state, current) {
       const suggested = !placed && placement?.levels[placement.topicId] === band.level.id;
       if (suggested) placed = true;
       const next = bands[index + 1];
-      const seam = next ? ";--seam:url('../assets/parks/" + band.scene + '-' + next.scene + ".webp')" : '';
+      const seam = next && parkSeams.has(band.scene + '-' + next.scene) ? ";--seam:url('../assets/parks/" + band.scene + '-' + next.scene + ".webp')" : '';
       return `<section class="map-band" style="--scene:url('../assets/parks/${band.scene}.webp')${seam}" aria-label="Topic ${index + 1} · ${band.name}" ${suggested ? 'data-placement' : ''}>
         <header class="map-band-heading">${chapterLevel(band.level.name)}
         <h3 class="chapter-title">${band.name}</h3><p><span>Topic ${index + 1} · ${band.subtitle}</span>${suggested ? '<span class="placement-chip">Your level</span>' : ''}</p></header>

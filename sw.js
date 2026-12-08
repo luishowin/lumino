@@ -1,4 +1,4 @@
-const CACHE = "lumino-v78";
+const CACHE = "lumino-v79";
 const RUNTIME = "lumino-runtime";
 const ASSETS = [
   "./", "./index.html", "./lumino-app/", "./lumino-app/index.html", "./learn.html", "./about.html",
@@ -26,7 +26,7 @@ const ASSETS = [
   "./lumino-app/app.css?v=78", "./lumino-app/practise.css?v=5", "./lumino-app/practise.mjs?v=59", "./lumino-app/tutor-client.mjs?v=71", "./lumino-app/content.mjs?v=78", "./lumino-app/curriculum.mjs?v=71",
   "./lumino-app/pixel-art.mjs?v=31", "./lumino-app/progress.mjs?v=71", "./lumino-app/shortcut.mjs?v=68", "./lumino-app/install-guide.mjs?v=1",
   "./lumino-app/profile.mjs?v=71", "./lumino-app/guardian-preview.mjs?v=59",
-  "./lumino-app/roadmap.mjs?v=78", "./lumino-app/physics-motion.mjs?v=59", "./lumino-app/cart-workshop.mjs?v=34",
+  "./lumino-app/roadmap.mjs?v=79", "./lumino-app/physics-motion.mjs?v=59", "./lumino-app/cart-workshop.mjs?v=34",
   "./lumino-app/balance-workshop.mjs?v=78", "./lumino-app/workshop/", "./lumino-app/workshop/index.html",
   "./lumino-app/story-lesson.css?v=78",
   "./lumino-app/story-lesson.mjs?v=78",
@@ -45,6 +45,7 @@ const ASSETS = [
   "./lumino-app/lessons/math/math-balance-equals.mjs",
   "./lumino-app/lessons/math/math-halves.mjs",
   "./lumino-app/lessons/math/math-quarters.mjs",
+  "./lumino-app/lessons/math/math-mystery-crate.mjs",
   "./lumino-app/visuals.mjs?v=1", "./lumino-app/visuals.css?v=72",
   "./lumino-app/playground/core.mjs?v=1", "./lumino-app/playground/number-balance.mjs?v=73", "./lumino-app/playground/playground.css?v=1",
   "./lumino-app/lessons/chemistry/chemistry-physical-and-chemical-change-intro.mjs",

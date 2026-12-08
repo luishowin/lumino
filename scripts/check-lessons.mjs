@@ -28,7 +28,7 @@ export function validateLessons(lessons) {
     check(text(l.title) && LEVELS.some(level => level.id === l.level) && Number.isInteger(l.estimatedMinutes) && l.estimatedMinutes > 0, 'metadata');
     check(text(l.intro?.hook) && text(l.intro.tutorLine), 'intro');
     if (l.intro.activityId != null) {
-      check(l.intro.activityId === 'balance-workshop' && l.subject === 'math' && l.topicId === 'simple-equations', 'unknown intro activity');
+      check(l.intro.activityId === 'balance-workshop' && l.subject === 'math', 'unknown intro activity');
     }
     check(range(l.goal, 2, 3) && l.goal.every(text), 'goals');
     check(range(l.definitions, 3, 5) && l.definitions.every(d => text(d.term) && text(d.meaning)), 'definitions');

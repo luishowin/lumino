@@ -75,7 +75,8 @@ export function roadmapBands(subject) {
     const starter = starters[subject.id];
     const subtitle = topic.subtitle ?? starter.title;
     const intro = topic.lessons ? null : byId.get(`${subject.id}-${topic.id}-intro`);
-    const groups = topic.lessons ? [{ lessons: topic.lessons.map(id => byId.get(id)) }]
+    // Skip any lesson the index doesn't know, so a stale cached index can't take the whole map down.
+    const groups = topic.lessons ? [{ lessons: topic.lessons.map(id => byId.get(id)).filter(Boolean) }]
       : topic.groups ?? (topic.starter ? [{ lessons: [starter] }] : []);
     let ordinal = intro ? 0 : 1;
     function lesson(content) {

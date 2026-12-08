@@ -1,5 +1,5 @@
 import { subjectById } from './curriculum.mjs?v=71';
-import { hydrate, spr, uiIcon } from './pixel-art.mjs?v=31';
+import { hydrate, spr, uiIcon } from './pixel-art.mjs?v=81';
 
 const children = [
   { name: 'Baraka', grade: 'Grade 7', week: [12, 18, 0, 25, 15, 9, 21], lessons: 9, streak: 6,

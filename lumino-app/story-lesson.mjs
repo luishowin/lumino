@@ -1,5 +1,5 @@
 import { balanceMarkup, bindBalanceWorkshop, challengeComplete, createTrial } from './balance-workshop.mjs?v=78';
-import { escapeHTML as esc } from './profile.mjs?v=71';
+import { escapeHTML as esc } from './profile.mjs?v=81';
 import { createDictation, recognitionSupported, say, hush } from './speech.mjs?v=1';
 import { renderVisual } from './visuals.mjs?v=1';
 import { dragArea, buzz } from './playground/core.mjs?v=1';

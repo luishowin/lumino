@@ -1,12 +1,12 @@
-const CACHE = "lumino-v80";
+const CACHE = "lumino-v81";
 const RUNTIME = "lumino-runtime";
 const ASSETS = [
   "./", "./index.html", "./lumino-app/", "./lumino-app/index.html", "./learn.html", "./about.html",
-  "./styles.css", "./landing.css", "./app.js?v=78", "./manifest.webmanifest", "./assets/lumino-icon-192.png?v=46", "./assets/lumino-icon-512.png", "./assets/lumino-maskable.png",
+  "./styles.css", "./landing.css", "./app.js?v=81", "./manifest.webmanifest", "./assets/lumino-icon-192.png?v=46", "./assets/lumino-icon-512.png", "./assets/lumino-maskable.png",
   "./assets/lumino-icon-192-white.png?v=67", "./assets/lumino-icon-512-white.png?v=67", "./assets/lumino-maskable-white.png?v=67", "./assets/lumino-apple-touch-white.png?v=67",
   "./assets/lumino-preview.png?v=47", "./assets/lumino-favicon.png?v=46", "./assets/lumino-fire-hydrant.webp", "./assets/lumino-grass-soil.webp",
   "./assets/lumino-linda.webp?v=19", "./assets/lumino-charles.webp?v=19",
-  "./adventure/adventure.css?v=68", "./adventure/game.mjs?v=68", "./adventure/levels.mjs", "./adventure/art.mjs",
+  "./adventure/adventure.css?v=81", "./adventure/game.mjs?v=81", "./adventure/levels.mjs", "./adventure/art.mjs",
   "./assets/landscapes/wheat.webp", "./assets/landscapes/rice.webp", "./assets/landscapes/mountains.webp",
   "./assets/landscapes/city.webp", "./assets/landscapes/rainforest.webp", "./assets/landscapes/desert.webp",
   "./assets/parks/spring-summer.webp", "./assets/parks/summer-autumn.webp", "./assets/parks/autumn-winter.webp",
@@ -24,13 +24,13 @@ const ASSETS = [
   "./assets/ui-icons/avatar-coral.webp", "./assets/ui-icons/avatar-sky.webp",
   "./lumino-app/onboarding.mjs?v=78", "./lumino-app/onboarding.css?v=78",
   "./tutor/assets/linda.webp", "./tutor/assets/charles.webp", "./tutor/assets/charles-avatar.webp",
-  "./lumino-app/app.css?v=78", "./lumino-app/practise.css?v=5", "./lumino-app/practise.mjs?v=59", "./lumino-app/tutor-client.mjs?v=71", "./lumino-app/content.mjs?v=78", "./lumino-app/curriculum.mjs?v=71",
-  "./lumino-app/pixel-art.mjs?v=31", "./lumino-app/progress.mjs?v=71", "./lumino-app/shortcut.mjs?v=68", "./lumino-app/install-guide.mjs?v=1",
-  "./lumino-app/profile.mjs?v=71", "./lumino-app/guardian-preview.mjs?v=59",
-  "./lumino-app/roadmap.mjs?v=80", "./lumino-app/physics-motion.mjs?v=59", "./lumino-app/cart-workshop.mjs?v=34",
+  "./lumino-app/app.css?v=78", "./lumino-app/practise.css?v=5", "./lumino-app/practise.mjs?v=81", "./lumino-app/tutor-client.mjs?v=81", "./lumino-app/content.mjs?v=78", "./lumino-app/curriculum.mjs?v=71",
+  "./lumino-app/pixel-art.mjs?v=81", "./lumino-app/progress.mjs?v=81", "./lumino-app/shortcut.mjs?v=68", "./lumino-app/install-guide.mjs?v=1",
+  "./lumino-app/profile.mjs?v=81", "./lumino-app/guardian-preview.mjs?v=81",
+  "./lumino-app/roadmap.mjs?v=81", "./lumino-app/physics-motion.mjs?v=59", "./lumino-app/cart-workshop.mjs?v=34",
   "./lumino-app/balance-workshop.mjs?v=78", "./lumino-app/workshop/", "./lumino-app/workshop/index.html",
   "./lumino-app/story-lesson.css?v=78",
-  "./lumino-app/story-lesson.mjs?v=78",
+  "./lumino-app/story-lesson.mjs?v=81",
   "./lumino-app/speech.mjs?v=1", "./lumino-app/tutor-poses.mjs?v=69",
   "./assets/lumino-maskable-192-white.png?v=68", "./assets/shortcuts/learn-96.png", "./assets/shortcuts/bolt-96.png",
   "./lumino-app/lessons/index.mjs",
@@ -78,9 +78,13 @@ const ASSETS = [
 
 self.addEventListener("install", (event) => {
   // Cache each file on its own so one missing file cannot block the whole install.
-  event.waitUntil(caches.open(CACHE).then((cache) => Promise.allSettled(
-    ASSETS.map((url) => cache.add(new Request(url, { cache: "reload" }))),
-  )));
+  // The extra query skips copies the CDN still holds from before a deploy; the file is stored under its real URL.
+  const bust = (url) => url + (url.includes("?") ? "&" : "?") + "sw=" + CACHE;
+  event.waitUntil(caches.open(CACHE).then((cache) => Promise.allSettled(ASSETS.map(async (url) => {
+    const response = await fetch(bust(url), { cache: "reload" });
+    if (!response.ok) throw new Error(url + " " + response.status);
+    await cache.put(url, response);
+  }))));
 });
 
 self.addEventListener("message", (event) => {

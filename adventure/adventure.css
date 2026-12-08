@@ -1,3 +1,6 @@
+/* The app shell does not load the marketing styles, so define the trail palette here. */
+.adventure { --ink: #07131d; --paper: #e8f4e9; --lime: #65f6c1; --sun: #ffd45b; }
+.adventure .text-button { color: var(--lime); border: 0; padding: .5rem 0; min-height: 2.75rem; background: none; font-weight: 800; cursor: pointer; }
 .adventure-card {
   position: relative;
   display: flex;
@@ -77,9 +80,9 @@
 .adventure-controls { margin-top: .95rem; }
 .adventure-move, .adventure-actions { display: flex; gap: .4rem; }
 .adventure-controls button {
-  min-width: 44px;
-  min-height: 44px;
-  padding: .3rem .65rem;
+  min-width: 56px;
+  min-height: 56px;
+  padding: .3rem .8rem;
   border: var(--stroke) solid var(--line);
   color: var(--paper);
   background: #173641;
@@ -101,4 +104,8 @@
   .adventure-controls { flex-wrap: wrap; gap: .65rem; }
   #trail-help { order: 1; flex: 1 0 100%; text-align: left; }
   .adventure-footer { align-items: start; flex-direction: column; gap: .65rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adventure *, .adventure *::before, .adventure *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }

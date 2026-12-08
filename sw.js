@@ -1,11 +1,12 @@
-const CACHE = "lumino-v67";
+const CACHE = "lumino-v68";
+const RUNTIME = "lumino-runtime";
 const ASSETS = [
   "./", "./index.html", "./lumino-app/", "./lumino-app/index.html", "./learn.html", "./about.html",
-  "./styles.css", "./landing.css", "./app.js?v=66", "./manifest.webmanifest", "./assets/lumino-icon-192.png?v=46", "./assets/lumino-icon-512.png", "./assets/lumino-maskable.png",
+  "./styles.css", "./landing.css", "./app.js?v=68", "./manifest.webmanifest", "./assets/lumino-icon-192.png?v=46", "./assets/lumino-icon-512.png", "./assets/lumino-maskable.png",
   "./assets/lumino-icon-192-white.png?v=67", "./assets/lumino-icon-512-white.png?v=67", "./assets/lumino-maskable-white.png?v=67", "./assets/lumino-apple-touch-white.png?v=67",
   "./assets/lumino-preview.png?v=47", "./assets/lumino-favicon.png?v=46", "./assets/lumino-fire-hydrant.webp", "./assets/lumino-grass-soil.webp",
   "./assets/lumino-linda.webp?v=19", "./assets/lumino-charles.webp?v=19",
-  "./adventure/adventure.css?v=21", "./adventure/game.mjs?v=59", "./adventure/levels.mjs", "./adventure/art.mjs",
+  "./adventure/adventure.css?v=68", "./adventure/game.mjs?v=68", "./adventure/levels.mjs", "./adventure/art.mjs",
   "./assets/landscapes/wheat.webp", "./assets/landscapes/rice.webp", "./assets/landscapes/mountains.webp",
   "./assets/landscapes/city.webp", "./assets/landscapes/rainforest.webp", "./assets/landscapes/desert.webp",
   "./assets/roadmaps/jungle-canyon.webp",
@@ -22,12 +23,14 @@ const ASSETS = [
   "./assets/ui-icons/avatar-coral.webp", "./assets/ui-icons/avatar-sky.webp",
   "./lumino-app/onboarding.mjs?v=59", "./lumino-app/onboarding.css?v=44",
   "./tutor/assets/linda.webp", "./tutor/assets/charles.webp",
-  "./lumino-app/app.css?v=63", "./lumino-app/practise.css?v=5", "./lumino-app/practise.mjs?v=59", "./lumino-app/tutor-client.mjs?v=59", "./lumino-app/content.mjs?v=59", "./lumino-app/curriculum.mjs?v=34",
-  "./lumino-app/pixel-art.mjs?v=31", "./lumino-app/progress.mjs?v=60", "./lumino-app/shortcut.mjs?v=23", "./lumino-app/install-guide.mjs?v=1",
+  "./lumino-app/app.css?v=68", "./lumino-app/practise.css?v=5", "./lumino-app/practise.mjs?v=59", "./lumino-app/tutor-client.mjs?v=59", "./lumino-app/content.mjs?v=59", "./lumino-app/curriculum.mjs?v=34",
+  "./lumino-app/pixel-art.mjs?v=31", "./lumino-app/progress.mjs?v=60", "./lumino-app/shortcut.mjs?v=68", "./lumino-app/install-guide.mjs?v=1",
   "./lumino-app/profile.mjs?v=66", "./lumino-app/guardian-preview.mjs?v=59",
   "./lumino-app/roadmap.mjs?v=62", "./lumino-app/physics-motion.mjs?v=59", "./lumino-app/cart-workshop.mjs?v=34",
-  "./lumino-app/story-lesson.css",
-  "./lumino-app/story-lesson.mjs",
+  "./lumino-app/story-lesson.css?v=68",
+  "./lumino-app/story-lesson.mjs?v=68",
+  "./lumino-app/speech.mjs?v=1",
+  "./assets/lumino-maskable-192-white.png?v=68", "./assets/shortcuts/learn-96.png", "./assets/shortcuts/bolt-96.png",
   "./lumino-app/lessons/index.mjs",
   "./lumino-app/lessons/physics/physics-speed-and-velocity-intro.mjs",
   "./lumino-app/lessons/physics/physics-simple-circuits-intro.mjs",
@@ -66,8 +69,14 @@ const ASSETS = [
 ];
 
 self.addEventListener("install", (event) => {
-  const requests = ASSETS.map((url) => new Request(url, { cache: "reload" }));
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(requests)).then(() => self.skipWaiting()));
+  // Cache each file on its own so one missing file cannot block the whole install.
+  event.waitUntil(caches.open(CACHE).then((cache) => Promise.allSettled(
+    ASSETS.map((url) => cache.add(new Request(url, { cache: "reload" }))),
+  )));
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data === "SKIP_WAITING") self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
@@ -76,11 +85,46 @@ self.addEventListener("activate", (event) => {
     .then(() => self.clients.claim()));
 });
 
+const timeout = (ms) => new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), ms));
+
+// Pages: try the network for fresh HTML, but fall back to the cached copy after 3 seconds.
+async function page(request) {
+  const network = fetch(request).then(async (response) => {
+    if (response.ok) (await caches.open(CACHE)).put(request.url.split("?")[0], response.clone());
+    return response;
+  });
+  network.catch(() => {});
+  try {
+    return await Promise.race([network, timeout(3000)]);
+  } catch {
+    const cached = await caches.match(request, { ignoreSearch: true });
+    return cached || network;
+  }
+}
+
+// Everything else: cache first; files not in the install list are kept up to date in the background.
+async function asset(request) {
+  const cached = await caches.match(request);
+  if (cached) return cached;
+  const runtime = await caches.open(RUNTIME);
+  const stale = await runtime.match(request);
+  const network = fetch(request).then((response) => {
+    if (response.ok || response.type === "opaque") runtime.put(request, response.clone());
+    return response;
+  });
+  if (stale) { network.catch(() => {}); return stale; }
+  return network;
+}
+
 self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
-  if (event.request.mode === "navigate" || event.request.destination === "manifest") {
-    event.respondWith(fetch(event.request).catch(() => caches.match(event.request)));
+  const { request } = event;
+  if (request.method !== "GET") return;
+  const url = new URL(request.url);
+  const fonts = url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com";
+  if (url.origin !== self.location.origin && !fonts) return;
+  if (request.mode === "navigate" || request.destination === "manifest") {
+    event.respondWith(page(request));
     return;
   }
-  event.respondWith(caches.match(event.request).then((cached) => cached || fetch(event.request)));
+  event.respondWith(asset(request));
 });

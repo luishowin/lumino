@@ -3,7 +3,7 @@ import { SHORTCUT_KEY, benefits, detectEnvironment, finish, guideMarkup, isDue, 
 const SUGGEST_DELAY = 2500;
 
 export function setupShortcut(stage, storage) {
-  const standalone = matchMedia('(display-mode: standalone)');
+  const standalone = matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)');
   const inApp = () => standalone.matches || navigator.standalone === true;
   const env = detectEnvironment(navigator.userAgent, navigator.maxTouchPoints);
   const here = location.href.split('#')[0];

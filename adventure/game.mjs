@@ -102,9 +102,12 @@ export function mountAdventure(root, firstId, {
     }
     actionButton.hidden = !trail.action && !room;
     actionButton.textContent = room ? 'Power relay' : (trail.action || 'Interact');
-    select('#trail-help').textContent = room
-      ? 'Arrow keys or WASD move along the tile grid. Press E at the relay.'
-      : `← → Move · Shift Run · Space Jump${trail.action ? ` · E ${trail.action}` : ''}`;
+    const touch = matchMedia('(pointer: coarse)').matches;
+    select('#trail-help').textContent = touch
+      ? (room ? 'Tap the arrows to move. Tap Power relay when you reach it.' : `Hold the arrows to move. Tap Jump to jump${trail.action ? ` and ${trail.action} to use your tool` : ''}.`)
+      : room
+        ? 'Arrow keys or WASD move along the tile grid. Press E at the relay.'
+        : `← → Move · Shift Run · Space Jump${trail.action ? ` · E ${trail.action}` : ''}`;
   }
 
   function spawn() {

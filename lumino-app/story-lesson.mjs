@@ -1,4 +1,5 @@
 import { escapeHTML as esc } from './profile.mjs?v=66';
+import { createDictation, recognitionSupported, say, hush } from './speech.mjs?v=1';
 
 export const sections = ['Introduction', 'Goal', 'Definitions', 'Concept', 'Examples', 'Test', 'Summary', 'Sandbox'];
 
@@ -39,11 +40,26 @@ export function mountStory(node, lesson, session, { person, dialogue, profile, h
   const graded = lesson.quiz.filter(q => q.type === 'mcq');
   const score = () => graded.filter(q => session.answers.get(q.id) === q.answer).length;
   const speech = profile.read && window.speechSynthesis;
-  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let mic;
-  function stopMic() {
-    if (mic) { mic.onend = mic.onerror = mic.onresult = null; mic.abort(); mic = null; }
-  }
+  const canDictate = recognitionSupported();
+  let base = '';
+  const dictation = canDictate ? createDictation({
+    onText(finalText, interim) {
+      const field = page.querySelector('textarea[data-draft]');
+      if (!field) return;
+      field.value = [base, finalText, interim].filter(Boolean).join(' ');
+      session.drafts.set(current().item.id, field.value);
+    },
+    onState(state, message) {
+      const mic = page.querySelector('[data-action=speak]');
+      if (mic) {
+        mic.setAttribute('aria-pressed', String(state === 'starting' || state === 'listening'));
+        mic.dataset.state = state;
+        mic.querySelector('span').textContent = state === 'listening' ? 'Stop' : state === 'starting' ? 'Wait…' : 'Speak';
+      }
+      status.textContent = state === 'starting' ? 'Getting the mic ready…' : state === 'listening' ? 'Listening… say your answer.' : message;
+    },
+  }) : null;
+  const stopMic = () => dictation?.abort();
 
   function render(read = true) {
     const { section, item, index, count } = current();
@@ -75,7 +91,7 @@ export function mountStory(node, lesson, session, { person, dialogue, profile, h
         } else {
           body = `<label>Your explanation<textarea data-draft ${done ? 'readonly' : ''}>${esc(value ?? session.drafts.get(item.id) ?? '')}</textarea></label>`;
           if (done) body += `<p class="story-feedback"><b>A model answer</b><br>${esc(item.model)}</p>`;
-          else body += (Recognition ? button('speak', 'Speak') : '') + button('submit', 'Submit explanation');
+          else body += `<div class="answer-tools">${canDictate ? '<button type="button" class="mic" data-action="speak" aria-pressed="false" aria-label="Speak your answer"><i aria-hidden="true"></i><span>Speak</span></button>' : '<p class="muted">Type your answer in the box.</p>'}${button('submit', 'Submit explanation')}</div>`;
         }
         if (!done) body += profile.hints ? `<p class="muted">${esc(hint)}</p>` : button('hint', 'Give me a hint');
         break;
@@ -100,9 +116,10 @@ export function mountStory(node, lesson, session, { person, dialogue, profile, h
     page.scrollTop = 0;
     if (read) {
       page.querySelector('h2').focus({ preventScroll: true });
-      if (speech && window.SpeechSynthesisUtterance) {
-        speech.cancel();
-        speech.speak(new SpeechSynthesisUtterance(page.innerText));
+      if (speech) {
+        const copy = page.cloneNode(true);
+        copy.querySelectorAll('button,canvas,textarea').forEach(el => el.remove());
+        say(copy.textContent.replace(/\s+/g, ' ').trim());
       }
     } else if (done) {
       const feedback = page.querySelector('.story-feedback');
@@ -120,22 +137,16 @@ export function mountStory(node, lesson, session, { person, dialogue, profile, h
     else render();
   }
   function listen() {
-    stopMic();
-    const field = page.querySelector('textarea');
-    try {
-      mic = new Recognition();
-      mic.lang = document.documentElement.lang || 'en';
-      mic.onresult = e => {
-        field.value = [field.value, e.results[0][0].transcript].filter(Boolean).join(' ');
-        session.drafts.set(current().item.id, field.value);
-      };
-      mic.onend = () => { mic = null; if (status.textContent === 'Listening…') status.textContent = ''; };
-      mic.onerror = () => { status.textContent = 'Speech unavailable. Type your explanation below.'; };
-      mic.start();
-      status.textContent = 'Listening…';
-    } catch { status.textContent = 'Speech unavailable. Type your explanation below.'; }
+    if (!dictation) return;
+    if (dictation.active) { dictation.stop(); return; }
+    base = page.querySelector('textarea[data-draft]')?.value.trim() ?? '';
+    dictation.start();
   }
-  node.oninput = e => { if (e.target.matches('[data-draft]')) session.drafts.set(current().item.id, e.target.value); };
+  node.oninput = e => {
+    if (!e.target.matches('[data-draft]')) return;
+    if (dictation?.active) dictation.abort(); // typing takes over from the mic
+    session.drafts.set(current().item.id, e.target.value);
+  };
   node.onclick = e => {
     const target = e.target.closest('button');
     const item = current().item;
@@ -147,7 +158,7 @@ export function mountStory(node, lesson, session, { person, dialogue, profile, h
       const choice = Number(target.dataset.option);
       session.answers.set(item.id, choice);
       answer(item, choice);
-      speech?.cancel?.();
+      hush();
       render(false);
     } else switch (target.dataset.action) {
       case 'exit': exit(); break;
@@ -162,11 +173,15 @@ export function mountStory(node, lesson, session, { person, dialogue, profile, h
       case 'hint': status.textContent = hint; break;
       case 'speak': listen(); break;
       case 'submit': {
-        const value = page.querySelector('textarea').value.trim();
-        if (!value) { status.textContent = 'Add your explanation first.'; break; }
-        stopMic();
-        session.answers.set(item.id, value);
-        render(false); break;
+        const submit = async () => {
+          if (dictation?.active) { target.disabled = true; await dictation.stop(); target.disabled = false; }
+          if (current().item !== item) return;
+          const value = page.querySelector('textarea').value.trim();
+          if (!value) { status.textContent = 'Add your explanation first.'; return; }
+          session.answers.set(item.id, value);
+          render(false);
+        };
+        submit(); break;
       }
     }
   };
@@ -176,5 +191,5 @@ export function mountStory(node, lesson, session, { person, dialogue, profile, h
   }
   document.addEventListener('keydown', key);
   render();
-  return () => { stopMic(); speech?.cancel?.(); document.removeEventListener('keydown', key); };
+  return () => { stopMic(); hush(); document.removeEventListener('keydown', key); };
 }

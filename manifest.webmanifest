@@ -1,16 +1,26 @@
 {
-  "name": "Lumino - STEAM Learning Adventure Platform",
+  "name": "Lumino - STEAM Learning Adventure",
   "short_name": "Lumino",
-  "description": "Lumino is a STEAM learning adventure platform for learners, parents and guardians, with hands-on challenges and a planned learning resource center.",
+  "description": "Learn maths and science through adventures, playgrounds and friendly tutors.",
   "id": "/lumino/",
   "start_url": "./lumino-app/",
   "scope": "./",
+  "lang": "en",
+  "dir": "ltr",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
   "background_color": "#0A141C",
   "theme_color": "#0A141C",
+  "categories": ["education", "kids", "games"],
   "icons": [
     { "src": "assets/lumino-icon-192-white.png?v=67", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "assets/lumino-icon-512-white.png?v=67", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/lumino-maskable-192-white.png?v=68", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
     { "src": "assets/lumino-maskable-white.png?v=67", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Keep learning", "short_name": "Learn", "url": "./lumino-app/?tab=learn", "icons": [{ "src": "assets/shortcuts/learn-96.png", "sizes": "96x96", "type": "image/png" }] },
+    { "name": "Practise", "short_name": "Practise", "url": "./lumino-app/?tab=practise", "icons": [{ "src": "assets/shortcuts/bolt-96.png", "sizes": "96x96", "type": "image/png" }] }
   ]
 }

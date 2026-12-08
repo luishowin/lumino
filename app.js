@@ -1,6 +1,6 @@
 import { mountOnboarding } from './lumino-app/onboarding.mjs?v=59';
-import { adventureMarkup, mountAdventure } from './adventure/game.mjs?v=59';
-import { mountStory, storySession } from './lumino-app/story-lesson.mjs';
+import { adventureMarkup, mountAdventure } from './adventure/game.mjs?v=68';
+import { mountStory, storySession } from './lumino-app/story-lesson.mjs?v=68';
 import { LESSONS, RIVALS, TROPHIES, TUTORS, TUTOR_HELP } from './lumino-app/content.mjs?v=59';
 import { LEVELS, SUBJECTS, subjectById, topicById } from './lumino-app/curriculum.mjs?v=34';
 import { drawSky, hydrate, spr, uiIcon } from './lumino-app/pixel-art.mjs?v=31';
@@ -950,12 +950,36 @@ function youTab(body) {
   });
 }
 
+// Offer a refresh when a new version has downloaded, instead of swapping code mid-lesson.
+function watchForUpdates() {
+  if (!('serviceWorker' in navigator)) return;
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (refreshing) location.reload(); });
+  const offer = worker => {
+    if (!navigator.serviceWorker.controller || document.querySelector('.update-toast')) return;
+    const bar = element(`<div class="update-toast" role="status"><span>New things are ready in Lumino!</span><button type="button" class="btn banana">Refresh</button><button type="button" class="iconbtn" aria-label="Later">×</button></div>`);
+    bar.querySelector('.btn').onclick = () => { refreshing = true; worker.postMessage('SKIP_WAITING'); };
+    bar.querySelector('.iconbtn').onclick = () => bar.remove();
+    document.body.append(bar);
+  };
+  navigator.serviceWorker.ready.then(registration => {
+    if (registration.waiting) offer(registration.waiting);
+    registration.addEventListener('updatefound', () => {
+      const worker = registration.installing;
+      worker?.addEventListener('statechange', () => { if (worker.state === 'installed') offer(worker); });
+    });
+  }).catch(() => {});
+}
+
 applyPreferences();
 drawSky();
-if (state.onboarded) home('learn');
+const launchTab = new URLSearchParams(location.search).get('tab');
+if (state.onboarded) home(['learn', 'practise', 'ranks', 'you'].includes(launchTab) ? launchTab : 'learn');
 else welcome();
+window.__luminoMounted = true;
+watchForUpdates();
 
-import('./lumino-app/shortcut.mjs?v=23')
+import('./lumino-app/shortcut.mjs?v=68')
   .then(({ setupShortcut }) => {
     shortcut = setupShortcut(stage, storage);
     renderShortcut();

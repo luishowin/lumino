@@ -1,5 +1,5 @@
 import { SUBJECTS, levelsFor, subjectById, topicById } from './curriculum.mjs?v=71';
-import { TROPHIES } from './content.mjs?v=71';
+import { TROPHIES } from './content.mjs?v=78';
 import { hydrate, spr, uiIcon } from './pixel-art.mjs?v=31';
 import { AVATARS, DAILY_GOALS, NAME_LIMIT, currentStreak } from './progress.mjs?v=71';
 import { openGuardianPreview } from './guardian-preview.mjs?v=59';

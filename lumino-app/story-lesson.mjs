@@ -1,3 +1,4 @@
+import { balanceMarkup, bindBalanceWorkshop, challengeComplete, createTrial } from './balance-workshop.mjs?v=78';
 import { escapeHTML as esc } from './profile.mjs?v=71';
 import { createDictation, recognitionSupported, say, hush } from './speech.mjs?v=1';
 import { renderVisual } from './visuals.mjs?v=1';
@@ -11,12 +12,20 @@ const ALL = sections.map((_, i) => i);
 
 export function storySession(lesson) {
   const micro = lesson.kind === 'micro';
+  const hasBalance = lesson.intro.activityId === 'balance-workshop';
+  const intro = hasBalance ? [{ balanceMode: 'play' }, { balanceMode: 'challenge' }] : [lesson.intro];
   const groups = micro
-    ? [[lesson.intro], [], [], lesson.concept, lesson.examples ?? [], lesson.quiz, [lesson.summary], lesson.playground ? [lesson.playground] : []]
-    : [[lesson.intro], [lesson.goal], [lesson.definitions], lesson.concept, lesson.examples, lesson.quiz, [lesson.summary], [{}]];
+    ? [intro, [], [], lesson.concept, lesson.examples ?? [], lesson.quiz, [lesson.summary], lesson.playground ? [lesson.playground] : []]
+    : [intro, [lesson.goal], [lesson.definitions], lesson.concept, lesson.examples, lesson.quiz, [lesson.summary], [hasBalance ? { balanceMode: 'play' } : {}]];
   const cards = groups.flatMap((items, section) => items.map((item, index) => ({ item, section, index, count: items.length })));
   const used = groups.flatMap((items, section) => items.length ? [section] : []);
-  return { cards, used, position: 0, answers: new Map(), drafts: new Map(), alternate: new Set() };
+  const balance = hasBalance ? { play: createTrial(), challenge: createTrial() } : null;
+  return { cards, used, position: 0, answers: new Map(), drafts: new Map(), alternate: new Set(), balance };
+}
+
+function forwardLocked(session, card) {
+  return (card.section === 5 && !session.answers.has(card.item.id))
+    || (card.item.balanceMode === 'challenge' && !challengeComplete(session.balance.challenge));
 }
 
 export function fills({ section, index, count }, used = ALL) {
@@ -39,7 +48,7 @@ export function answerText(q, value) {
 
 export function move(session, direction) {
   const card = session.cards[session.position];
-  if (direction > 0 && card.section === 5 && !session.answers.has(card.item.id)) return 'locked';
+  if (direction > 0 && forwardLocked(session, card)) return 'locked';
   if (session.position + direction >= session.cards.length) return 'finished';
   session.position = Math.max(0, session.position + direction);
   return 'moved';
@@ -107,8 +116,15 @@ export function mountStory(node, lesson, session, { person, dialogue, profile, h
       'Picture what happens at each step.', 'Follow the example one step at a time.',
       done ? 'Compare your reasoning with the explanation.' : 'Take a moment to think it through.',
       'Which idea will you remember tomorrow?', 'Finish here to save your result.'];
+    const balanceMode = item.balanceMode;
     let title, body;
-    switch (section) {
+    if (balanceMode) {
+      title = balanceMode === 'challenge' ? 'Keep the balance level' : 'Balance Workshop';
+      const prompt = balanceMode === 'challenge'
+        ? 'Predict what happens if you take one unit off the left pan. Then isolate the crate.'
+        : 'Add or remove a unit. What happens to the balance?';
+      body = `<p>${prompt}</p>${balanceMarkup(balanceMode === 'challenge')}`;
+    } else switch (section) {
       case 0: title = lesson.title; body = `<p>${esc(item.hook)}</p>${renderVisual(item.visual)}`; break;
       case 1: title = 'By the end you can…'; body = list(item) + `<p class="muted">About ${lesson.estimatedMinutes} minutes</p>`; break;
       case 2: title = 'Key words'; body = `<dl>${item.map(d => `<dt>${esc(d.term)}</dt><dd>${esc(d.meaning)}</dd>`).join('')}</dl>`; break;
@@ -158,22 +174,31 @@ export function mountStory(node, lesson, session, { person, dialogue, profile, h
         body = micro ? `<p>${esc(item.body ?? 'Try it yourself in the playground.')}</p><button class="btn" data-action="open-playground">Open ${esc(item.title)}</button>` : '<button class="btn" disabled>Coming soon</button>';
         break;
     }
-    const tag = section === 5 ? (micro ? 'Your turn' : 'Test your understanding') : section === 4 ? (micro ? 'Watch me' : ({ problem: 'Worked problem', 'real-world': 'Real world', activity: 'Optional activity' })[item.kind]) : names[section];
+    const tag = balanceMode && section === 0 ? (balanceMode === 'challenge' ? 'Challenge' : 'Playground') : section === 5 ? (micro ? 'Your turn' : 'Test your understanding') : section === 4 ? (micro ? 'Watch me' : ({ problem: 'Worked problem', 'real-world': 'Real world', activity: 'Optional activity' })[item.kind]) : names[section];
     page.innerHTML = `<span class="tag-label">${tag}${count > 1 ? ' · ' + (index + 1) + ' of ' + count : ''}</span><h2 tabindex="-1">${esc(title)}</h2>${body}`;
     const graph = page.querySelector('canvas');
     if (graph) drawGraph(graph);
     if (micro) lines.splice(0, lines.length, 'Let’s go!', '', '', 'Here’s the big idea.', 'Watch how I do it.',
       done ? 'Nice work. On to the next one!' : 'You can do this!', 'Look at all those stars!', 'Let’s play!');
-    const line = section === 5 && done && micro ? (right || value === 'solved' ? 'Brilliant!' : 'That’s OK. Mistakes help us learn.') : item.tutorLine ?? lines[section];
+    const line = balanceMode === 'challenge' ? 'Try a move on both sides once the beam is level.'
+      : balanceMode === 'play' ? 'Try changing one pan first. What do you notice?'
+      : section === 5 && done && micro ? (right || value === 'solved' ? 'Brilliant!' : 'That’s OK. Mistakes help us learn.') : item.tutorLine ?? lines[section];
     const pose = section === 5 ? (done ? (right || value === 'solved' || item.type === 'explain' ? 'celebrating' : 'oops') : 'thinking')
       : section === 0 ? 'greeting' : section >= 6 ? 'celebrating' : section === 4 ? 'pointing-down' : 'explaining';
-    node.querySelector('[data-guide]').innerHTML = dialogue(person, pose, person.name, `<p>${esc(line)}</p>${button('tutor', person.id === 'linda' ? 'Switch to Charles' : 'Switch to Linda')}`);
-    node.querySelector('[data-position]').textContent = micro ? `${session.position + 1} of ${session.cards.length}` : `${sections[section]} · ${session.position + 1} of ${session.cards.length}`;
+    node.querySelector('[data-guide]').innerHTML = dialogue(person, pose, person.name, `<p>${esc(line)}</p>${button('tutor', person.id === 'linda' ? 'Switch to Charles' : 'Switch to Lizzie')}`);
+    node.querySelector('[data-position]').textContent = micro ? `${session.position + 1} of ${session.cards.length}` : `${balanceMode ? tag : sections[section]} · ${session.position + 1} of ${session.cards.length}`;
     const widths = fills(current(), used);
     node.querySelectorAll('.bars b').forEach((b, i) => { b.style.transform = `scaleX(${widths[i]})`; });
     node.querySelector('[data-action=back]').disabled = session.position === 0;
     next.textContent = session.position === session.cards.length - 1 ? 'Finish' : 'Next';
-    next.setAttribute('aria-disabled', String(section === 5 && !done));
+    const updateNext = () => next.setAttribute('aria-disabled', String(forwardLocked(session, current())));
+    updateNext();
+    if (balanceMode) {
+      bindBalanceWorkshop(page.querySelector('[data-balance-workshop]'), session.balance[balanceMode], {
+        challenge: balanceMode === 'challenge',
+        onProgress: updateNext,
+      });
+    }
     if (section === 5 && !done && item.type === 'order') bindOrder(item);
     if (section === 5 && item.type === 'playground') {
       cleanupCard = playground?.(page.querySelector('[data-playground]'), item, (id, layout) => {
@@ -253,8 +278,9 @@ export function mountStory(node, lesson, session, { person, dialogue, profile, h
   function go(direction) {
     const result = move(session, direction);
     if (result === 'locked') {
-      const type = current().item.type;
-      status.textContent = { mcq: 'Pick an answer to continue.', number: 'Type your answer and tap ✓.', order: 'Put them in order, then tap Check.', playground: 'Solve it, or tap Skip for now.' }[type] ?? 'Submit your explanation to continue.';
+      const { item } = current();
+      status.textContent = item.balanceMode === 'challenge' ? 'Isolate the crate while keeping the beam level.'
+        : { mcq: 'Pick an answer to continue.', number: 'Type your answer and tap ✓.', order: 'Put them in order, then tap Check.', playground: 'Solve it, or tap Skip for now.' }[item.type] ?? 'Submit your explanation to continue.';
       return;
     }
     stopMic();
@@ -273,6 +299,7 @@ export function mountStory(node, lesson, session, { person, dialogue, profile, h
     session.drafts.set(current().item.id, e.target.value);
   };
   node.onclick = e => {
+    if (e.target.closest('[data-balance-workshop]')) return;
     const target = e.target.closest('button');
     const item = current().item;
     if (!target) {
@@ -314,7 +341,7 @@ export function mountStory(node, lesson, session, { person, dialogue, profile, h
     }
   };
   function key(e) {
-    if (e.target.closest('textarea,input,select,[contenteditable=true]') || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target.closest('textarea,input,select,[contenteditable=true],[data-balance-workshop]') || e.altKey || e.ctrlKey || e.metaKey) return;
     if (['ArrowLeft', 'ArrowRight'].includes(e.key)) { e.preventDefault(); go(e.key === 'ArrowRight' ? 1 : -1); return; }
     if (current().item.type === 'number') {
       if (/^\d$/.test(e.key)) { e.preventDefault(); typeDigit(e.key); }

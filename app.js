@@ -1,14 +1,14 @@
-import { mountOnboarding } from './lumino-app/onboarding.mjs?v=74';
+import { mountOnboarding } from './lumino-app/onboarding.mjs?v=78';
 import { adventureMarkup, mountAdventure } from './adventure/game.mjs?v=68';
-import { mountStory, storySession } from './lumino-app/story-lesson.mjs?v=73';
-import { LESSONS, RIVALS, TROPHIES, TUTORS, TUTOR_HELP } from './lumino-app/content.mjs?v=71';
+import { mountStory, storySession } from './lumino-app/story-lesson.mjs?v=78';
+import { LESSONS, RIVALS, TROPHIES, TUTORS, TUTOR_HELP } from './lumino-app/content.mjs?v=78';
 import { SUBJECTS, levelsFor, subjectById, topicById } from './lumino-app/curriculum.mjs?v=71';
-import { drawSky, hydrate, spr, uiIcon } from './lumino-app/pixel-art.mjs?v=31';
+import { hydrate, spr, uiIcon } from './lumino-app/pixel-art.mjs?v=31';
 import { AVATARS, NAME_LIMIT, boostRemaining, clearProgress, completeLesson, currentStreak, freshProgress, loadProgress, localDay, recordAnswer, saveProgress, startDailyBoost, weakSkills } from './lumino-app/progress.mjs?v=71';
 import { displayName, escapeHTML, mountProfile } from './lumino-app/profile.mjs?v=71';
 import { bindWorkshop, workshopMarkup } from './lumino-app/cart-workshop.mjs?v=34';
 import { drawDistanceGraph, getPracticeSession, MOTION_SKILLS, motionSkillFor } from './lumino-app/physics-motion.mjs?v=59';
-import { CART_ID, PLAYGROUNDS, centerCurrentLesson, currentLesson, drawRoadmap, mapMarkup, roadmapBands } from './lumino-app/roadmap.mjs?v=71';
+import { CART_ID, PLAYGROUNDS, centerCurrentLesson, currentLesson, drawRoadmap, mapMarkup, roadmapBands } from './lumino-app/roadmap.mjs?v=78';
 import { bindPractiseHome, bindSession, clearSessions, loadSessions, newSession, practiseHomeMarkup, saveSessions, sessionMarkup, sessionTitle, suggestionsFor } from './lumino-app/practise.mjs?v=59';
 import { createMockTutor } from './lumino-app/tutor-client.mjs?v=71';
 import { tutorPose } from './lumino-app/tutor-poses.mjs?v=69';
@@ -663,7 +663,7 @@ function bindLearningReminder(body) {
     <p><b>${tutor().name}’s reminder</b> Set aside ${goal} minutes for today’s practice.</p>
     <button type="button" class="textbtn" aria-label="Dismiss today’s reminder">Dismiss</button>
   </aside>`);
-  body.querySelector('.roadmap-controls').after(notice);
+  body.prepend(notice);
 
   function refresh() {
     const now = new Date();
@@ -688,7 +688,8 @@ function home(tab) {
   ];
   const [, label, icon = tab] = sections.find(([id]) => id === tab);
   const node = mount(`<div class="home${tab === 'learn' ? ' has-roadmap' : ''}">
-    <header class="topbar"><a class="brand" href="../"><img class="mark sm" src="../assets/lumino-icon-192.png?v=46" alt="">Lumino</a>
+    <header class="topbar"><div class="header-start"><a class="brand" href="../" aria-label="Lumino"><img class="mark sm" src="../assets/lumino-icon-192.png?v=46" alt=""><span>Lumino</span></a>
+      ${(tab === 'learn' || tab === 'practise') ? subjectPicker(selectedSubject()) : ''}</div>
       <div class="stats" aria-label="Your stats">
         <button class="stat stat-link" type="button" data-open-streak title="Open your streak in Ranks">${spr('flame', 2)}${currentStreak(state)}<span class="sr"> day streak</span></button>
         <span class="stat" title="Streak shields">${spr('bolt', 2)}${state.recharges}<span class="sr"> streak shields</span></span>
@@ -716,13 +717,7 @@ function home(tab) {
   hydrate(body);
   renderShortcut();
 
-  const selected = body.querySelector('.subj-tabs [aria-pressed="true"]');
-  if (selected) {
-    const scroller = selected.parentElement;
-    const bounds = scroller.getBoundingClientRect();
-    const chip = selected.getBoundingClientRect();
-    scroller.scrollLeft += Math.min(0, chip.left - bounds.left) || Math.max(0, chip.right - bounds.right);
-  }
+  const disposePicker = bindSubjectPicker(node, tab);
   focusHeading(body);
   const disposeReminder = tab === 'learn' ? bindLearningReminder(body) : undefined;
   if (tab === 'learn') centerCurrentLesson(scrollport);
@@ -730,6 +725,7 @@ function home(tab) {
   const disposeBoost = bindBoost(node, tab === 'learn');
   dispose = () => {
     disposeDock();
+    disposePicker?.();
     disposeReminder?.();
     disposeBoost();
     if (typeof disposeTab === 'function') disposeTab();
@@ -750,22 +746,52 @@ function home(tab) {
 
 const selectedSubject = () => subjectById(state.subject) || SUBJECTS[0];
 
-function subjectTabs(subject) {
-  return `<div class="subj-tabs" role="group" aria-label="Subjects">${SUBJECTS.map(item =>
-    `<button type="button" class="chip" data-subject="${item.id}" aria-pressed="${item.id === subject.id}">
-      ${uiIcon(item.id)}${item.name}</button>`).join('')}</div>`;
+function subjectPicker(subject) {
+  return `<details class="subject-picker"><summary aria-label="Choose subject, current subject: ${subject.name}">
+    ${uiIcon(subject.id)}${subject.name}<i aria-hidden="true"></i></summary>
+    <div class="subject-options" role="group" aria-label="Subjects">${SUBJECTS.map(item =>
+      `<button type="button" data-subject="${item.id}" aria-pressed="${item.id === subject.id}">
+        ${uiIcon(item.id)}${item.name}</button>`).join('')}</div></details>`;
 }
 
-function bindSubjects(body, tab) {
-  for (const button of body.querySelectorAll('[data-subject]')) {
-    button.addEventListener('click', () => {
-      if (button.dataset.subject === selectedSubject().id) return;
-      state.subject = button.dataset.subject;
+function bindSubjectPicker(node, tab) {
+  const picker = node.querySelector('.subject-picker');
+  if (!picker) return;
+  const trigger = picker.querySelector('summary');
+  const options = [...picker.querySelectorAll('[data-subject]')];
+  function closeOutside(event) {
+    if (!picker.contains(event.target)) picker.open = false;
+  }
+  document.addEventListener('pointerdown', closeOutside);
+  picker.addEventListener('focusout', event => {
+    if (!picker.contains(event.relatedTarget)) picker.open = false;
+  });
+  picker.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && picker.open) {
+      picker.open = false;
+      trigger.focus();
+    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      picker.open = true;
+      const index = options.indexOf(event.target);
+      const step = event.key === 'ArrowDown' ? 1 : -1;
+      const next = index < 0 ? options.find(button => button.getAttribute('aria-pressed') === 'true')
+        : options[(index + step + options.length) % options.length];
+      next.focus();
+    }
+  });
+  picker.addEventListener('click', event => {
+    const option = event.target.closest('[data-subject]');
+    if (!option) return;
+    picker.open = false;
+    if (state.subject !== option.dataset.subject) {
+      state.subject = option.dataset.subject;
       persist();
       home(tab);
-      stage.querySelector(`[data-subject="${state.subject}"]`).focus({ preventScroll: true });
-    });
-  }
+    }
+    stage.querySelector('.subject-picker summary').focus({ preventScroll: true });
+  });
+  return () => document.removeEventListener('pointerdown', closeOutside);
 }
 
 function nextLesson(subject) {
@@ -827,9 +853,7 @@ function learnTab(body) {
   const subject = selectedSubject();
   const bands = roadmapBands(subject);
   const current = currentLesson(bands, state.lessonResults, state.roadmapStarts[subject.id]);
-  body.innerHTML = `<div class="roadmap-controls">${subjectTabs(subject)}</div>
-    ${mapMarkup(subject, bands, state, current)}<div class="map-toast" role="status"></div>`;
-  bindSubjects(body, 'learn');
+  body.innerHTML = `${mapMarkup(subject, bands, state, current)}<div class="map-toast" role="status"></div>`;
   const nodes = new Map(bands.flatMap(band => band.nodes).map(node => [node.id, node]));
   const map = body.querySelector('.roadmap');
   const toast = body.querySelector('.map-toast');
@@ -904,12 +928,11 @@ function practiseTab(body) {
         `<button class="choice" type="button" data-skill="${skill.id}"><b>${skill.title}</b></button>`).join('')}</div>`
     : `<button class="choice" type="button" data-review><b>${LESSONS[subject.id].title}</b></button>`;
   body.innerHTML = practiseHomeMarkup({
-    tabs: subjectTabs(subject), subject, tutor: tutor(), mistakes, sessions: practiseSessions,
+    subject, tutor: tutor(), mistakes, sessions: practiseSessions,
     suggestions: suggestionsFor(subject), guided,
     guidedNote: physics ? 'Short refreshers with three questions each. They work offline.'
       : `Revisit the ${subject.name} starter with ${tutor().name}. It works offline.`,
   });
-  bindSubjects(body, 'practise');
   bindPractiseHome(body, {
     onAsk: text => practiseSession(subject, { text }),
     onResume: id => practiseSession(subject, { resume: id }),
@@ -1006,7 +1029,6 @@ function watchForUpdates() {
 }
 
 applyPreferences();
-drawSky();
 const launchTab = new URLSearchParams(location.search).get('tab');
 if (state.onboarded) home(['learn', 'practise', 'ranks', 'you'].includes(launchTab) ? launchTab : 'learn');
 else welcome();

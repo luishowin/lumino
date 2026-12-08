@@ -11,7 +11,7 @@
 // Phase 2 swaps in createLiveTutor, which reads the same events from a Worker endpoint.
 // Nothing in practise.mjs changes when that happens.
 
-import { LESSONS, TUTOR_HELP } from './content.mjs?v=71';
+import { LESSONS, TUTOR_HELP } from './content.mjs?v=78';
 import { SUBJECTS, subjectById, topicById } from './curriculum.mjs?v=71';
 
 const sleep = (ms, signal) => new Promise((resolve, reject) => {

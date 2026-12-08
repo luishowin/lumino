@@ -15,7 +15,7 @@
 .story-status:empty { position: absolute; }
 .lesson-story .tutor-dialogue { --portrait-width: clamp(4rem, 16vw, 5.5rem); }
 .lesson-story .tutor-dialogue-copy { padding: .75rem; }
-.lesson-story .story-feedback { border-left: 3px solid var(--mint); padding-left: .8rem; }
+.lesson-story .story-feedback { padding-left: .8rem; }
 .lesson-story :focus-visible { outline: 2px solid var(--banana); outline-offset: 2px; }
 .answer-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
 .mic { display: inline-flex; align-items: center; gap: .55rem; min-height: 3.25rem; padding: .55rem 1.1rem .55rem .65rem; border: 2px solid var(--line); border-radius: 999px; background: var(--surface2); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
@@ -28,3 +28,21 @@
 .lesson-story .story-status:not(:empty) { font-size: 1rem; font-weight: 600; }
 .mic-status{min-height:1.5rem;font-weight:600;color:var(--banana)}
 .answer-tools .btn{min-height:3.25rem}
+
+.story-page .balance-workshop { display: grid; gap: .65rem; }
+.balance-workshop [hidden] { display: none; }
+.balance-workshop p { margin: 0; }
+.balance-scene { position: relative; height: 7.5rem; padding-inline: 1%; background: var(--bg); clip-path: var(--snip); }
+.balance-stand { position: absolute; top: 70%; left: 50%; width: 3rem; height: 2rem; transform: translateX(-50%); background: var(--surface2); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.balance-beam { position: absolute; inset: 68% 8% auto; height: .25rem; background: var(--muted); transform: rotate(var(--tilt, 0deg)); transition: transform .2s ease; }
+.balance-pan { position: absolute; bottom: 0; width: 45%; min-height: .6rem; padding: .25rem; border-bottom: .2rem solid var(--banana); text-align: center; color: var(--mint); line-height: 1.1; overflow-wrap: anywhere; }
+.balance-pan:first-child { left: 0; }
+.balance-pan:last-child { right: 0; }
+.balance-pan b { color: var(--banana); }
+.balance-controls, .balance-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.balance-controls fieldset { margin: 0 0 .5rem; padding: .35rem; flex: 1 1 8rem; min-width: 0; border: 1px solid var(--line); }
+.balance-controls legend { padding-inline: .2rem; color: var(--muted); }
+.balance-controls .btn { min-width: 2.75rem; padding-inline: .55rem; }
+.balance-controls .btn + .btn { margin-left: .3rem; }
+@media (prefers-reduced-motion: reduce) { .balance-beam { transition: none; } }
+.screen.lesson-story:has(.balance-workshop) .story-page { scroll-padding-block: .5rem; }

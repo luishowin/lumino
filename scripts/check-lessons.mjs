@@ -27,6 +27,9 @@ export function validateLessons(lessons) {
     const skills = new Set(intro ? [l.topicId] : l.subject === 'physics' ? MOTION_SKILLS.map(s => s.id) : [subject.starterTopic]);
     check(text(l.title) && LEVELS.some(level => level.id === l.level) && Number.isInteger(l.estimatedMinutes) && l.estimatedMinutes > 0, 'metadata');
     check(text(l.intro?.hook) && text(l.intro.tutorLine), 'intro');
+    if (l.intro.activityId != null) {
+      check(l.intro.activityId === 'balance-workshop' && l.subject === 'math' && l.topicId === 'simple-equations', 'unknown intro activity');
+    }
     check(range(l.goal, 2, 3) && l.goal.every(text), 'goals');
     check(range(l.definitions, 3, 5) && l.definitions.every(d => text(d.term) && text(d.meaning)), 'definitions');
     check(range(l.concept, intro ? 1 : 2, 5) && l.concept.every(c => [c.title,c.body,c.alt,c.tutorLine].every(text) && c.alt !== c.body), 'concept or alternate explanation');
@@ -66,6 +69,7 @@ function validateMicro(l, subject, check, questionIds) {
   check(topicById(subject, l.topicId), 'micro lesson topic');
   check(text(l.title) && LEVELS.some(level => level.id === l.level) && l.estimatedMinutes >= 2 && l.estimatedMinutes <= 4, 'micro metadata');
   check(text(l.intro?.hook) && text(l.intro.tutorLine) && visualOk(l.intro.visual), 'intro');
+  check(l.intro.activityId == null || (l.intro.activityId === 'balance-workshop' && l.subject === 'math'), 'unknown intro activity');
   check(l.goal === undefined && l.definitions === undefined, 'micro lessons have no goal or key-word cards');
   check(range(l.concept, 1, 2) && l.concept.every(c => [c.title, c.body, c.alt, c.tutorLine].every(text) && c.alt !== c.body && visualOk(c.visual)), 'concept');
   check(range(l.examples ?? [], 0, 1) && (l.examples ?? []).every(e => text(e.title) && text(e.tutorLine) && range(e.steps, 2, 5) && visualOk(e.visual)), 'watch-me example');

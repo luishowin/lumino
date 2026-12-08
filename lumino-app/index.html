@@ -32,14 +32,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hedvig+Letters+Serif&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="../adventure/adventure.css?v=68">
-  <link rel="stylesheet" href="./app.css?v=69">
-  <link rel="stylesheet" href="./story-lesson.css?v=70">
+  <link rel="stylesheet" href="./app.css?v=78">
+  <link rel="stylesheet" href="./story-lesson.css?v=78">
   <link rel="stylesheet" href="./practise.css?v=5">
   <link rel="stylesheet" href="./visuals.css?v=72">
   <link rel="stylesheet" href="./playground/playground.css?v=1">
 </head>
 <body>
-  <canvas id="sky" aria-hidden="true"></canvas>
   <div class="frame" id="frame">
     <main id="stage">
       <section class="splash" id="startup">
@@ -86,7 +85,7 @@
         if (!window.__luminoMounted) showRecovery('Lumino couldn’t load. Check your connection and try again.');
       }
       entry.type = 'module';
-      entry.src = '../app.js?v=73';
+      entry.src = '../app.js?v=78';
       entry.addEventListener('load', () => setTimeout(checkStartup, 1500));
       entry.addEventListener('error', checkStartup);
       document.body.append(entry);

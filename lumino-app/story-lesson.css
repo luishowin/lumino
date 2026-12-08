@@ -26,3 +26,5 @@
 @keyframes mic-pulse { 0% { box-shadow: 0 0 0 0 rgb(255 122 107 / .55); } 100% { box-shadow: 0 0 0 .9rem rgb(255 122 107 / 0); } }
 @media (prefers-reduced-motion: reduce) { .mic[data-state=listening] i { animation: none; outline: 3px solid var(--coral, #ff7a6b); outline-offset: 2px; } }
 .lesson-story .story-status:not(:empty) { font-size: 1rem; font-weight: 600; }
+.mic-status{min-height:1.5rem;font-weight:600;color:var(--banana)}
+.answer-tools .btn{min-height:3.25rem}

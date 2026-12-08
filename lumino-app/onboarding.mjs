@@ -41,7 +41,7 @@ export function mountOnboarding(host, preferences, { onTutor, onSubject, onLevel
   const controller = new AbortController();
   const { signal } = controller;
   const root = host.attachShadow({ mode: 'open' });
-  root.innerHTML = `<link rel="stylesheet" href="./onboarding.css?v=69">
+  root.innerHTML = `<link rel="stylesheet" href="./onboarding.css?v=70">
     <div class="welcome" role="region" aria-label="Welcome to Lumino">
       <div class="specks" aria-hidden="true"></div>
       <header class="top">
@@ -155,7 +155,7 @@ export function mountOnboarding(host, preferences, { onTutor, onSubject, onLevel
     ready() {
       const who = S.name.trim() ? `, ${esc(S.name.trim())}` : '';
       const subject = SUBJECTS.find(s => s.id === S.subject) ?? SUBJECTS[0];
-      show(`<div class="burst" aria-hidden="true">${'<img src="' + ICON('star') + '" alt="">'.repeat(3)}</div>
+      show(`<div class="burst" aria-hidden="true">${`<img src="${ICON('star')}" alt="">`.repeat(3)}</div>
         <h1 class="hd" tabindex="-1">You’re all set${who}!</h1>
         <div class="me"><img src="${ICON('avatar-' + S.avatar)}" alt=""><span><b>${subject.name}</b><small>with ${tutorName()}</small></span></div>
         ${bubble('Your first adventure is ready. Let’s go!', 'celebrating')}

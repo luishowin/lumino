@@ -1,6 +1,6 @@
-import { mountOnboarding } from './lumino-app/onboarding.mjs?v=69';
+import { mountOnboarding } from './lumino-app/onboarding.mjs?v=70';
 import { adventureMarkup, mountAdventure } from './adventure/game.mjs?v=68';
-import { mountStory, storySession } from './lumino-app/story-lesson.mjs?v=69';
+import { mountStory, storySession } from './lumino-app/story-lesson.mjs?v=70';
 import { LESSONS, RIVALS, TROPHIES, TUTORS, TUTOR_HELP } from './lumino-app/content.mjs?v=59';
 import { LEVELS, SUBJECTS, subjectById, topicById } from './lumino-app/curriculum.mjs?v=34';
 import { drawSky, hydrate, spr, uiIcon } from './lumino-app/pixel-art.mjs?v=31';

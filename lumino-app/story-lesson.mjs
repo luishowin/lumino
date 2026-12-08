@@ -56,7 +56,9 @@ export function mountStory(node, lesson, session, { person, dialogue, profile, h
         mic.dataset.state = state;
         mic.querySelector('span').textContent = state === 'listening' ? 'Stop' : state === 'starting' ? 'Wait…' : 'Speak';
       }
-      status.textContent = state === 'starting' ? 'Getting the mic ready…' : state === 'listening' ? 'Listening… say your answer.' : message;
+      const text = state === 'starting' ? 'Getting the mic ready…' : state === 'listening' ? 'Listening… say your answer.' : message;
+      const near = page.querySelector('.mic-status');
+      if (near) near.textContent = text; else status.textContent = text;
     },
   }) : null;
   const stopMic = () => dictation?.abort();
@@ -91,7 +93,7 @@ export function mountStory(node, lesson, session, { person, dialogue, profile, h
         } else {
           body = `<label>Your explanation<textarea data-draft ${done ? 'readonly' : ''}>${esc(value ?? session.drafts.get(item.id) ?? '')}</textarea></label>`;
           if (done) body += `<p class="story-feedback"><b>A model answer</b><br>${esc(item.model)}</p>`;
-          else body += `<div class="answer-tools">${canDictate ? '<button type="button" class="mic" data-action="speak" aria-pressed="false" aria-label="Speak your answer"><i aria-hidden="true"></i><span>Speak</span></button>' : '<p class="muted">Type your answer in the box.</p>'}${button('submit', 'Submit explanation')}</div>`;
+          else body += `<div class="answer-tools">${canDictate ? '<button type="button" class="mic" data-action="speak" aria-pressed="false" aria-label="Speak your answer"><i aria-hidden="true"></i><span>Speak</span></button>' : '<p class="muted">Type your answer in the box.</p>'}<button type="button" class="btn" data-action="submit">Submit</button></div><p class="mic-status" role="status" aria-live="polite"></p>`;
         }
         if (!done) body += profile.hints ? `<p class="muted">${esc(hint)}</p>` : button('hint', 'Give me a hint');
         break;
@@ -177,7 +179,7 @@ export function mountStory(node, lesson, session, { person, dialogue, profile, h
           if (dictation?.active) { target.disabled = true; await dictation.stop(); target.disabled = false; }
           if (current().item !== item) return;
           const value = page.querySelector('textarea').value.trim();
-          if (!value) { status.textContent = 'Add your explanation first.'; return; }
+          if (!value) { const near = page.querySelector('.mic-status'); (near ?? status).textContent = 'Say or type your answer first.'; return; }
           session.answers.set(item.id, value);
           render(false);
         };

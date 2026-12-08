@@ -64,8 +64,8 @@ img{image-rendering:pixelated;-webkit-user-drag:none}
 .skip{align-self:center;min-height:3rem;padding:.5rem 1rem;border:0;background:none;color:var(--muted);font-weight:600;font-size:1rem}
 
 /* ---------- hello ---------- */
-.duo{display:flex;justify-content:center;align-items:flex-end;gap:.5rem;margin-block:.5rem}
-.duo-pose{display:block;width:min(42vw,11rem);aspect-ratio:1;animation:wave 2.4s var(--ease) infinite}
+.duo{display:flex;justify-content:center;align-items:flex-end;gap:.5rem;margin-block:auto}
+.duo-pose{display:block;width:min(46vw,14rem);aspect-ratio:1;animation:wave 2.4s var(--ease) infinite}
 .duo-pose+.duo-pose{animation-delay:.4s}
 
 /* ---------- buddy ---------- */

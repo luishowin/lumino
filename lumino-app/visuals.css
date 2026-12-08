@@ -48,11 +48,12 @@
 .kid-choices .choice{justify-content:center;text-align:center;min-height:3.6rem;font-size:1.25rem;font-weight:700}
 
 .number-answer{display:flex;align-items:center;justify-content:center;gap:.6rem}
-.number-entry{display:grid;place-items:center;min-width:7rem;min-height:3.6rem;padding:0 1rem;background:var(--bg);border:3px solid var(--line);
+.number-entry{--ring:var(--line);display:grid;place-items:center;min-width:7rem;min-height:3.6rem;padding:0 1rem;border:3px solid var(--ring);
+  background:linear-gradient(135deg,var(--bg) calc(100% - var(--cut-s) * .7071 - 3px),var(--ring) 0) border-box;
   font:800 2rem/1 var(--sans);clip-path:var(--snip-s);font-variant-numeric:tabular-nums}
 .number-entry.bump{animation:vis-bump .18s var(--ease)}
-.number-entry.right{border-color:var(--mint);color:var(--mint)}
-.number-entry.wrong{border-color:var(--coral);color:var(--coral)}
+.number-entry.right{--ring:var(--mint);color:var(--mint)}
+.number-entry.wrong{--ring:var(--coral);color:var(--coral)}
 .number-answer .unit{font-weight:700;color:var(--muted)}
 @keyframes vis-bump{50%{transform:scale(1.08)}}
 .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem;max-width:18rem;margin-inline:auto}
@@ -69,10 +70,11 @@
 .order-slot.wrong{border-style:solid;border-color:var(--coral)}
 .slot-hint{color:var(--muted);font-weight:700}
 .order-tray{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;min-height:3.8rem;padding:.4rem;border-radius:.7rem;background:rgb(255 255 255 / .04)}
-.chip{min-width:4.4rem;min-height:3rem;padding:0 .8rem;border:0;border-radius:.5rem;background:var(--banana);color:#1a1600;font:800 1.3rem/1 var(--sans);
-  box-shadow:inset 0 -4px 0 var(--banana-d);cursor:grab;touch-action:none}
-.chip.picked{outline:3px solid var(--mint);outline-offset:2px}
-.chip:disabled{cursor:default}
+/* Drag chips reuse the app's snipped .chip outline; only the colours and size change here. */
+.order-chip{--edge:var(--banana-d);--fill:var(--banana);justify-content:center;min-width:4.4rem;min-height:3rem;padding:0 .8rem;color:#1a1600;font:800 1.3rem/1 var(--sans);
+  cursor:grab;touch-action:none}
+.order-chip.picked{--edge:var(--mint);--stroke:3px}
+.order-chip:disabled{cursor:default;opacity:1}
 .order-area .btn{justify-self:center;min-width:9rem}
 
 .story-feedback.yes{border-left-color:var(--mint);color:var(--mint)}

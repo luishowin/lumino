@@ -147,8 +147,8 @@ export function mountStory(node, lesson, session, { person, dialogue, profile, h
         } else if (item.type === 'order') {
           const slots = done ? value : session.drafts.get(item.id) ?? item.answer.map(() => null);
           const used = new Set(slots.filter(i => i !== null));
-          body += `<div class="order-area no-tapnav"><ol class="order-slots">${slots.map((chip, i) => `<li class="order-slot drop-zone${done ? (item.items[chip] === item.answer[i] ? ' right' : ' wrong') : ''}" data-slot="${i}">${chip === null ? '<span class="slot-hint">' + (i + 1) + '</span>' : `<button type="button" class="chip" data-chip="${chip}" ${done ? 'disabled' : ''}>${esc(item.items[chip])}</button>`}</li>`).join('')}</ol>
-            ${done ? '' : `<div class="order-tray drop-zone" data-slot="tray">${item.items.map((label, i) => used.has(i) ? '' : `<button type="button" class="chip" data-chip="${i}">${esc(label)}</button>`).join('')}</div>
+          body += `<div class="order-area no-tapnav"><ol class="order-slots">${slots.map((chip, i) => `<li class="order-slot drop-zone${done ? (item.items[chip] === item.answer[i] ? ' right' : ' wrong') : ''}" data-slot="${i}">${chip === null ? '<span class="slot-hint">' + (i + 1) + '</span>' : `<button type="button" class="chip order-chip" data-chip="${chip}" ${done ? 'disabled' : ''}>${esc(item.items[chip])}</button>`}</li>`).join('')}</ol>
+            ${done ? '' : `<div class="order-tray drop-zone" data-slot="tray">${item.items.map((label, i) => used.has(i) ? '' : `<button type="button" class="chip order-chip" data-chip="${i}">${esc(label)}</button>`).join('')}</div>
             <button type="button" class="btn" data-action="check-order" ${slots.includes(null) ? 'disabled' : ''}>Check</button>`}</div>`;
         } else if (item.type === 'playground') {
           body += `<div class="pg-embed no-tapnav" data-playground></div>${done ? '' : '<button type="button" class="textbtn skip-play" data-action="skip-play">Skip for now</button>'}`;

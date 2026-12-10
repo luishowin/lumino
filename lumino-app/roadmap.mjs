@@ -163,8 +163,11 @@ export function drawRoadmap(root) {
     });
     svg.innerHTML = points.slice(1).map((b, i) => {
       const a = points[i];
-      const mid = (a.y + b.y) / 2;
-      return `<path class="${i < reached ? 'reached' : ''}" d="M${a.x} ${a.y} C${a.x} ${mid},${b.x} ${mid},${b.x} ${b.y}"/>`;
+      // Wide, short hops (dense bands like Physics Motion) need longer handles or they read as a zigzag.
+      // Capped below the vertical gap so the curve never doubles back.
+      const dy = b.y - a.y;
+      const h = Math.min(dy * 0.95, Math.max(dy * 0.5, Math.abs(b.x - a.x) * 0.4));
+      return `<path class="${i < reached ? 'reached' : ''}" d="M${a.x} ${a.y} C${a.x} ${a.y + h},${b.x} ${b.y - h},${b.x} ${b.y}"/>`;
     }).join('');
   }
   paint();

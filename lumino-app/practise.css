@@ -77,7 +77,7 @@
 .pr-who b{display:block;line-height:1.15}
 .pr-who small{display:block;color:var(--muted);font-size:.8rem;line-height:1.2}
 .pr-count{flex:none;min-width:3.25rem;text-align:right;color:var(--muted);font-size:.875rem;font-variant-numeric:tabular-nums}
-.pr-log{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:.75rem;padding:.35rem 0 .6rem;scrollbar-width:thin}
+.pr-log{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:.75rem;padding:.35rem 0 .6rem}
 .pr-msg{max-width:min(100%,34rem);padding:.75rem .95rem;background:var(--surface);clip-path:var(--snip);overflow-wrap:anywhere}
 .pr-msg.tutor{align-self:flex-start;width:min(100%,34rem)}
 .pr-msg.user{align-self:flex-end;background:#143B33}

@@ -21,7 +21,14 @@ html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-
 :is(button,a,[role=button],label,summary){touch-action:manipulation}
 button{-webkit-user-select:none;user-select:none}
 :is(input,textarea,select){font-size:max(16px,1em)}
-:is(.body,.screen,.story-content,.trail-page){scrollbar-width:thin}
+/* Minimal scrollbars: a thin thumb only, no track, no arrow buttons. Chrome ignores ::-webkit-scrollbar once
+   scrollbar-width/color is set, so the standard properties are only for browsers without the pseudo-elements. */
+::-webkit-scrollbar{width:6px;height:6px;background:transparent}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+::-webkit-scrollbar-thumb{background:rgb(234 244 238 / .28);border-radius:999px}
+::-webkit-scrollbar-thumb:hover{background:rgb(234 244 238 / .45)}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:rgb(234 244 238 / .28) transparent}}
 body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:1rem;line-height:1.55;-webkit-font-smoothing:antialiased;overflow:hidden}
 button{font:inherit;color:inherit}
 h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0;letter-spacing:-.01em}
@@ -718,7 +725,14 @@ button.map-node{cursor:pointer}
 .daily-lesson{position:absolute;inset:auto 0 calc(var(--dock-height) + .25rem);display:grid;justify-items:center;
   pointer-events:none;padding-inline:calc(var(--gutter) + var(--safe-right)) calc(var(--gutter) + var(--safe-left))}
 .daily-lesson .btn{pointer-events:auto;display:grid;gap:.1rem;width:min(100%,19rem);padding:.5rem .75rem;line-height:1.2}
-.daily-lesson .btn.xp-offer{--edge:#8053d2;--fill:#bd9aff}
+.daily-lesson .btn{--glow:#FFE135;--lift:1;filter:brightness(var(--lift)) drop-shadow(0 0 .4rem color-mix(in srgb,var(--glow) 65%,transparent));
+  animation:daily-glow 1.8s ease-in-out infinite}
+.daily-lesson .btn:hover{--lift:1.07}
+.daily-lesson .btn:active{--lift:.93}
+.daily-lesson .btn.xp-offer{--edge:#8053d2;--fill:#bd9aff;--glow:#B36BFF}
+@keyframes daily-glow{50%{filter:brightness(var(--lift)) drop-shadow(0 0 1rem color-mix(in srgb,var(--glow) 95%,transparent))}}
+:root.reduce-motion .daily-lesson .btn{animation:none}
+@media (prefers-reduced-motion:reduce){.daily-lesson .btn{animation:none}}
 .daily-lesson small{font-size:.74rem;font-weight:600}
 .dock.is-compact .daily-lesson{position:static;min-width:0;padding:0}
 .dock.is-compact .daily-lesson .btn{width:max-content;max-width:100%;min-height:44px;padding:.4rem .85rem;

@@ -48,3 +48,19 @@
 .balance-controls .btn + .btn { margin-left: .3rem; }
 @media (prefers-reduced-motion: reduce) { .balance-beam { transition: none; } }
 .screen.lesson-story:has(.balance-workshop) .story-page { scroll-padding-block: .5rem; }
+
+/* ---------- play-first openers, drag questions and the sound toggle ---------- */
+.lesson-story .topline { display: flex; align-items: center; gap: .5rem; }
+.lesson-story .topline [data-position] { margin-left: auto; }
+.sound-toggle { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%;
+  background: var(--surface2); color: var(--banana); cursor: pointer; }
+.sound-toggle[aria-pressed=false] { color: var(--muted); }
+.sound-toggle svg { width: 1.4rem; height: 1.4rem; }
+.play-prompt { font-size: 1.1rem; font-weight: 600; }
+.lesson-story.kid .play-prompt { font-size: 1.2rem; }
+.play-check { display: block; min-width: 9rem; margin-inline: auto; }
+.story-nav .btn.ready { animation: next-ready 1.4s ease-in-out infinite; }
+@keyframes next-ready { 0%, 100% { transform: none; } 50% { transform: scale(1.05); } }
+@media (prefers-reduced-motion: reduce) { .story-nav .btn.ready { animation: none; } }
+:root.reduce-motion .story-nav .btn.ready { animation: none; }
+.play-skip[hidden] { display: none; }

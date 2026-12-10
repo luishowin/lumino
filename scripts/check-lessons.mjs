@@ -7,11 +7,47 @@ import { VISUAL_KINDS } from '../lumino-app/visuals.mjs';
 import { PLAYGROUNDS } from '../lumino-app/roadmap.mjs';
 import { MOTION_SKILLS } from '../lumino-app/physics-motion.mjs';
 import { trails } from '../adventure/levels.mjs';
+import { PLAY_KINDS, check as checkPlay, isSlider, snap, solution, tokens } from '../lumino-app/play/rules.mjs';
+import { OBJECTS } from '../lumino-app/objects.mjs';
 
 const activityIds = new Set(['cart-workshop', ...trails.map(({ id }) => id)]);
 const text = value => typeof value === 'string' && Boolean(value.trim());
 const range = (value, min, max) => Array.isArray(value) && value.length >= min && value.length <= max;
 const stable = id => typeof id === 'string' && /^[a-z0-9-]{1,80}$/.test(id);
+
+const objOk = name => name === undefined || OBJECTS.includes(name);
+
+/** A play activity must use known pieces and be solvable. Openers also need a prompt and a reason. */
+export function validatePlay(spec, check, where, opener = false) {
+  check(spec && PLAY_KINDS.includes(spec.kind), 'unknown play kind on ' + where);
+  if (opener) check(text(spec.prompt) && text(spec.why), 'play prompt or why on ' + where);
+  if (spec.kind === 'balance') {
+    check(stable(spec.challenge?.id) && Array.isArray(spec.challenge.left) && Array.isArray(spec.challenge.tray), 'balance challenge on ' + where);
+    return;
+  }
+  const names = [spec.obj, spec.container, ...(spec.result ?? []), spec.center, spec.centerDone,
+    ...(spec.items ?? []).map(i => i?.obj), ...(spec.fixed ?? []).map(f => f.obj), ...(spec.bins ?? []).map(b => b.obj), ...(spec.pieces ?? []).map(p => p.obj)];
+  check(names.every(objOk), 'unknown object on ' + where);
+  if (isSlider(spec)) {
+    const lo = spec.from ?? 0, hi = spec.to ?? spec.length;
+    check(Number.isFinite(lo) && hi > lo && spec.target >= lo && spec.target <= hi && snap(spec, spec.target) === spec.target, 'unreachable slider target on ' + where);
+    check(spec.kind !== 'hop' || (spec.start >= lo && spec.start <= hi && spec.start !== spec.target), 'hop start on ' + where);
+    return;
+  }
+  const pieces = tokens(spec);
+  check(pieces.length >= 2 && pieces.length <= 30, 'piece count on ' + where);
+  if (spec.kind === 'sort') check(range(spec.bins, 2, 4) && spec.bins.every(b => stable(b.id) && text(b.label)) && pieces.every(p => text(p.text) && spec.bins.some(b => b.id === p.bin)), 'sort bins on ' + where);
+  if (spec.kind === 'order') {
+    const texts = pieces.map(p => p.text);
+    check(texts.every(text) && [...texts].sort().join('|') === [...spec.answer].sort().join('|') && texts.join('|') !== spec.answer.join('|'), 'order items on ' + where);
+  }
+  if (spec.kind === 'slots') {
+    check(spec.slots.every(sl => text(sl.label) && sl.accept.every(id => spec.pieces.some(p => p.id === id))), 'slot accepts on ' + where);
+    if (spec.sentence) check(spec.sentence.split('___').length - 1 === spec.slots.length, 'sentence blanks on ' + where);
+  }
+  if (spec.kind === 'share') check(spec.groups >= 2 && spec.count % spec.groups === 0, 'share must divide evenly on ' + where);
+  check(checkPlay(spec, solution(spec)).solved, 'play cannot be solved on ' + where);
+}
 
 export function validateLessons(lessons) {
   const lessonIds = new Set();
@@ -27,6 +63,7 @@ export function validateLessons(lessons) {
     const skills = new Set(intro ? [l.topicId] : l.subject === 'physics' ? MOTION_SKILLS.map(s => s.id) : [subject.starterTopic]);
     check(text(l.title) && LEVELS.some(level => level.id === l.level) && Number.isInteger(l.estimatedMinutes) && l.estimatedMinutes > 0, 'metadata');
     check(text(l.intro?.hook) && text(l.intro.tutorLine), 'intro');
+    if (l.intro.activityId == null) validatePlay(l.play, check, 'opener', true);
     if (l.intro.activityId != null) {
       check(l.intro.activityId === 'balance-workshop' && l.subject === 'math', 'unknown intro activity');
     }
@@ -39,7 +76,8 @@ export function validateLessons(lessons) {
       if (e.kind === 'activity') check(activityIds.has(e.activityId), 'unknown activity');
       else check(['problem','real-world'].includes(e.kind) && range(e.steps, 2, Infinity) && e.steps.every(text), 'example steps');
     }
-    check((intro ? range(l.quiz, 4, 4) : range(l.quiz, 7, 10)), 'quiz length');
+    const core = l.quiz.filter(q => q.type !== 'play');
+    check((intro ? range(core, 4, 4) : range(core, 7, 10)) && range(l.quiz.filter(q => q.type === 'play'), 1, 2), 'quiz length or drag questions');
     const counts = new Map();
     let open = 0;
     for (const q of l.quiz) {
@@ -50,6 +88,10 @@ export function validateLessons(lessons) {
       if (q.type === 'mcq') {
         check(range(q.options, 4, 4) && q.options.every(text) && new Set(q.options.map(o => o.trim().toLowerCase())).size === 4, 'four distinct options on ' + q.id);
         check(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < 4 && text(q.why), 'answer or why on ' + q.id);
+        counts.set(q.skillId, counts.get(q.skillId) + 1);
+      } else if (q.type === 'play') {
+        validatePlay(q.play, check, q.id);
+        check(text(q.why), 'why on ' + q.id);
         counts.set(q.skillId, counts.get(q.skillId) + 1);
       } else {
         check(q.type === 'explain' && text(q.model) && ['type','speech'].every(mode => q.input?.includes(mode)), 'open response');
@@ -70,11 +112,13 @@ function validateMicro(l, subject, check, questionIds) {
   check(text(l.title) && LEVELS.some(level => level.id === l.level) && l.estimatedMinutes >= 2 && l.estimatedMinutes <= 4, 'micro metadata');
   check(text(l.intro?.hook) && text(l.intro.tutorLine) && visualOk(l.intro.visual), 'intro');
   check(l.intro.activityId == null || (l.intro.activityId === 'balance-workshop' && l.subject === 'math'), 'unknown intro activity');
+  if (l.intro.activityId == null) validatePlay(l.play, check, 'opener', true);
   check(l.goal === undefined && l.definitions === undefined, 'micro lessons have no goal or key-word cards');
   check(range(l.concept, 1, 2) && l.concept.every(c => [c.title, c.body, c.alt, c.tutorLine].every(text) && c.alt !== c.body && visualOk(c.visual)), 'concept');
   check(range(l.examples ?? [], 0, 1) && (l.examples ?? []).every(e => text(e.title) && text(e.tutorLine) && range(e.steps, 2, 5) && visualOk(e.visual)), 'watch-me example');
   check(range(l.quiz, 3, 6), 'quiz length');
-  const graded = l.quiz.filter(q => ['mcq', 'number', 'order'].includes(q.type));
+  const graded = l.quiz.filter(q => ['mcq', 'number', 'order', 'play'].includes(q.type));
+  check(l.quiz.some(q => ['play', 'order', 'playground'].includes(q.type)), 'at least one drag question');
   check(graded.length >= 2, 'at least two graded questions');
   for (const q of l.quiz) {
     check(stable(q.id) && !questionIds.has(q.id), 'invalid or duplicate question id ' + q.id);
@@ -87,6 +131,9 @@ function validateMicro(l, subject, check, questionIds) {
       check(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < 1e6 && text(q.why), 'number answer on ' + q.id);
     } else if (q.type === 'order') {
       check(range(q.items, 2, 6) && q.items.every(text) && [...q.items].sort().join('|') === [...q.answer].sort().join('|') && q.items.join('|') !== q.answer.join('|') && text(q.why), 'order items on ' + q.id);
+    } else if (q.type === 'play') {
+      validatePlay(q.play, check, q.id);
+      check(text(q.why), 'why on ' + q.id);
     } else if (q.type === 'playground') {
       check(PLAYGROUNDS.has(q.playground) && text(q.challenge?.id) && Array.isArray(q.challenge.tray), 'playground on ' + q.id);
     } else {

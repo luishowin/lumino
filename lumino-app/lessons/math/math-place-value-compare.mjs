@@ -10,6 +10,13 @@ export default {
     hook: 'Amani scored 352 points. Zuri scored 325. Who won?',
     tutorLine: 'The digits are the same, so where they sit matters!',
   },
+  play: {
+    kind: 'order', prompt: 'Line up the sacks of beans, smallest number first.',
+    items: [{ obj: 'bag', text: '352' }, { obj: 'bag', text: '532' }, { obj: 'bag', text: '235' }, { obj: 'bag', text: '325' }],
+    answer: ['235', '325', '352', '532'], nope: 'Look at the hundreds first.',
+    tutorLine: 'Which sack has the fewest hundreds?',
+    why: 'Compare hundreds first, then tens.', bridge: 'You compared the biggest place first. Let’s see why that works.',
+  },
   concept: [
     {
       title: 'Start with the biggest place',
@@ -42,10 +49,12 @@ export default {
       hint: 'Look at the hundreds first.',
     },
     {
-      type: 'mcq', id: 'math-pv-compare-smallest', skillId: 'place-value',
-      q: 'Which is the smallest?',
-      options: ['199', '910', '191'], answer: 2,
-      why: '191 and 199 have the same hundreds and tens. 1 one is less than 9 ones.',
+      type: 'play', id: 'math-pv-compare-sort-play', skillId: 'place-value',
+      q: 'Sort the numbers: more than 500, or less than 500?',
+      play: { kind: 'sort', bins: [{ id: 'less', label: 'Less than 500' }, { id: 'more', label: 'More than 500' }],
+        items: [{ text: '418', bin: 'less' }, { text: '590', bin: 'more' }, { text: '199', bin: 'less' }, { text: '509', bin: 'more' }, { text: '481', bin: 'less' }, { text: '910', bin: 'more' }] },
+      reveal: 'Less: 418, 199, 481. More: 590, 509, 910',
+      why: 'Look at the hundreds digit: 4 or 1 is less than 5, and 5 hundreds and 9 tens is more.',
     },
     {
       type: 'order', id: 'math-pv-compare-biggest', skillId: 'place-value',

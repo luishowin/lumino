@@ -10,6 +10,25 @@ export default {
     "hook": "A paragraph begins with a bus fare and ends with a football score. What would help a reader follow the journey?",
     "tutorLine": "Look for the idea the details share."
   },
+  "play": {
+    "kind": "order",
+    "prompt": "Put the sentences in order to make a clear paragraph.",
+    "items": [
+      "Then the bus broke down near the market.",
+      "Getting to the match was an adventure.",
+      "We ran the last kilometre and arrived at half-time.",
+      "First, the bus fare had gone up to fifty shillings."
+    ],
+    "answer": [
+      "Getting to the match was an adventure.",
+      "First, the bus fare had gone up to fifty shillings.",
+      "Then the bus broke down near the market.",
+      "We ran the last kilometre and arrived at half-time."
+    ],
+    "tutorLine": "Which sentence tells us what it is all about?",
+    "why": "The opening sentence sets the topic; the details follow in time order.",
+    "bridge": "A good opening gives every detail a purpose."
+  },
   "goal": [
     "Identify the main idea of a paragraph",
     "Choose an opening and details that develop one idea"
@@ -98,6 +117,55 @@ export default {
       ],
       "answer": 1,
       "why": "A new paragraph signals the change of focus."
+    },
+    {
+      "type": "play",
+      "id": "english-paragraph-structure-intro-play-q",
+      "skillId": "paragraph-structure",
+      "q": "Sort the sentences: topic sentence or supporting detail?",
+      "play": {
+        "kind": "sort",
+        "bins": [
+          {
+            "id": "topic",
+            "label": "Topic sentence",
+            "obj": "book"
+          },
+          {
+            "id": "detail",
+            "label": "Supporting detail",
+            "obj": "magnifier"
+          }
+        ],
+        "items": [
+          {
+            "text": "Our school garden feeds the whole class.",
+            "bin": "topic"
+          },
+          {
+            "text": "We grow sukuma wiki and beans.",
+            "bin": "detail"
+          },
+          {
+            "text": "Market day is the busiest day in our town.",
+            "bin": "topic"
+          },
+          {
+            "text": "Traders arrive before sunrise.",
+            "bin": "detail"
+          },
+          {
+            "text": "Every Friday we pick ripe tomatoes.",
+            "bin": "detail"
+          },
+          {
+            "text": "Buses come in from every village.",
+            "bin": "detail"
+          }
+        ]
+      },
+      "reveal": "Topic: the garden and market-day sentences. The rest are details",
+      "why": "A topic sentence states the main idea; details give examples of it."
     },
     {
       "type": "explain",

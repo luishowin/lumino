@@ -8,6 +8,54 @@ export default {
     "hook": "An ice cube melts beside an iron gate. The gate has orange flakes. Has each material become a different substance?",
     "tutorLine": "Ask what is present afterwards."
   },
+  "play": {
+    "kind": "sort",
+    "prompt": "Ice melts and iron rusts. Sort each change: is a new substance made?",
+    "bins": [
+      {
+        "id": "physical",
+        "label": "Physical change",
+        "obj": "ice"
+      },
+      {
+        "id": "chemical",
+        "label": "Chemical change: new substance",
+        "obj": "flame"
+      }
+    ],
+    "items": [
+      {
+        "text": "Ice cube melting",
+        "bin": "physical",
+        "obj": "ice"
+      },
+      {
+        "text": "Iron gate rusting",
+        "bin": "chemical"
+      },
+      {
+        "text": "Water freezing",
+        "bin": "physical",
+        "obj": "water"
+      },
+      {
+        "text": "Wood burning",
+        "bin": "chemical",
+        "obj": "flame"
+      },
+      {
+        "text": "Butter softening",
+        "bin": "physical"
+      },
+      {
+        "text": "Bread toasting",
+        "bin": "chemical"
+      }
+    ],
+    "tutorLine": "New substance, or same stuff?",
+    "why": "Rust, ash and toast are new substances. Melted ice is still water.",
+    "bridge": "Let’s follow the substance."
+  },
   "goal": [
     "Classify a change using the substance present afterwards",
     "Explain why a change in appearance alone gives limited evidence"
@@ -159,6 +207,52 @@ export default {
       ],
       "answer": 3,
       "why": "Bending changes shape and freezing changes state. Both preserve the substances involved."
+    },
+    {
+      "type": "play",
+      "id": "chemistry-starter-play-q",
+      "skillId": "physical-and-chemical-change",
+      "q": "Complete the sentence.",
+      "play": {
+        "kind": "slots",
+        "sentence": "Rust is a ___ substance, so rusting is a ___ change.",
+        "slots": [
+          {
+            "id": "what",
+            "label": "Substance",
+            "accept": [
+              "new"
+            ]
+          },
+          {
+            "id": "kind",
+            "label": "Change",
+            "accept": [
+              "chemical"
+            ]
+          }
+        ],
+        "pieces": [
+          {
+            "id": "new",
+            "text": "new"
+          },
+          {
+            "id": "same",
+            "text": "the same"
+          },
+          {
+            "id": "chemical",
+            "text": "chemical"
+          },
+          {
+            "id": "physical",
+            "text": "physical"
+          }
+        ]
+      },
+      "reveal": "Rust is a new substance, so rusting is a chemical change",
+      "why": "A new substance means a chemical change."
     },
     {
       "type": "explain",

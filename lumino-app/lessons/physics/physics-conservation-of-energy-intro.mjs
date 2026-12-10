@@ -10,6 +10,56 @@ export default {
     "hook": "A freewheeling bicycle slows to a stop. Where did its energy go?",
     "tutorLine": "Track the full 60 J."
   },
+  "play": {
+    "kind": "sort",
+    "prompt": "Sort each moment into the energy store that is filling up most.",
+    "bins": [
+      {
+        "id": "kinetic",
+        "label": "Kinetic (moving)",
+        "obj": "bike"
+      },
+      {
+        "id": "gravity",
+        "label": "Gravity (raised up)",
+        "obj": "ball"
+      },
+      {
+        "id": "thermal",
+        "label": "Thermal (warmer)",
+        "obj": "flame"
+      }
+    ],
+    "items": [
+      {
+        "text": "Bike speeding along a flat road",
+        "bin": "kinetic"
+      },
+      {
+        "text": "Ball lifted above your head",
+        "bin": "gravity"
+      },
+      {
+        "text": "Brake pads getting hot",
+        "bin": "thermal"
+      },
+      {
+        "text": "Rolling football",
+        "bin": "kinetic"
+      },
+      {
+        "text": "Bike pushed to the top of a hill",
+        "bin": "gravity"
+      },
+      {
+        "text": "Tyres warming on a long ride",
+        "bin": "thermal"
+      }
+    ],
+    "tutorLine": "Moving, raised up, or warming?",
+    "why": "Energy moves between stores; it is never used up.",
+    "bridge": "Now let’s keep an energy account."
+  },
   "goal": [
     "Identify energy stores before and after a change",
     "Account for energy transferred to the surroundings"
@@ -98,6 +148,35 @@ export default {
       ],
       "answer": 1,
       "why": "The raised load and Earth have a larger gravitational potential energy store."
+    },
+    {
+      "type": "play",
+      "id": "physics-conservation-of-energy-intro-play-q",
+      "skillId": "conservation-of-energy",
+      "q": "A bike with 600 J of kinetic energy brakes to a stop. Drag energy into the thermal store until all 600 J is accounted for.",
+      "play": {
+        "kind": "collect",
+        "container": "box",
+        "containerLabel": "Thermal store",
+        "unit": "J",
+        "target": 600,
+        "items": [
+          {
+            "obj": "flame",
+            "value": 200,
+            "label": "200 J",
+            "count": 2
+          },
+          {
+            "obj": "flame",
+            "value": 100,
+            "label": "100 J",
+            "count": 4
+          }
+        ]
+      },
+      "reveal": "600 J in the thermal store",
+      "why": "Energy is conserved: all 600 J ends up warming the brakes, tyres and air."
     },
     {
       "type": "explain",

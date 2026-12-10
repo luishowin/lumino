@@ -10,6 +10,11 @@ export default {
     hook: 'A balance stays level when both sides weigh the same. What does that have to do with = ?',
     tutorLine: 'The = sign is like a balance.',
   },
+  play: {
+    kind: 'balance', prompt: 'Make the balance level! Drag blocks onto the right pan.',
+    challenge: { id: 'lesson-balance-open', title: 'Make 10', left: [10], tray: [2, 3, 4, 6, 8], tip: 'Which blocks make 10 together?' },
+    why: 'Both sides make 10.', bridge: 'Level means both sides are the same. That’s what = means!',
+  },
   concept: [
     {
       title: '= means “the same as”',

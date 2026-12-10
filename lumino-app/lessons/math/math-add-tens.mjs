@@ -11,6 +11,13 @@ export default {
     tutorLine: 'Big jumps of ten are quick. Let’s hop!',
     visual: { kind: 'numberline', from: 20, to: 60, step: 10, jumps: [[24, 34], [34, 44], [44, 54]], mark: 24 },
   },
+  play: {
+    kind: 'collect', prompt: 'The basket has 24 mangoes. Drag in bags of 10 until there are 54.',
+    fixed: [{ obj: 'bag', label: '10', count: 2 }, { obj: 'mango', count: 4 }], start: 24,
+    items: [{ obj: 'bag', value: 10, label: '10', count: 5 }], target: 54, unit: 'mangoes',
+    tutorLine: 'Each bag adds ten!',
+    why: 'Three bags of 10: 34, 44, 54.', bridge: 'Only the tens changed! Let’s see why.',
+  },
   concept: [
     {
       title: 'Adding 10 changes the tens',
@@ -36,9 +43,9 @@ export default {
       why: 'The tens go from 3 to 4. The 5 ones stay.',
     },
     {
-      type: 'number', id: 'math-add-tens-three', skillId: 'add-and-subtract',
-      q: '52 + 30 = ?', answer: 82,
-      visual: { kind: 'numberline', from: 50, to: 90, step: 10, jumps: [[52, 62], [62, 72], [72, 82]] },
+      type: 'play', id: 'math-add-tens-hop-play', skillId: 'add-and-subtract',
+      q: 'The frog is on 52. Hop it forward 30 in jumps of 10.',
+      play: { kind: 'hop', from: 50, to: 90, start: 52, jump: 10, target: 82 },
       why: 'Three jumps of 10: 62, 72, 82.',
       hint: 'Count three jumps of ten.',
     },

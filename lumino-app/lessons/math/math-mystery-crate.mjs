@@ -31,10 +31,12 @@ export default {
   ],
   quiz: [
     {
-      type: 'number', id: 'math-crate-plus', skillId: 'missing-numbers',
-      q: 'x + 4 = 11. What is x?', answer: 7,
-      visual: { kind: 'equation', left: 'x + 4', right: '11' },
-      why: 'Take 4 off both sides: 11 − 4 = 7.',
+      type: 'play', id: 'math-crate-plus-play', skillId: 'missing-numbers',
+      q: 'x + 4 = 11. The crate has 4 mangoes. Add mangoes until it holds 11. How many did you add?',
+      play: { kind: 'collect', container: 'crate', containerLabel: 'Crate', fixed: [{ obj: 'mango', count: 4 }], start: 4,
+        items: [{ obj: 'mango', count: 10 }], target: 11, unit: 'mangoes' },
+      reveal: '7 more mangoes, so x = 7',
+      why: 'You added 7, so x = 7. Check: 7 + 4 = 11.',
       hint: 'What number plus 4 makes 11?',
     },
     {

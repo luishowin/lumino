@@ -1,4 +1,4 @@
-import { dragArea, buzz, esc } from './core.mjs?v=1';
+import { dragArea, buzz, esc } from './core.mjs?v=89';
 import { tutorPose } from '../tutor-poses.mjs?v=69';
 
 // Number Balance: drag number blocks onto a pan balance until both sides are equal.

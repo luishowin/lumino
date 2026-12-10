@@ -105,6 +105,9 @@ const compass = Array.from({ length: 32 }, (_, i) =>
   `<line x1="40" y1="12" x2="40" y2="${i % 8 === 0 ? 3 : 8}" stroke-width="${i % 8 === 0 ? 2.5 : 1.5}" transform="rotate(${i * 11.25} 40 40)"/>`
 ).join('');
 
+// Two overlapping ticks, like a read message: this one is done.
+const TICKS = '<svg class="map-ticks" viewBox="0 0 18 11" aria-hidden="true"><path d="M1 6l3 3.2L10.5 1.5"/><path d="M7.2 8.6l.8.6L15.5 1.5"/></svg>';
+
 function chapterLevel(label) {
   return `<span class="chapter-level"><i></i><span>${label}</span><i></i></span>`;
 }
@@ -120,11 +123,12 @@ function nodeMarkup(item, side, state, current, subjectName) {
   const status = active ? 'Current lesson' : done ? 'Completed' : 'Upcoming';
   const detail = { lesson: status, game: done ? 'Game · Completed' : 'Game', sandbox: 'Sandbox · Coming soon', playground: done ? 'Playground · Played' : 'Playground' }[item.type];
   const label = [item.number, item.title, detail].filter(Boolean).join(' · ');
+  const shown = done && !active ? TICKS + detail : detail;
   return `<li class="map-stop" data-side="${side}"><button type="button" class="map-node" data-node-state="${active ? 'current' : done ? 'completed' : item.type}"
       data-map-node="${item.id}" aria-label="${label}" ${active ? 'aria-current="step"' : ''}>
-    <span class="map-node-icon" aria-hidden="true"><svg viewBox="0 0 80 80"><use href="#map-compass"/></svg><b>${item.number ?? '★'}</b></span>
+    <span class="map-node-icon" aria-hidden="true">${active ? '<span class="map-bob"><i class="map-glow"></i><i class="map-ring"></i>' : ''}<svg viewBox="0 0 80 80"><use href="#map-compass"/></svg><b>${item.number ?? '★'}</b>${active ? '<em class="map-play">Play!</em></span>' : ''}</span>
     <span class="map-node-text"><b>${item.title}</b>${item.subtitle ? `<small>${item.subtitle}</small>` : ''}
-      <small class="map-status">${detail}</small></span></button></li>`;
+      <small class="map-status">${shown}</small></span></button></li>`;
 }
 
 export function mapMarkup(subject, bands, state, current) {

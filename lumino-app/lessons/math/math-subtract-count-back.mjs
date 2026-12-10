@@ -10,6 +10,12 @@ export default {
     hook: 'There are 53 sweets in a jar. 20 get eaten at a party. How many are left?',
     tutorLine: 'Taking away means jumping back on the number line.',
   },
+  play: {
+    kind: 'hop', prompt: 'The frog is on 58. Drag it back 23: two big jumps of 10, then 3 small hops.',
+    from: 30, to: 60, tick: 5, labelEvery: 2, start: 58, jump: 10, snap: 1, target: 35,
+    tutorLine: 'Back 10, back 10, then back 3.',
+    why: '58 → 48 → 38 → 35.', bridge: 'Tens first, then ones. That’s counting back!',
+  },
   concept: [
     {
       title: 'Jump back in tens, then ones',
@@ -35,8 +41,9 @@ export default {
       why: 'Two jumps back of 10: 43, 33.',
     },
     {
-      type: 'number', id: 'math-subtract-back-mixed', skillId: 'add-and-subtract',
-      q: '67 − 24 = ?', answer: 43,
+      type: 'play', id: 'math-subtract-back-hop-play', skillId: 'add-and-subtract',
+      q: '67 − 24. Drag the frog back from 67.',
+      play: { kind: 'hop', from: 40, to: 70, tick: 5, labelEvery: 2, start: 67, jump: 10, snap: 1, target: 43 },
       why: 'Back 20 to 47, then back 4 to 43.',
       hint: 'Take away the 2 tens first, then the 4 ones.',
     },

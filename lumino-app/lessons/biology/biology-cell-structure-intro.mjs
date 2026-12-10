@@ -10,6 +10,66 @@ export default {
     "hook": "Under a microscope, a leaf and a cheek both show tiny compartments. Which features help you tell them apart?",
     "tutorLine": "Use more than the outline as evidence."
   },
+  "play": {
+    "kind": "slots",
+    "scene": "grid",
+    "prompt": "Build a plant cell. Drop each part on its job.",
+    "slots": [
+      {
+        "id": "control",
+        "label": "Controls the cell",
+        "accept": [
+          "nucleus"
+        ]
+      },
+      {
+        "id": "food",
+        "label": "Makes food using light",
+        "accept": [
+          "chloroplast"
+        ]
+      },
+      {
+        "id": "firm",
+        "label": "Firm outer layer",
+        "accept": [
+          "wall"
+        ]
+      },
+      {
+        "id": "sap",
+        "label": "Stores cell sap",
+        "accept": [
+          "vacuole"
+        ]
+      }
+    ],
+    "pieces": [
+      {
+        "id": "nucleus",
+        "obj": "nucleus",
+        "text": "Nucleus"
+      },
+      {
+        "id": "chloroplast",
+        "obj": "chloroplast",
+        "text": "Chloroplast"
+      },
+      {
+        "id": "wall",
+        "obj": "wall",
+        "text": "Cell wall"
+      },
+      {
+        "id": "vacuole",
+        "obj": "vacuole",
+        "text": "Vacuole"
+      }
+    ],
+    "tutorLine": "Match each part to its job.",
+    "why": "Plant cells have a wall, chloroplasts and a large vacuole as well as a nucleus.",
+    "bridge": "Now let’s compare plant and animal cells."
+  },
   "goal": [
     "Identify common cell structures",
     "Connect plant cell features with their functions"
@@ -98,6 +158,58 @@ export default {
       ],
       "answer": 2,
       "why": "The wall provides support outside the membrane."
+    },
+    {
+      "type": "play",
+      "id": "biology-cell-structure-intro-play-q",
+      "skillId": "cell-structure",
+      "q": "Sort the parts: plant cells only, or both plant and animal cells?",
+      "play": {
+        "kind": "sort",
+        "bins": [
+          {
+            "id": "plant",
+            "label": "Plant cells only",
+            "obj": "leaf"
+          },
+          {
+            "id": "both",
+            "label": "Plant and animal cells"
+          }
+        ],
+        "items": [
+          {
+            "text": "Cell wall",
+            "bin": "plant",
+            "obj": "wall"
+          },
+          {
+            "text": "Nucleus",
+            "bin": "both",
+            "obj": "nucleus"
+          },
+          {
+            "text": "Chloroplast",
+            "bin": "plant",
+            "obj": "chloroplast"
+          },
+          {
+            "text": "Cell membrane",
+            "bin": "both"
+          },
+          {
+            "text": "Large permanent vacuole",
+            "bin": "plant",
+            "obj": "vacuole"
+          },
+          {
+            "text": "Cytoplasm",
+            "bin": "both"
+          }
+        ]
+      },
+      "reveal": "Plant only: wall, chloroplast, large vacuole. Both: nucleus, membrane, cytoplasm",
+      "why": "Animal cells have no wall, chloroplasts or large vacuole."
     },
     {
       "type": "explain",

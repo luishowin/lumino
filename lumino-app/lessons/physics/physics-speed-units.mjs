@@ -8,6 +8,21 @@ export default {
     "hook": "Two carts pass the same mark. One travels four metres each second. What would you need to know about the other cart to say which is faster?",
     "tutorLine": "Say the distance first, then the time."
   },
+  "play": {
+    "kind": "track",
+    "prompt": "This cart travels 4 metres each second. Drag it to where it will be after 2 seconds.",
+    "obj": "cart",
+    "from": 0,
+    "to": 16,
+    "tick": 1,
+    "labelEvery": 2,
+    "target": 8,
+    "unit": "m",
+    "info": "4 m/s means 4 metres every second",
+    "tutorLine": "Read the slash as “each”.",
+    "why": "4 m each second for 2 seconds is 8 m.",
+    "bridge": "m/s means metres each second. Let’s read some speeds."
+  },
   "goal": [
     "Read a speed aloud with its units",
     "Compare two speeds written in the same units"
@@ -152,6 +167,60 @@ export default {
       ],
       "answer": 2,
       "why": "Equal distances in equal times mean the speed is steady."
+    },
+    {
+      "type": "play",
+      "id": "physics-speed-units-play-q",
+      "skillId": "speed-units",
+      "q": "Sort the units: distance, time or speed?",
+      "play": {
+        "kind": "sort",
+        "bins": [
+          {
+            "id": "distance",
+            "label": "Distance",
+            "obj": "ruler"
+          },
+          {
+            "id": "time",
+            "label": "Time",
+            "obj": "clock"
+          },
+          {
+            "id": "speed",
+            "label": "Speed",
+            "obj": "bike"
+          }
+        ],
+        "items": [
+          {
+            "text": "m",
+            "bin": "distance"
+          },
+          {
+            "text": "s",
+            "bin": "time"
+          },
+          {
+            "text": "km/h",
+            "bin": "speed"
+          },
+          {
+            "text": "km",
+            "bin": "distance"
+          },
+          {
+            "text": "h",
+            "bin": "time"
+          },
+          {
+            "text": "m/s",
+            "bin": "speed"
+          }
+        ]
+      },
+      "reveal": "Distance: m, km. Time: s, h. Speed: m/s, km/h",
+      "why": "Speed units are a distance per time."
     },
     {
       "type": "explain",

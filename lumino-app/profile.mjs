@@ -1,7 +1,7 @@
 import { SUBJECTS, levelsFor, subjectById, topicById } from './curriculum.mjs?v=85';
 import { TROPHIES } from './content.mjs?v=78';
 import { hydrate, spr, uiIcon } from './pixel-art.mjs?v=81';
-import { AVATARS, DAILY_GOALS, NAME_LIMIT, currentStreak } from './progress.mjs?v=85';
+import { AVATARS, DAILY_GOALS, NAME_LIMIT, currentStreak } from './progress.mjs?v=89';
 import { openGuardianPreview } from './guardian-preview.mjs?v=85';
 
 export const displayName = profile => profile.name.trim() || 'Learner';
@@ -106,8 +106,8 @@ function settingsMarkup(profile, tutorName) {
       </div>`)}
     ${section('Learning help', `${switchRow('hints', 'Hints before answers', profile.hints, 'Show a tutor hint before you answer a question.')}
       ${switchRow('read', 'Read questions aloud', readAloud && profile.read, readAloud ? 'Use your device’s voice to read lesson questions.' : 'Unavailable in this browser.', readAloud)}`)}
-    ${section('Sound and comfort', `${switchRow('sfx', 'Sound effects', false, 'Coming later', false)}
-      ${switchRow('music', 'Music', false, 'Coming later', false)}
+    ${section('Sound and comfort', `${switchRow('sfx', 'Sound effects', profile.sfx, 'Chimes and chirps when you tap, drag and answer.')}
+      ${switchRow('music', 'Music', profile.music, 'Short tunes when you finish a lesson or solve a puzzle.')}
       ${switchRow('largeText', 'Larger text', profile.largeText, 'Makes text bigger across the app.')}
       ${switchRow('reduceMotion', 'Reduce motion', profile.reduceMotion, 'Turns off most animations.')}`)}
     ${section('Privacy', switchRow('league', 'Show my sample league entry', profile.league, 'Show your name and stars next to the example players.'))}`;

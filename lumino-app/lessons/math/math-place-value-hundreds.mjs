@@ -11,6 +11,12 @@ export default {
     tutorLine: 'Every digit has a job. Let’s find out what each one does.',
     visual: { kind: 'blocks', hundreds: 2, tens: 4, ones: 3 },
   },
+  play: {
+    kind: 'collect', prompt: 'Fill the basket with exactly 243 mangoes. A crate holds 100 and a bag holds 10.',
+    items: [{ obj: 'crate', value: 100, label: '100', count: 3 }, { obj: 'bag', value: 10, label: '10', count: 6 }, { obj: 'mango', count: 6 }],
+    target: 243, unit: 'mangoes', tutorLine: 'Start with the big crates!',
+    why: '2 crates, 4 bags and 3 mangoes make 243.', bridge: '2 hundreds, 4 tens, 3 ones. That’s place value!',
+  },
   concept: [
     {
       title: 'Each place has a value',
@@ -45,10 +51,13 @@ export default {
       hint: 'Which place is the 7 in?',
     },
     {
-      type: 'number', id: 'math-pv-hundreds-build', skillId: 'place-value',
-      q: '5 hundreds, 0 tens and 8 ones. What number is that?',
-      answer: 508, why: 'No tens, so we write 0 in the tens place: 508.',
-      hint: 'Use a 0 to hold the empty place.',
+      type: 'play', id: 'math-pv-hundreds-build-play', skillId: 'place-value',
+      q: 'Fill the basket with 508 mangoes: 5 hundreds, 0 tens and 8 ones.',
+      play: { kind: 'collect', target: 508, unit: 'mangoes',
+        items: [{ obj: 'crate', value: 100, label: '100', count: 6 }, { obj: 'bag', value: 10, label: '10', count: 3 }, { obj: 'mango', count: 9 }] },
+      reveal: '5 crates and 8 mangoes',
+      why: '5 crates make 500. No bags, then 8 mangoes: 508.',
+      hint: 'No tens means no bags.',
     },
     {
       type: 'mcq', id: 'math-pv-hundreds-split', skillId: 'place-value',

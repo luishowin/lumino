@@ -10,6 +10,36 @@ export default {
     "hook": "A starch molecule is too large to cross the gut lining easily. How does part of a meal reach the blood?",
     "tutorLine": "Separate the chemical breakdown from the movement."
   },
+  "play": {
+    "kind": "order",
+    "prompt": "Take a bite of chapati on its journey. Drag each stop into order.",
+    "items": [
+      {
+        "obj": "intestine",
+        "text": "Small intestine"
+      },
+      {
+        "obj": "mouth",
+        "text": "Mouth"
+      },
+      {
+        "text": "Into the blood"
+      },
+      {
+        "obj": "stomach",
+        "text": "Stomach"
+      }
+    ],
+    "answer": [
+      "Mouth",
+      "Stomach",
+      "Small intestine",
+      "Into the blood"
+    ],
+    "tutorLine": "Where does the bite go first?",
+    "why": "Food is broken down on the way, then small molecules pass into the blood.",
+    "bridge": "Why must molecules get small first? Let’s find out."
+  },
   "goal": [
     "Distinguish digestion from absorption",
     "Connect enzymes and the small intestine to nutrient uptake"
@@ -98,6 +128,48 @@ export default {
       ],
       "answer": 2,
       "why": "Amylase catalyses the breakdown of starch."
+    },
+    {
+      "type": "play",
+      "id": "biology-digestion-intro-play-q",
+      "skillId": "digestion",
+      "q": "Complete the sentence.",
+      "play": {
+        "kind": "slots",
+        "sentence": "The enzyme amylase breaks ___ into ___ that can pass into the blood.",
+        "slots": [
+          {
+            "id": "big",
+            "label": "Large molecule",
+            "accept": [
+              "starch"
+            ]
+          },
+          {
+            "id": "small",
+            "label": "Small molecule",
+            "accept": [
+              "glucose"
+            ]
+          }
+        ],
+        "pieces": [
+          {
+            "id": "starch",
+            "text": "starch"
+          },
+          {
+            "id": "glucose",
+            "text": "glucose"
+          },
+          {
+            "id": "protein",
+            "text": "protein"
+          }
+        ]
+      },
+      "reveal": "Amylase breaks starch into glucose",
+      "why": "Amylase digests starch into small sugar molecules such as glucose."
     },
     {
       "type": "explain",

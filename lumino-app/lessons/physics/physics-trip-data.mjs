@@ -8,6 +8,25 @@ export default {
     "hook": "A delivery cart rolls, waits at a gate, then rolls again. Should the wait appear in its journey time?",
     "tutorLine": "Work through one part at a time."
   },
+  "play": {
+    "kind": "collect",
+    "prompt": "The cart rolls for 40 s, waits at the gate for 20 s, then rolls for 30 s. Build the whole journey time.",
+    "container": "box",
+    "containerLabel": "Journey time",
+    "unit": "s",
+    "target": 90,
+    "items": [
+      {
+        "obj": "clock",
+        "value": 10,
+        "label": "10 s",
+        "count": 11
+      }
+    ],
+    "tutorLine": "Keep the clock running through the wait.",
+    "why": "40 + 20 + 30 = 90 s. The wait counts too.",
+    "bridge": "Average speed uses the whole journey time. Let’s try it."
+  },
   "goal": [
     "Calculate distance for a steady part of a journey",
     "Find average speed across moving and waiting times"
@@ -159,6 +178,29 @@ export default {
       ],
       "answer": 1,
       "why": "A whole-trip average uses every metre and every second."
+    },
+    {
+      "type": "play",
+      "id": "physics-trip-data-play-q",
+      "skillId": "average-speed",
+      "q": "The cart rolled 60 m, waited, then rolled 30 m more. Build the total distance with 10 m pieces.",
+      "play": {
+        "kind": "collect",
+        "container": "box",
+        "containerLabel": "Distance",
+        "unit": "m",
+        "target": 90,
+        "items": [
+          {
+            "obj": "ruler",
+            "value": 10,
+            "label": "10 m",
+            "count": 11
+          }
+        ]
+      },
+      "reveal": "90 m",
+      "why": "60 m + 30 m = 90 m. Waiting adds no distance."
     },
     {
       "type": "explain",

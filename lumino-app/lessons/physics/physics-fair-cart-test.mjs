@@ -8,6 +8,48 @@ export default {
     "hook": "A team changes the tyres and the track together. Their cart stops sooner. Which change deserves the credit?",
     "tutorLine": "Name what you will keep the same."
   },
+  "play": {
+    "kind": "sort",
+    "prompt": "You want to know if tyres change stopping distance. Sort what to change and what to keep the same.",
+    "bins": [
+      {
+        "id": "change",
+        "label": "Change it (the test factor)",
+        "obj": "magnifier"
+      },
+      {
+        "id": "same",
+        "label": "Keep it the same",
+        "obj": "ruler"
+      }
+    ],
+    "items": [
+      {
+        "text": "Tyre type",
+        "bin": "change"
+      },
+      {
+        "text": "Track surface",
+        "bin": "same"
+      },
+      {
+        "text": "Starting speed",
+        "bin": "same"
+      },
+      {
+        "text": "Cart mass",
+        "bin": "same"
+      },
+      {
+        "text": "Where braking starts",
+        "bin": "same"
+      }
+    ],
+    "nope": "Only one thing should change in a fair test.",
+    "tutorLine": "Change one thing only.",
+    "why": "Change only the tyres, so any difference must come from them.",
+    "bridge": "That’s a fair test. Let’s plan one properly."
+  },
   "goal": [
     "Plan a fair comparison of tyres",
     "Use measured distances to support a conclusion"
@@ -159,6 +201,47 @@ export default {
       ],
       "answer": 0,
       "why": "The evidence supports the comparison under the conditions you tested."
+    },
+    {
+      "type": "play",
+      "id": "physics-fair-cart-test-play-q",
+      "skillId": "stopping-distance",
+      "q": "Now you test whether cart mass matters. Sort the factors.",
+      "play": {
+        "kind": "sort",
+        "bins": [
+          {
+            "id": "change",
+            "label": "Change it (the test factor)",
+            "obj": "magnifier"
+          },
+          {
+            "id": "same",
+            "label": "Keep it the same",
+            "obj": "ruler"
+          }
+        ],
+        "items": [
+          {
+            "text": "Cart mass",
+            "bin": "change"
+          },
+          {
+            "text": "Tyre type",
+            "bin": "same"
+          },
+          {
+            "text": "Track surface",
+            "bin": "same"
+          },
+          {
+            "text": "Starting speed",
+            "bin": "same"
+          }
+        ]
+      },
+      "reveal": "Change: cart mass. Keep the same: tyres, surface, speed",
+      "why": "Mass is now the only factor you change."
     },
     {
       "type": "explain",

@@ -8,6 +8,38 @@ export default {
     "hook": "“We filled the jug. We wiped the table. We set out cups.” What opening would help a reader see how those details fit together?",
     "tutorLine": "Look for the thread running through every sentence."
   },
+  "play": {
+    "kind": "slots",
+    "prompt": "Drag in the opening that ties these details together.",
+    "sentence": "___ We filled the jug. We wiped the table. We set out cups.",
+    "slots": [
+      {
+        "id": "open",
+        "label": "Opening sentence",
+        "accept": [
+          "ready"
+        ]
+      }
+    ],
+    "pieces": [
+      {
+        "id": "cups",
+        "text": "Cups can be made of clay."
+      },
+      {
+        "id": "ready",
+        "text": "We got everything ready for our guests."
+      },
+      {
+        "id": "rain",
+        "text": "Yesterday it rained."
+      }
+    ],
+    "nope": "Does that link all three details?",
+    "tutorLine": "What do all three jobs have in common?",
+    "why": "Every detail is part of getting ready, so that opening fits them all.",
+    "bridge": "That’s a topic sentence! Let’s learn to write one."
+  },
   "goal": [
     "Choose an opening that covers the supporting details",
     "Revise a topic sentence so it fits the scope of a paragraph"
@@ -159,6 +191,29 @@ export default {
       ],
       "answer": 3,
       "why": "Sorting and labelling both explain how the seeds were organised."
+    },
+    {
+      "type": "play",
+      "id": "english-starter-play-q",
+      "skillId": "paragraph-structure",
+      "q": "Put the paragraph in order, topic sentence first.",
+      "play": {
+        "kind": "order",
+        "items": [
+          "Next, we washed the windows.",
+          "Finally, we sat down for chai.",
+          "Saturday was cleaning day at our house.",
+          "First, we swept every room."
+        ],
+        "answer": [
+          "Saturday was cleaning day at our house.",
+          "First, we swept every room.",
+          "Next, we washed the windows.",
+          "Finally, we sat down for chai."
+        ]
+      },
+      "reveal": "Saturday was cleaning day…, First…, Next…, Finally…",
+      "why": "The topic sentence comes first, then the details in order."
     },
     {
       "type": "explain",

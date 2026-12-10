@@ -11,6 +11,12 @@ export default {
     tutorLine: 'Equal groups let us count faster.',
     visual: { kind: 'groups', groups: 4, each: 5 },
   },
+  play: {
+    kind: 'share', prompt: 'Share 12 oranges between 3 baskets so every basket has the same.',
+    obj: 'orange', count: 12, groups: 3, container: 'basket', groupLabel: 'Basket',
+    tutorLine: 'Fair means the same in every basket.',
+    why: '3 groups of 4 make 12.', bridge: '3 equal groups of 4. Let’s learn about equal groups!',
+  },
   concept: [
     {
       title: 'Groups of the same size',
@@ -49,8 +55,10 @@ export default {
       why: 'Count six tens: 10, 20, 30, 40, 50, 60.',
     },
     {
-      type: 'number', id: 'math-groups-legs', skillId: 'equal-groups',
-      q: '4 chickens. Each has 2 legs. How many legs?', answer: 8,
+      type: 'play', id: 'math-groups-share-play', skillId: 'equal-groups',
+      q: 'Share 8 sweets onto 4 plates. Every plate gets the same.',
+      play: { kind: 'share', obj: 'sweet', count: 8, groups: 4, container: 'plate' },
+      reveal: '2 sweets on each plate',
       why: '4 groups of 2 make 8.',
     },
   ],

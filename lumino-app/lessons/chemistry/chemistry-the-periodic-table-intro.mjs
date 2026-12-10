@@ -10,6 +10,66 @@ export default {
     "hook": "How can a position on a wall chart help predict the behaviour of an unfamiliar element?",
     "tutorLine": "Follow the column from sodium to potassium."
   },
+  "play": {
+    "kind": "sort",
+    "prompt": "Drop each element into its group. Elements in a group behave alike.",
+    "bins": [
+      {
+        "id": "g1",
+        "label": "Group 1: soft, reactive metals"
+      },
+      {
+        "id": "g7",
+        "label": "Group 7: halogens"
+      },
+      {
+        "id": "g0",
+        "label": "Group 0: noble gases"
+      }
+    ],
+    "items": [
+      {
+        "text": "Li Lithium",
+        "bin": "g1"
+      },
+      {
+        "text": "Cl Chlorine",
+        "bin": "g7"
+      },
+      {
+        "text": "He Helium",
+        "bin": "g0"
+      },
+      {
+        "text": "Na Sodium",
+        "bin": "g1"
+      },
+      {
+        "text": "Br Bromine",
+        "bin": "g7"
+      },
+      {
+        "text": "Ne Neon",
+        "bin": "g0"
+      },
+      {
+        "text": "K Potassium",
+        "bin": "g1"
+      },
+      {
+        "text": "F Fluorine",
+        "bin": "g7"
+      },
+      {
+        "text": "Ar Argon",
+        "bin": "g0"
+      }
+    ],
+    "nope": "Not that group. Check the column on a periodic table.",
+    "tutorLine": "Same group, same family.",
+    "why": "Each group shares a number of outer electrons, so they react alike.",
+    "bridge": "Groups go down, periods go across. Let’s read both."
+  },
   "goal": [
     "Locate groups and periods",
     "Use group patterns to make a prediction"
@@ -98,6 +158,27 @@ export default {
       ],
       "answer": 1,
       "why": "Groups run vertically."
+    },
+    {
+      "type": "play",
+      "id": "chemistry-the-periodic-table-intro-play-q",
+      "skillId": "the-periodic-table",
+      "q": "Group 1 metals get more reactive going down the group. Put them in order, top of the group first.",
+      "play": {
+        "kind": "order",
+        "items": [
+          "Potassium (K)",
+          "Lithium (Li)",
+          "Sodium (Na)"
+        ],
+        "answer": [
+          "Lithium (Li)",
+          "Sodium (Na)",
+          "Potassium (K)"
+        ]
+      },
+      "reveal": "Lithium, sodium, potassium",
+      "why": "Li is in period 2, Na in period 3 and K in period 4."
     },
     {
       "type": "explain",

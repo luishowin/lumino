@@ -10,6 +10,20 @@ export default {
     "hook": "A walker and a cyclist reach the bridge together. What would you measure to tell who travelled faster?",
     "tutorLine": "Read the result as metres per second."
   },
+  "play": {
+    "kind": "track",
+    "prompt": "The cyclist rides at 4 m/s. Drag the bike to where it will be after 3 seconds.",
+    "info": "4 metres every second · 3 seconds",
+    "obj": "bike",
+    "from": 0,
+    "to": 20,
+    "tick": 2,
+    "target": 12,
+    "unit": "m",
+    "tutorLine": "Count 4 metres for each second.",
+    "why": "4 m each second for 3 seconds is 12 m.",
+    "bridge": "Distance and time together tell you speed. Let’s see how."
+  },
   "goal": [
     "Describe motion with distance, time and speed",
     "Read a journey graph and compare braking tests"
@@ -98,6 +112,60 @@ export default {
       ],
       "answer": 0,
       "why": "Hold the other conditions steady and change the tyres."
+    },
+    {
+      "type": "play",
+      "id": "physics-speed-and-velocity-intro-play-q",
+      "skillId": "speed-and-velocity",
+      "q": "Sort each reading: is it a distance, a time or a speed?",
+      "play": {
+        "kind": "sort",
+        "bins": [
+          {
+            "id": "distance",
+            "label": "Distance",
+            "obj": "ruler"
+          },
+          {
+            "id": "time",
+            "label": "Time",
+            "obj": "clock"
+          },
+          {
+            "id": "speed",
+            "label": "Speed",
+            "obj": "bike"
+          }
+        ],
+        "items": [
+          {
+            "text": "120 m",
+            "bin": "distance"
+          },
+          {
+            "text": "40 s",
+            "bin": "time"
+          },
+          {
+            "text": "6 m/s",
+            "bin": "speed"
+          },
+          {
+            "text": "2.5 km",
+            "bin": "distance"
+          },
+          {
+            "text": "3 h",
+            "bin": "time"
+          },
+          {
+            "text": "50 km/h",
+            "bin": "speed"
+          }
+        ]
+      },
+      "reveal": "Distance: 120 m, 2.5 km. Time: 40 s, 3 h. Speed: 6 m/s, 50 km/h",
+      "why": "A speed unit pairs a distance with a time, like metres per second."
     },
     {
       "type": "explain",

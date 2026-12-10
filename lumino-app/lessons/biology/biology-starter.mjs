@@ -8,6 +8,24 @@ export default {
     "hook": "A plant near a window grows new leaves. Where does it get the materials and energy to make sugar?",
     "tutorLine": "Separate what goes in from what is made."
   },
+  "play": {
+    "kind": "collect",
+    "prompt": "One glucose needs 6 carbon atoms, and each carbon dioxide brings one. Drag carbon dioxide into the leaf until it can make one glucose.",
+    "container": "leaf",
+    "containerLabel": "Leaf",
+    "target": 6,
+    "unit": "CO₂",
+    "boxLabel": "Air",
+    "items": [
+      {
+        "obj": "co2",
+        "count": 8
+      }
+    ],
+    "tutorLine": "Six carbons make one sugar.",
+    "why": "6 CO₂ supply the 6 carbon atoms in one glucose.",
+    "bridge": "The air is a building material! Let’s trace it."
+  },
   "goal": [
     "Identify the materials and energy source for photosynthesis",
     "Predict how darkness affects sugar production by photosynthesis"
@@ -163,6 +181,67 @@ export default {
       ],
       "answer": 3,
       "why": "The word equation puts glucose and oxygen on the product side."
+    },
+    {
+      "type": "play",
+      "id": "biology-starter-play-q",
+      "skillId": "photosynthesis",
+      "q": "Drag in what the leaf needs to make sugar.",
+      "play": {
+        "kind": "slots",
+        "center": "leaf",
+        "result": [
+          "glucose",
+          "o2"
+        ],
+        "slots": [
+          {
+            "id": "light",
+            "label": "Energy from…",
+            "accept": [
+              "sun"
+            ]
+          },
+          {
+            "id": "air",
+            "label": "From the air",
+            "accept": [
+              "co2"
+            ]
+          },
+          {
+            "id": "roots",
+            "label": "From the roots",
+            "accept": [
+              "water"
+            ]
+          }
+        ],
+        "pieces": [
+          {
+            "id": "sun",
+            "obj": "sun",
+            "text": "Sunlight"
+          },
+          {
+            "id": "co2",
+            "obj": "co2",
+            "text": "Carbon dioxide"
+          },
+          {
+            "id": "water",
+            "obj": "water",
+            "text": "Water"
+          },
+          {
+            "id": "o2",
+            "obj": "o2",
+            "text": "Oxygen"
+          }
+        ]
+      },
+      "reveal": "Sunlight, carbon dioxide and water",
+      "why": "Light energy, carbon dioxide and water make glucose and oxygen."
     },
     {
       "type": "explain",

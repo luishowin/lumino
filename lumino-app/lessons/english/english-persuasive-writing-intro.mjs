@@ -10,6 +10,51 @@ export default {
     "hook": "Your school has one empty room. How could you persuade the council to turn it into a reading room?",
     "tutorLine": "State what the evidence actually measures."
   },
+  "play": {
+    "kind": "sort",
+    "prompt": "Persuade the council! First sort your notes: fact or opinion?",
+    "bins": [
+      {
+        "id": "fact",
+        "label": "Fact: can be checked",
+        "obj": "magnifier"
+      },
+      {
+        "id": "opinion",
+        "label": "Opinion: what someone thinks",
+        "obj": "book"
+      }
+    ],
+    "items": [
+      {
+        "text": "The room is empty every afternoon.",
+        "bin": "fact"
+      },
+      {
+        "text": "A reading room would be wonderful.",
+        "bin": "opinion"
+      },
+      {
+        "text": "Forty pupils have no books at home.",
+        "bin": "fact"
+      },
+      {
+        "text": "Reading is the best hobby.",
+        "bin": "opinion"
+      },
+      {
+        "text": "The council has a budget for schools.",
+        "bin": "fact"
+      },
+      {
+        "text": "Everyone will love it.",
+        "bin": "opinion"
+      }
+    ],
+    "tutorLine": "Could you check it?",
+    "why": "Facts give your reader a reason to agree; opinions need facts behind them.",
+    "bridge": "Now let’s build an argument."
+  },
   "goal": [
     "Build a claim with relevant reasons and evidence",
     "Adapt an argument to a particular audience"
@@ -98,6 +143,35 @@ export default {
       ],
       "answer": 3,
       "why": "It sets out the position the writer wants the reader to accept."
+    },
+    {
+      "type": "play",
+      "id": "english-persuasive-writing-intro-play-q",
+      "skillId": "persuasive-writing",
+      "q": "Build the argument: drag each sentence to its job.",
+      "play": {
+        "kind": "order",
+        "slotLabels": [
+          "Claim",
+          "Evidence",
+          "Explain",
+          "Ask"
+        ],
+        "items": [
+          "Please vote yes at the next meeting.",
+          "Forty pupils have no books at home.",
+          "Turn the empty room into a reading room.",
+          "So a reading room would give them a quiet place to read."
+        ],
+        "answer": [
+          "Turn the empty room into a reading room.",
+          "Forty pupils have no books at home.",
+          "So a reading room would give them a quiet place to read.",
+          "Please vote yes at the next meeting."
+        ]
+      },
+      "reveal": "Claim, evidence, explain, ask",
+      "why": "Say what you want, back it up, explain why it matters, then ask."
     },
     {
       "type": "explain",

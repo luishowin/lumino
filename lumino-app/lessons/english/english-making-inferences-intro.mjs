@@ -10,6 +10,51 @@ export default {
     "hook": "“Mina folded the invitation and put it back without opening the gate.” What can you reasonably suggest about her feelings?",
     "tutorLine": "Which action most clearly supports that reading?"
   },
+  "play": {
+    "kind": "sort",
+    "prompt": "Sort the cards: a clue from the text, or an inference we work out?",
+    "bins": [
+      {
+        "id": "clue",
+        "label": "Clue: the text says it",
+        "obj": "book"
+      },
+      {
+        "id": "inference",
+        "label": "Inference: we work it out",
+        "obj": "magnifier"
+      }
+    ],
+    "items": [
+      {
+        "text": "Mina folded the invitation.",
+        "bin": "clue"
+      },
+      {
+        "text": "Mina feels unsure about going in.",
+        "bin": "inference"
+      },
+      {
+        "text": "She did not open the gate.",
+        "bin": "clue"
+      },
+      {
+        "text": "She may not want to be seen.",
+        "bin": "inference"
+      },
+      {
+        "text": "Her hands were shaking.",
+        "bin": "clue"
+      },
+      {
+        "text": "She is nervous about the party.",
+        "bin": "inference"
+      }
+    ],
+    "tutorLine": "Is it written down, or worked out?",
+    "why": "Inferences are ideas we build from clues in the text.",
+    "bridge": "Good inferences always point back to a clue."
+  },
   "goal": [
     "Distinguish a stated detail from an inference",
     "Support an interpretation with a precise clue"
@@ -98,6 +143,59 @@ export default {
       ],
       "answer": 1,
       "why": "The pause can signal hesitation before the decision."
+    },
+    {
+      "type": "play",
+      "id": "english-making-inferences-intro-play-q",
+      "skillId": "making-inferences",
+      "q": "Match each clue to the feeling it suggests.",
+      "play": {
+        "kind": "slots",
+        "scene": "grid",
+        "slots": [
+          {
+            "id": "door",
+            "label": "He slammed the door.",
+            "accept": [
+              "angry"
+            ]
+          },
+          {
+            "id": "hum",
+            "label": "She hummed as she skipped.",
+            "accept": [
+              "happy"
+            ]
+          },
+          {
+            "id": "eyes",
+            "label": "His voice was a whisper and his eyes darted around.",
+            "accept": [
+              "scared"
+            ]
+          }
+        ],
+        "pieces": [
+          {
+            "id": "angry",
+            "text": "Angry"
+          },
+          {
+            "id": "happy",
+            "text": "Happy"
+          },
+          {
+            "id": "scared",
+            "text": "Scared"
+          },
+          {
+            "id": "bored",
+            "text": "Bored"
+          }
+        ]
+      },
+      "reveal": "Slammed door: angry. Humming: happy. Whisper and darting eyes: scared",
+      "why": "Actions and voices are clues to how a character feels."
     },
     {
       "type": "explain",

@@ -8,6 +8,22 @@ export default {
     "hook": "A cart crosses a bridge, slowing near the middle. Can one number describe its pace for the whole crossing?",
     "tutorLine": "Count the whole crossing."
   },
+  "play": {
+    "kind": "track",
+    "prompt": "The cart crosses the bridge in 10 seconds at an average of 3 m/s. Drag it to the far end. How long is the bridge?",
+    "obj": "cart",
+    "from": 0,
+    "to": 40,
+    "tick": 5,
+    "labelEvery": 2,
+    "snap": 5,
+    "target": 30,
+    "unit": "m",
+    "info": "3 m/s on average · 10 seconds",
+    "tutorLine": "Average speed × time.",
+    "why": "3 m/s × 10 s = 30 m.",
+    "bridge": "Average speed shares the distance out evenly. Let’s see how."
+  },
   "goal": [
     "Calculate average speed from distance and time",
     "Compare journeys over the same distance"
@@ -155,6 +171,22 @@ export default {
       ],
       "answer": 1,
       "why": "Divide the total distance by the total time: 32 ÷ 8 = 4 m/s."
+    },
+    {
+      "type": "play",
+      "id": "physics-speed-on-the-bridge-play-q",
+      "skillId": "average-speed",
+      "q": "A 24 m bridge takes 4 seconds to cross. Each ruler is 2 m. Share the 12 rulers equally between the 4 seconds.",
+      "play": {
+        "kind": "share",
+        "obj": "ruler",
+        "count": 12,
+        "groups": 4,
+        "container": "clock",
+        "groupLabel": "Second"
+      },
+      "reveal": "3 rulers (6 m) each second",
+      "why": "24 m ÷ 4 s = 6 m each second: an average of 6 m/s."
     },
     {
       "type": "explain",

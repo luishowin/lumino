@@ -8,6 +8,23 @@ export default {
     "hook": "Two carts begin braking side by side. One rolls past the other before stopping. What could the tyres have changed?",
     "tutorLine": "Start the ruler where braking starts."
   },
+  "play": {
+    "kind": "track",
+    "prompt": "The cart starts braking at the 4 m line. Grippy tyres stop it 5 m later. Roll it to where it stops.",
+    "obj": "cart",
+    "from": 0,
+    "to": 12,
+    "tick": 1,
+    "labelEvery": 2,
+    "start": 4,
+    "flagAt": 4,
+    "target": 9,
+    "unit": "m",
+    "info": "Brake line at 4 m · braking distance 5 m",
+    "tutorLine": "Start counting at the brake line.",
+    "why": "4 m + 5 m of braking: it stops at 9 m.",
+    "bridge": "Braking distance starts at the brake line. Let’s compare grip."
+  },
   "goal": [
     "Measure braking distance from the brake line",
     "Compare tyre results at the same starting speed"
@@ -159,6 +176,27 @@ export default {
       ],
       "answer": 1,
       "why": "A higher initial speed can increase braking distance when other conditions match."
+    },
+    {
+      "type": "play",
+      "id": "physics-grip-play-q",
+      "skillId": "stopping-distance",
+      "q": "Order the tyres by braking distance, shortest first.",
+      "play": {
+        "kind": "order",
+        "items": [
+          "Smooth plastic: 10 m",
+          "Grippy rubber: 4 m",
+          "Worn rubber: 7 m"
+        ],
+        "answer": [
+          "Grippy rubber: 4 m",
+          "Worn rubber: 7 m",
+          "Smooth plastic: 10 m"
+        ]
+      },
+      "reveal": "Grippy rubber, worn rubber, smooth plastic",
+      "why": "More grip allows more braking force, so a shorter stop."
     },
     {
       "type": "explain",

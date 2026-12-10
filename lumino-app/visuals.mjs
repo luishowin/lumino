@@ -1,8 +1,10 @@
 // Small, declarative maths pictures for lessons. Each returns accessible HTML/SVG.
 // Lessons describe a picture as data, e.g. { kind: 'blocks', hundreds: 2, tens: 4, ones: 3 }.
 
-const ICONS = { star: 'star', flame: 'flame', trophy: 'trophy' };
-const icon = name => `<img src="../assets/ui-icons/${ICONS[name] ?? 'star'}.webp" alt="">`;
+import { obj, OBJECTS } from './objects.mjs?v=89';
+
+// Older lesson data says icon: 'star'; everyday fruit reads better for counting, so unknown names become oranges.
+const icon = name => obj(OBJECTS.includes(name) ? name : 'orange');
 const n = (value, max = 50) => Math.max(0, Math.min(max, Math.floor(Number(value) || 0)));
 
 function blocks({ hundreds = 0, tens = 0, ones = 0 }) {
@@ -15,15 +17,15 @@ function blocks({ hundreds = 0, tens = 0, ones = 0 }) {
   </div>`;
 }
 
-function groups({ groups: count = 3, each = 2, icon: name = 'star' }) {
+function groups({ groups: count = 3, each = 2, icon: name = 'orange' }) {
   const g = n(count, 10), e = n(each, 10);
   return `<div class="vis vis-groups" role="img" aria-label="${g} groups of ${e}">${
     Array.from({ length: g }, () => `<span class="vg">${icon(name).repeat(e)}</span>`).join('')}</div>`;
 }
 
-function objects({ count = 5, icon: name = 'star' }) {
+function objects({ count = 5, icon: name = 'mango' }) {
   const c = n(count, 30);
-  return `<div class="vis vis-objects" role="img" aria-label="${c} ${name}s">${icon(name).repeat(c)}</div>`;
+  return `<div class="vis vis-objects" role="img" aria-label="${c} ${name === 'mango' ? 'mangoes' : name + 's'}">${icon(name).repeat(c)}</div>`;
 }
 
 function numberline({ from = 0, to = 10, step = 1, jumps = [], mark, labelEvery = 1 }) {
@@ -39,10 +41,13 @@ function numberline({ from = 0, to = 10, step = 1, jumps = [], mark, labelEvery 
     return `<path class="jump" style="--d:${i * .35}s" d="M${x(a)} 46 Q${mid} ${46 - h * 1.4} ${x(b)} 46"/>` +
       `<text class="jump-label" x="${mid}" y="${46 - h * .75 - 4}">${b > a ? '+' : '−'}${+Math.abs(b - a).toFixed(2)}</text>`;
   }).join('');
-  const dot = mark === undefined ? '' : `<circle class="mark" cx="${x(mark)}" cy="46" r="6"/>`;
+  // A frog sits on the start, with lily pads where each jump lands.
+  const pads = jumps.map(([, b]) => `<use href="#o-lilypad" class="pad" x="${x(b) - 11}" y="35" width="22" height="22"/>`).join('');
+  const start = mark ?? jumps[0]?.[0];
+  const dot = start === undefined ? '' : `<use href="#o-lilypad" class="pad" x="${x(start) - 11}" y="35" width="22" height="22"/><use href="#o-frog" class="frog" x="${x(start) - 12}" y="18" width="24" height="24"/>`;
   const label = `Number line from ${from} to ${to}${jumps.length ? ', jumps ' + jumps.map(([a, b]) => `from ${a} to ${b}`).join(', ') : ''}`;
-  return `<svg class="vis vis-numberline" viewBox="0 0 ${width} 80" role="img" aria-label="${label}">
-    <line class="axis" x1="${pad - 6}" y1="46" x2="${width - pad + 6}" y2="46"/>${ticks.join('')}${arcs}${dot}</svg>`;
+  return `<svg class="vis vis-numberline" viewBox="0 -6 ${width} 86" role="img" aria-label="${label}">
+    <line class="axis" x1="${pad - 6}" y1="46" x2="${width - pad + 6}" y2="46"/>${ticks.join('')}${pads}${arcs}${dot}</svg>`;
 }
 
 function fraction({ parts = 4, filled = 1, shape = 'bar' }) {
@@ -56,7 +61,10 @@ function fraction({ parts = 4, filled = 1, shape = 'bar' }) {
         : `M50 50 L${50 + 44 * Math.cos(a0)} ${50 + 44 * Math.sin(a0)} A44 44 0 ${large} 1 ${50 + 44 * Math.cos(a1)} ${50 + 44 * Math.sin(a1)}Z`;
       return `<path class="${i < f ? 'on' : ''}" d="${d}"/>`;
     }).join('');
-    return `<svg class="vis vis-fraction circle" viewBox="0 0 100 100" role="img" aria-label="${label}">${slices}</svg>`;
+    // A chapati: the shaded slices are golden and spotted, the rest are pale outlines.
+    return `<svg class="vis vis-fraction circle" viewBox="0 0 100 100" role="img" aria-label="${label}">
+      <defs><clipPath id="vf-${p}-${f}">${(slices.match(/<path class="on"[^>]*>/g) ?? []).join('').replace(/ class="on"/g, '')}</clipPath></defs>${slices}
+      <g clip-path="url(#vf-${p}-${f})" class="spots"><circle cx="34" cy="30" r="4"/><circle cx="64" cy="26" r="3"/><circle cx="70" cy="60" r="5"/><circle cx="36" cy="68" r="3.5"/><circle cx="52" cy="48" r="2.5"/></g></svg>`;
   }
   return `<div class="vis vis-fraction bar" style="--parts:${p}" role="img" aria-label="${label}">${
     Array.from({ length: p }, (_, i) => `<i class="${i < f ? 'on' : ''}"></i>`).join('')}</div>`;

@@ -10,6 +10,51 @@ export default {
     "hook": "Two samples finish making the same volume of gas. What would tell you which reaction was faster at the start?",
     "tutorLine": "Use a change in volume and the matching change in time."
   },
+  "play": {
+    "kind": "sort",
+    "prompt": "Chalk fizzes in acid. Which set-ups react faster?",
+    "bins": [
+      {
+        "id": "fast",
+        "label": "Faster",
+        "obj": "flame"
+      },
+      {
+        "id": "slow",
+        "label": "Slower",
+        "obj": "clock"
+      }
+    ],
+    "items": [
+      {
+        "text": "Powdered chalk",
+        "bin": "fast"
+      },
+      {
+        "text": "One big lump of chalk",
+        "bin": "slow"
+      },
+      {
+        "text": "Warm acid",
+        "bin": "fast"
+      },
+      {
+        "text": "Cold acid",
+        "bin": "slow"
+      },
+      {
+        "text": "Concentrated acid",
+        "bin": "fast"
+      },
+      {
+        "text": "Dilute acid",
+        "bin": "slow"
+      }
+    ],
+    "tutorLine": "More collisions, faster reaction.",
+    "why": "More surface, more heat and more particles all mean more collisions each second.",
+    "bridge": "Now let’s read rate from a graph."
+  },
   "goal": [
     "Calculate an average reaction rate",
     "Interpret changing slope on a product–time graph"
@@ -98,6 +143,27 @@ export default {
       ],
       "answer": 2,
       "why": "The measured quantity stays constant as time passes."
+    },
+    {
+      "type": "play",
+      "id": "chemistry-rates-of-reaction-intro-play-q",
+      "skillId": "rates-of-reaction",
+      "q": "Rank the reactions by how fast they start, fastest first.",
+      "play": {
+        "kind": "order",
+        "items": [
+          "Lump in cold acid",
+          "Powder in hot acid",
+          "Powder in cold acid"
+        ],
+        "answer": [
+          "Powder in hot acid",
+          "Powder in cold acid",
+          "Lump in cold acid"
+        ]
+      },
+      "reveal": "Powder in hot acid, powder in cold acid, lump in cold acid",
+      "why": "Heat and a large surface area both speed up the start of a reaction."
     },
     {
       "type": "explain",

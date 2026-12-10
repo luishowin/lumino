@@ -77,6 +77,9 @@ test('the dock selection, highlighted node and centered scroll target agree', ()
   const html = mapMarkup(physics, path, state, current);
   assert.match(html, /data-map-node="physics-speed-on-the-bridge" aria-label="1.03 · Speed on the bridge · Current lesson" aria-current="step"/);
   assert.equal(html.match(/aria-current="step"/g).length, 1);
+  // Finished stops show the double tick; only the current stop glows and bobs.
+  assert.equal(html.match(/class="map-ticks"/g).length, 3);
+  assert.equal(html.match(/class="map-glow"/g).length, 1);
   assert.equal(html.match(/<line /g).length, 32);
   assert.equal(html.match(/stroke-width="2.5" transform/g).length, 4);
   const port = { clientHeight: 600, scrollTop: 100, getBoundingClientRect: () => ({ top: 40 }),

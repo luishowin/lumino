@@ -10,6 +10,59 @@ export default {
     "hook": "Two parents can share a visible trait while their child shows a different one. How can allele combinations explain this?",
     "tutorLine": "Count the two ways to get Aa."
   },
+  "play": {
+    "kind": "slots",
+    "scene": "grid",
+    "prompt": "Both parents are Bb. Fill the Punnett square: one allele from each parent.",
+    "slots": [
+      {
+        "id": "bb1",
+        "label": "B from Mum + B from Dad",
+        "accept": [
+          "BB"
+        ]
+      },
+      {
+        "id": "bb2",
+        "label": "B from Mum + b from Dad",
+        "accept": [
+          "Bb"
+        ]
+      },
+      {
+        "id": "bb3",
+        "label": "b from Mum + B from Dad",
+        "accept": [
+          "Bb"
+        ]
+      },
+      {
+        "id": "bb4",
+        "label": "b from Mum + b from Dad",
+        "accept": [
+          "bb"
+        ]
+      }
+    ],
+    "pieces": [
+      {
+        "id": "BB",
+        "text": "BB"
+      },
+      {
+        "id": "Bb",
+        "text": "Bb",
+        "count": 2
+      },
+      {
+        "id": "bb",
+        "text": "bb"
+      }
+    ],
+    "tutorLine": "One letter from each parent.",
+    "why": "One child in four is expected to be bb and show the recessive trait.",
+    "bridge": "That’s how two parents can have a child who looks different."
+  },
   "goal": [
     "Relate genes, alleles and traits",
     "Use a simple genetic cross to predict probabilities"
@@ -98,6 +151,53 @@ export default {
       ],
       "answer": 3,
       "why": "Only one of the four equally likely combinations is aa."
+    },
+    {
+      "type": "play",
+      "id": "biology-dna-and-inheritance-intro-play-q",
+      "skillId": "dna-and-inheritance",
+      "q": "Sort the allele pairs: which trait shows?",
+      "play": {
+        "kind": "sort",
+        "bins": [
+          {
+            "id": "dom",
+            "label": "Dominant trait shows"
+          },
+          {
+            "id": "rec",
+            "label": "Recessive trait shows"
+          }
+        ],
+        "items": [
+          {
+            "text": "BB",
+            "bin": "dom"
+          },
+          {
+            "text": "bb",
+            "bin": "rec"
+          },
+          {
+            "text": "Bb",
+            "bin": "dom"
+          },
+          {
+            "text": "TT",
+            "bin": "dom"
+          },
+          {
+            "text": "tt",
+            "bin": "rec"
+          },
+          {
+            "text": "Tt",
+            "bin": "dom"
+          }
+        ]
+      },
+      "reveal": "Dominant: BB, Bb, Tt, TT. Recessive: bb, tt",
+      "why": "One dominant allele is enough to show the dominant trait; the recessive one needs two copies."
     },
     {
       "type": "explain",

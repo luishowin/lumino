@@ -10,6 +10,32 @@ export default {
     "hook": "Two loaded trolleys roll at the same speed. Which would need a larger push to stop in the same time?",
     "tutorLine": "Write the direction beside the value."
   },
+  "play": {
+    "kind": "collect",
+    "prompt": "Trolley A has 40 kg rolling at 2 m/s. Trolley B (10 kg, also at 2 m/s) needs the same momentum. Load it with parcels!",
+    "container": "cart",
+    "containerLabel": "Trolley B",
+    "start": 10,
+    "target": 40,
+    "unit": "kg",
+    "items": [
+      {
+        "obj": "parcel",
+        "value": 10,
+        "label": "10 kg",
+        "count": 3
+      },
+      {
+        "obj": "parcel",
+        "value": 5,
+        "label": "5 kg",
+        "count": 2
+      }
+    ],
+    "tutorLine": "Same speed, so match the mass.",
+    "why": "40 kg × 2 m/s = 80 kg m/s for both trolleys.",
+    "bridge": "Momentum is mass times velocity. Let’s see why direction matters too."
+  },
   "goal": [
     "Calculate momentum with a direction",
     "Use a system total to analyse a collision"
@@ -98,6 +124,29 @@ export default {
       ],
       "answer": 1,
       "why": "Only a net external impulse changes the total."
+    },
+    {
+      "type": "play",
+      "id": "physics-momentum-intro-play-q",
+      "skillId": "momentum",
+      "q": "Put these in order of momentum, smallest first.",
+      "play": {
+        "kind": "order",
+        "items": [
+          "Bike: 20 kg at 5 m/s",
+          "Ball: 0.5 kg at 10 m/s",
+          "Runner: 60 kg at 3 m/s",
+          "Cart: 10 kg at 2 m/s"
+        ],
+        "answer": [
+          "Ball: 0.5 kg at 10 m/s",
+          "Cart: 10 kg at 2 m/s",
+          "Bike: 20 kg at 5 m/s",
+          "Runner: 60 kg at 3 m/s"
+        ]
+      },
+      "reveal": "Ball, cart, bike, runner",
+      "why": "Mass × speed: 5, 20, 100 and 180 kg m/s."
     },
     {
       "type": "explain",

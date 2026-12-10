@@ -10,6 +10,51 @@ export default {
     "hook": "An acidic solution and an alkaline solution can move each other’s pH towards neutral. What happens to their ions?",
     "tutorLine": "Identify which ions form water."
   },
+  "play": {
+    "kind": "collect",
+    "prompt": "The beaker holds acid at pH 3. In this model each drop of alkali raises the pH by 1. Add drops until it is neutral, pH 7.",
+    "container": "beaker",
+    "containerLabel": "Beaker",
+    "start": 3,
+    "target": 7,
+    "unit": "pH",
+    "boxLabel": "Alkali drops",
+    "items": [
+      {
+        "obj": "drop",
+        "count": 6
+      }
+    ],
+    "colors": [
+      [
+        0,
+        "#F0313F"
+      ],
+      [
+        5,
+        "#FF8A1F"
+      ],
+      [
+        6,
+        "#FFE135"
+      ],
+      [
+        7,
+        "#3CC94B"
+      ],
+      [
+        8,
+        "#3BB4FF"
+      ],
+      [
+        9,
+        "#6A1FD1"
+      ]
+    ],
+    "tutorLine": "Watch the colour: green means neutral.",
+    "why": "Four drops took pH 3 up to 7. Too many and it turns alkaline.",
+    "bridge": "Acid and alkali cancel out. Let’s see what the ions do."
+  },
   "goal": [
     "Interpret pH in aqueous solutions",
     "Predict the products of neutralisation with a hydroxide"
@@ -98,6 +143,63 @@ export default {
       ],
       "answer": 3,
       "why": "The two ions combine to form a water molecule."
+    },
+    {
+      "type": "play",
+      "id": "chemistry-acids-and-bases-intro-play-q",
+      "skillId": "acids-and-bases",
+      "q": "Sort each substance: acid, neutral or alkali?",
+      "play": {
+        "kind": "sort",
+        "bins": [
+          {
+            "id": "acid",
+            "label": "Acid: pH below 7",
+            "obj": "lemon"
+          },
+          {
+            "id": "neutral",
+            "label": "Neutral: pH 7",
+            "obj": "water"
+          },
+          {
+            "id": "alkali",
+            "label": "Alkali: pH above 7",
+            "obj": "soap"
+          }
+        ],
+        "items": [
+          {
+            "text": "Lemon juice",
+            "bin": "acid",
+            "obj": "lemon"
+          },
+          {
+            "text": "Soap",
+            "bin": "alkali",
+            "obj": "soap"
+          },
+          {
+            "text": "Pure water",
+            "bin": "neutral",
+            "obj": "water"
+          },
+          {
+            "text": "Vinegar",
+            "bin": "acid"
+          },
+          {
+            "text": "Toothpaste",
+            "bin": "alkali"
+          },
+          {
+            "text": "Salt water",
+            "bin": "neutral"
+          }
+        ]
+      },
+      "reveal": "Acid: lemon juice, vinegar. Neutral: pure water, salt water. Alkali: soap, toothpaste",
+      "why": "Sour things tend to be acids; soaps and toothpaste are mild alkalis."
     },
     {
       "type": "explain",

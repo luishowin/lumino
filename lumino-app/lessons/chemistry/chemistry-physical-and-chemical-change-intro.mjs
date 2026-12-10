@@ -10,6 +10,55 @@ export default {
     "hook": "A jeweller can reshape silver wire or let its surface tarnish. Both change what you see. Would a polishing cloth and a pair of pliers do the same job?",
     "tutorLine": "Track the material as well as its appearance."
   },
+  "play": {
+    "kind": "sort",
+    "prompt": "Is a new substance made? Sort each change.",
+    "bins": [
+      {
+        "id": "physical",
+        "label": "Physical change",
+        "obj": "ice"
+      },
+      {
+        "id": "chemical",
+        "label": "Chemical change: new substance",
+        "obj": "flame"
+      }
+    ],
+    "items": [
+      {
+        "text": "Ice melting",
+        "bin": "physical",
+        "obj": "ice"
+      },
+      {
+        "text": "Candle wax burning",
+        "bin": "chemical",
+        "obj": "candle"
+      },
+      {
+        "text": "Sugar dissolving in tea",
+        "bin": "physical",
+        "obj": "sugar"
+      },
+      {
+        "text": "Frying an egg",
+        "bin": "chemical",
+        "obj": "fried-egg"
+      },
+      {
+        "text": "Bending silver wire",
+        "bin": "physical"
+      },
+      {
+        "text": "Silver tarnishing",
+        "bin": "chemical"
+      }
+    ],
+    "tutorLine": "Ask: is there a new substance?",
+    "why": "Chemical changes make new substances; physical changes do not.",
+    "bridge": "Let’s count the atoms to see why."
+  },
   "goal": [
     "Describe a physical change and a chemical change using particles",
     "Use the names of reactants and products to explain whether a new substance formed"
@@ -98,6 +147,57 @@ export default {
       ],
       "answer": 1,
       "why": "Water has changed state while retaining its chemical identity."
+    },
+    {
+      "type": "play",
+      "id": "chemistry-physical-and-chemical-change-intro-play-q",
+      "skillId": "physical-and-chemical-change",
+      "q": "Sort these changes: physical or chemical?",
+      "play": {
+        "kind": "sort",
+        "bins": [
+          {
+            "id": "physical",
+            "label": "Physical change",
+            "obj": "ice"
+          },
+          {
+            "id": "chemical",
+            "label": "Chemical change: new substance",
+            "obj": "flame"
+          }
+        ],
+        "items": [
+          {
+            "text": "Water boiling",
+            "bin": "physical",
+            "obj": "water"
+          },
+          {
+            "text": "Iron rusting",
+            "bin": "chemical"
+          },
+          {
+            "text": "Chopping wood",
+            "bin": "physical"
+          },
+          {
+            "text": "Baking a cake",
+            "bin": "chemical",
+            "obj": "egg"
+          },
+          {
+            "text": "Salt dissolving",
+            "bin": "physical"
+          },
+          {
+            "text": "Milk going sour",
+            "bin": "chemical"
+          }
+        ]
+      },
+      "reveal": "Physical: boiling, chopping, salt dissolving. Chemical: rusting, baking, milk souring",
+      "why": "Rusting, baking and souring make new substances."
     },
     {
       "type": "explain",

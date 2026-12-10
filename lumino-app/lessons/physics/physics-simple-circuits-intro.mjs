@@ -10,6 +10,69 @@ export default {
     "hook": "Why does opening a single switch put out a lamp across the room?",
     "tutorLine": "Try tracing the return path."
   },
+  "play": {
+    "kind": "slots",
+    "scene": "circuit",
+    "prompt": "The lamp is dark. Drag the parts into the gaps to close the loop.",
+    "result": [
+      "bulb-on"
+    ],
+    "slots": [
+      {
+        "id": "power",
+        "label": "Power",
+        "accept": [
+          "cell"
+        ]
+      },
+      {
+        "id": "lamp",
+        "label": "Lamp",
+        "accept": [
+          "bulb"
+        ]
+      },
+      {
+        "id": "control",
+        "label": "Switch",
+        "accept": [
+          "switch"
+        ]
+      },
+      {
+        "id": "link",
+        "label": "Link",
+        "accept": [
+          "wire"
+        ]
+      }
+    ],
+    "pieces": [
+      {
+        "id": "cell",
+        "obj": "battery",
+        "text": "Cell"
+      },
+      {
+        "id": "bulb",
+        "obj": "bulb",
+        "text": "Lamp"
+      },
+      {
+        "id": "switch",
+        "obj": "switch",
+        "text": "Switch"
+      },
+      {
+        "id": "wire",
+        "obj": "wire",
+        "text": "Wire"
+      }
+    ],
+    "tutorLine": "Every gap needs filling, or nothing flows.",
+    "why": "Current only flows round a complete loop.",
+    "bridge": "One gap anywhere stops the current. Let’s follow the loop."
+  },
   "goal": [
     "Trace a complete conducting path",
     "Distinguish current from potential difference"
@@ -98,6 +161,55 @@ export default {
       ],
       "answer": 2,
       "why": "Charge flows at the same rate throughout a steady series loop."
+    },
+    {
+      "type": "play",
+      "id": "physics-simple-circuits-intro-play-q",
+      "skillId": "simple-circuits",
+      "q": "Which of these would let the lamp light if you put it in the gap?",
+      "play": {
+        "kind": "sort",
+        "bins": [
+          {
+            "id": "conductor",
+            "label": "Lets current through",
+            "obj": "bulb-on"
+          },
+          {
+            "id": "insulator",
+            "label": "Blocks current",
+            "obj": "bulb"
+          }
+        ],
+        "items": [
+          {
+            "text": "Copper wire",
+            "bin": "conductor"
+          },
+          {
+            "text": "Plastic ruler",
+            "bin": "insulator"
+          },
+          {
+            "text": "Steel paper clip",
+            "bin": "conductor"
+          },
+          {
+            "text": "Rubber band",
+            "bin": "insulator"
+          },
+          {
+            "text": "Aluminium foil",
+            "bin": "conductor"
+          },
+          {
+            "text": "Dry wooden stick",
+            "bin": "insulator"
+          }
+        ]
+      },
+      "reveal": "Conductors: copper wire, steel clip, foil. Insulators: plastic ruler, rubber band, dry wood",
+      "why": "Metals conduct. Plastic, rubber and dry wood are insulators."
     },
     {
       "type": "explain",

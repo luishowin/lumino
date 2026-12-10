@@ -11,6 +11,12 @@ export default {
     tutorLine: 'Fair shares are equal shares.',
     visual: { kind: 'fraction', parts: 2, filled: 1, shape: 'circle' },
   },
+  play: {
+    kind: 'share', prompt: 'Share 8 sweets fairly between you and your friend.',
+    obj: 'sweet', count: 8, groups: 2, container: 'plate',
+    tutorLine: 'Two plates. Make them fair!',
+    why: '4 each. Half of 8 is 4.', bridge: 'Two equal shares are called halves.',
+  },
   concept: [
     {
       title: 'A half is 1 of 2 equal parts',
@@ -38,10 +44,11 @@ export default {
       why: '1 of 2 equal parts is shaded. That is one half.',
     },
     {
-      type: 'number', id: 'math-halves-of-ten', skillId: 'halves-and-quarters',
-      q: 'What is half of 10?', answer: 5,
+      type: 'play', id: 'math-halves-share-play', skillId: 'halves-and-quarters',
+      q: 'What is half of 10? Share 10 mangoes onto 2 plates.',
+      play: { kind: 'share', obj: 'mango', count: 10, groups: 2, container: 'plate' },
+      reveal: '5 mangoes on each plate',
       why: '10 shared into 2 equal groups is 5 each.',
-      visual: { kind: 'objects', count: 10 },
     },
     {
       type: 'number', id: 'math-halves-of-twenty', skillId: 'halves-and-quarters',

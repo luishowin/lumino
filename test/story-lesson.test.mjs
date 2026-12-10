@@ -45,12 +45,27 @@ test('number, order and choice answers are marked correctly', () => {
   assert.equal(isCorrect(order, [2, 1, 0]), false);
   assert.equal(isCorrect({ type: 'mcq', answer: 1 }, 1), true);
   assert.equal(isCorrect({ type: 'explain' }, 'words'), false);
+  const share = { type: 'play', play: { kind: 'share', obj: 'sweet', count: 4, groups: 2 } };
+  assert.equal(isCorrect(share, { zones: { g0: [0, 1], g1: [2, 3] } }), true);
+  assert.equal(isCorrect(share, { zones: { g0: [0, 1, 2], g1: [3] } }), false);
+  assert.equal(isCorrect(share, undefined), false);
+});
+test('every lesson opens with play before the teaching', () => {
+  for (const l of stories) {
+    const first = storySession(l).cards[0].item;
+    assert.ok(first.opener || first.balanceMode, l.id + ' starts with a play activity');
+  }
 });
 test('section bars and quiz locks follow the card; revisits retain answers', () => {
   const session = storySession(starters.chemistry);
   for (const [i, card] of session.cards.entries()) {
     assert.equal(session.position, i);
     assert.deepEqual(fills(card), Array(card.section).fill(1).concat((card.index + 1) / card.count, Array(7 - card.section).fill(0)));
+    if (card.item.opener) {
+      assert.equal(i, 0, 'the play activity comes first');
+      assert.equal(move(session, 1), 'locked');
+      session.played.set(card.item.id, 'solved');
+    }
     if (card.section === 5) {
       assert.equal(move(session, 1), 'locked');
       const value = card.item.type === 'explain' ? 'My explanation' : 0;

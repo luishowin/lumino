@@ -123,7 +123,7 @@ test('profile preferences survive reload alongside existing progress', () => {
   assert.deepEqual(state.profile, freshProgress().profile);
   const profile = {
     name: 'Baraka', avatar: 'sky', since: 20100, goal: 15, remind: true, reminderTime: '08:45',
-    hints: true, read: true, largeText: true, reduceMotion: true, league: false,
+    hints: true, read: true, largeText: true, reduceMotion: true, league: false, sfx: false, music: true,
   };
   state.profile = profile;
   assert.equal(saveProgress(storage, state), true);

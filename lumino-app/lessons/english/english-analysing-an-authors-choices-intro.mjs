@@ -10,6 +10,38 @@ export default {
     "hook": "“The rain drummed on the roof.” How does that verb change the scene compared with “fell”?",
     "tutorLine": "Name the particular sound the verb suggests."
   },
+  "play": {
+    "kind": "slots",
+    "prompt": "Pick the verb that makes the rain sound loud and steady.",
+    "sentence": "The rain ___ on the roof.",
+    "slots": [
+      {
+        "id": "verb",
+        "label": "Verb",
+        "accept": [
+          "drummed"
+        ]
+      }
+    ],
+    "pieces": [
+      {
+        "id": "fell",
+        "text": "fell"
+      },
+      {
+        "id": "drummed",
+        "text": "drummed"
+      },
+      {
+        "id": "was",
+        "text": "was"
+      }
+    ],
+    "nope": "Does that word make a sound?",
+    "tutorLine": "Which word can you hear?",
+    "why": "“Drummed” adds sound and rhythm.",
+    "bridge": "Authors pick words for their effect. Let’s look closer."
+  },
   "goal": [
     "Select a revealing word or phrase",
     "Explain how a language choice shapes meaning in context"
@@ -98,6 +130,53 @@ export default {
       ],
       "answer": 1,
       "why": "Substitution helps isolate what the original word contributes."
+    },
+    {
+      "type": "play",
+      "id": "english-analysing-an-authors-choices-intro-play-q",
+      "skillId": "analysing-an-authors-choices",
+      "q": "Sort the verbs: vivid, or plain?",
+      "play": {
+        "kind": "sort",
+        "bins": [
+          {
+            "id": "vivid",
+            "label": "Vivid: shows how"
+          },
+          {
+            "id": "plain",
+            "label": "Plain"
+          }
+        ],
+        "items": [
+          {
+            "text": "crept",
+            "bin": "vivid"
+          },
+          {
+            "text": "went",
+            "bin": "plain"
+          },
+          {
+            "text": "whispered",
+            "bin": "vivid"
+          },
+          {
+            "text": "said",
+            "bin": "plain"
+          },
+          {
+            "text": "gobbled",
+            "bin": "vivid"
+          },
+          {
+            "text": "ate",
+            "bin": "plain"
+          }
+        ]
+      },
+      "reveal": "Vivid: crept, whispered, gobbled. Plain: went, said, ate",
+      "why": "Vivid verbs show how an action happens."
     },
     {
       "type": "explain",

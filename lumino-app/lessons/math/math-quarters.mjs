@@ -11,6 +11,12 @@ export default {
     tutorLine: 'Four equal parts. Let’s name them!',
     visual: { kind: 'fraction', parts: 4, filled: 1, shape: 'circle' },
   },
+  play: {
+    kind: 'share', prompt: 'Four friends share 12 mandazi. Give every plate the same.',
+    obj: 'mandazi', count: 12, groups: 4, container: 'plate',
+    tutorLine: 'Four plates, all the same.',
+    why: '3 each. A quarter of 12 is 3.', bridge: 'Four equal shares are called quarters.',
+  },
   concept: [
     {
       title: 'A quarter is 1 of 4 equal parts',
@@ -31,11 +37,12 @@ export default {
   ],
   quiz: [
     {
-      type: 'number', id: 'math-quarters-of-twelve', skillId: 'halves-and-quarters',
-      q: 'What is a quarter of 12?', answer: 3,
-      visual: { kind: 'groups', groups: 4, each: 3 },
-      why: '12 shared into 4 equal groups is 3 each.',
-      hint: 'Share 12 into 4 equal groups.',
+      type: 'play', id: 'math-quarters-share-play', skillId: 'halves-and-quarters',
+      q: 'What is a quarter of 8? Share 8 oranges into 4 baskets.',
+      play: { kind: 'share', obj: 'orange', count: 8, groups: 4, container: 'basket', groupLabel: 'Basket' },
+      reveal: '2 oranges in each basket',
+      why: '8 shared into 4 equal groups is 2 each.',
+      hint: 'Share 8 into 4 equal groups.',
     },
     {
       type: 'mcq', id: 'math-quarters-shaded', skillId: 'halves-and-quarters',

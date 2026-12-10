@@ -1,18 +1,20 @@
 import { mountOnboarding } from './lumino-app/onboarding.mjs?v=86';
 import { adventureMarkup, mountAdventure } from './adventure/game.mjs?v=81';
-import { mountStory, storySession } from './lumino-app/story-lesson.mjs?v=85';
+import { mountStory, storySession } from './lumino-app/story-lesson.mjs?v=89';
 import { LESSONS, RIVALS, TROPHIES, TUTORS, TUTOR_HELP } from './lumino-app/content.mjs?v=78';
 import { SUBJECTS, levelsFor, subjectById, topicById } from './lumino-app/curriculum.mjs?v=85';
 import { hydrate, spr, uiIcon } from './lumino-app/pixel-art.mjs?v=81';
-import { AVATARS, NAME_LIMIT, boostRemaining, clearProgress, completeLesson, currentStreak, freshProgress, loadProgress, localDay, recordAnswer, saveProgress, startDailyBoost, weakSkills } from './lumino-app/progress.mjs?v=85';
-import { displayName, escapeHTML, mountProfile } from './lumino-app/profile.mjs?v=85';
+import { AVATARS, NAME_LIMIT, boostRemaining, clearProgress, completeLesson, currentStreak, freshProgress, loadProgress, localDay, recordAnswer, saveProgress, startDailyBoost, weakSkills } from './lumino-app/progress.mjs?v=89';
+import { displayName, escapeHTML, mountProfile } from './lumino-app/profile.mjs?v=89';
 import { bindWorkshop, workshopMarkup } from './lumino-app/cart-workshop.mjs?v=34';
 import { drawDistanceGraph, getPracticeSession, MOTION_SKILLS, motionSkillFor } from './lumino-app/physics-motion.mjs?v=59';
-import { CART_ID, PLAYGROUNDS, centerCurrentLesson, currentLesson, drawRoadmap, mapMarkup, roadmapBands } from './lumino-app/roadmap.mjs?v=85';
+import { CART_ID, PLAYGROUNDS, centerCurrentLesson, currentLesson, drawRoadmap, mapMarkup, roadmapBands } from './lumino-app/roadmap.mjs?v=89';
 import { bindPractiseHome, bindSession, clearSessions, loadSessions, newSession, practiseHomeMarkup, saveSessions, sessionMarkup, sessionTitle, suggestionsFor } from './lumino-app/practise.mjs?v=85';
 import { createMockTutor } from './lumino-app/tutor-client.mjs?v=85';
 import { tutorPose } from './lumino-app/tutor-poses.mjs?v=69';
-import { mountNumberBalance } from './lumino-app/playground/number-balance.mjs?v=73';
+import { mountNumberBalance } from './lumino-app/playground/number-balance.mjs?v=89';
+import { jingle, setSound, sfx } from './lumino-app/sound.mjs?v=89';
+import { confetti } from './lumino-app/play/play.mjs?v=89';
 
 const stage = document.querySelector('#stage');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -32,7 +34,18 @@ const tutor = () => TUTORS.find(item => item.id === state.tutor) || TUTORS[1];
 function applyPreferences() {
   document.documentElement.classList.toggle('large-text', state.profile.largeText);
   document.documentElement.classList.toggle('reduce-motion', state.profile.reduceMotion);
+  setSound({ sfx: state.profile.sfx, music: state.profile.music });
 }
+
+// A soft blip for every button press. Drag pieces, map stops and the sound toggle make their own sounds.
+document.addEventListener('click', event => {
+  const button = event.target.closest('button, [role=button], summary');
+  if (!button || button.disabled || button.closest('[data-token], .map-node, .sound-toggle, .keypad')) return;
+  sfx('tap');
+}, true);
+document.addEventListener('pointerdown', event => {
+  if (event.target.closest('.keypad button')) sfx('tap');
+}, true);
 
 const reduceMotion = () => motion.matches || state.profile.reduceMotion;
 
@@ -97,8 +110,8 @@ function screen(title, body, { back, backLabel = 'Back', side = '' } = {}) {
 
 // Results play like the welcome story: bars on top, tap right for next and left for back,
 // hold to pause. Every slide is built once, so its art never reloads and nothing flashes.
-function story(slides, { label, onDone, skipLabel = 'Skip', doneLabel = 'Continue', season = 'spring' }) {
-  const node = mount(`<section class="story" aria-label="${label}" style="--park:url('../assets/parks/${season}.webp')">
+function story(slides, { label, onDone, skipLabel = 'Skip', doneLabel = 'Continue', season = 'spring', className = '' }) {
+  const node = mount(`<section class="story ${className}" aria-label="${label}" style="--park:url('../assets/parks/${season}.webp')">
     <div class="park-backdrop" aria-hidden="true"></div>
     <div class="story-top">
       <div class="bars" aria-hidden="true">${slides.map(() => '<i><b></b></i>').join('')}</div>
@@ -174,6 +187,7 @@ function story(slides, { label, onDone, skipLabel = 'Skip', doneLabel = 'Continu
     const view = views[index];
     content.scrollTop = 0;
     countUp(view);
+    slides[index].onShow?.(view);
     position.textContent = `Slide ${index + 1} of ${slides.length}`;
     if (moveFocus) focusHeading(view);
     paintHint();
@@ -487,6 +501,13 @@ function lesson(sid, options = {}) {
     const node = mount('<section class="screen lesson-story" aria-label="Lesson"></section>');
     dispose = mountStory(node, content, session, {
       person: tutor(), dialogue: tutorDialogue, profile: state.profile, drawGraph: drawDistanceGraph,
+      toggleSound() {
+        const on = !state.profile.sfx;
+        state.profile.sfx = state.profile.music = on;
+        applyPreferences();
+        persist();
+        return on;
+      },
       hint: ['introduction', 'micro'].includes(content.kind) ? content.concept[0].tutorLine : skill?.hints[tutor().id] ?? TUTOR_HELP[sid][tutor().id][0],
       playground: (host, item, onSolved, start) => mountNumberBalance(host, { challenges: [item.challenge], compact: true, tutor: tutor().id, onSolved, start,
         solved: new Set(start ? [item.challenge.id] : []) }),
@@ -511,7 +532,7 @@ function lesson(sid, options = {}) {
         });
         persist();
         const season = roadmapBands(subject).find(band => band.nodes.some(node => node.id === content.id))?.scene;
-        results({ ...result, questionCount, returnTab, season });
+        results({ ...result, questionCount, returnTab, season, title: content.title });
       },
     });
   }
@@ -556,23 +577,32 @@ function ranksTable(xp) {
     `<li class="${learner ? 'me' : ''}"><span class="rank">${index + 1}</span><span class="rank-name">${name}${learner ? '' : ' <small>Example</small>'}</span><span class="rank-xp">${score} ⭐</span></li>`).join('')}</ol>`;
 }
 
-function results({ correct, gain, firstEver, claimed, questionCount, returnTab, season }) {
+// Minimal and celebratory: what you finished, your stars, one line of numbers. Then your streak.
+function results({ correct, gain, firstEver, claimed, questionCount, returnTab, season, title }) {
   const earned = 1 + Math.floor(correct * 2 / questionCount);
-  const stars = [1, 2, 3].map(index => spr('star', 6, index <= earned ? '' : 'off')).join('');
+  const stars = [1, 2, 3].map(index => spr('star', 7, index <= earned ? '' : 'off')).join('');
   const streak = currentStreak(state);
+  const cheer = ['Good try!', 'Great job!', 'Superstar!'][earned - 1];
+  const celebrate = view => {
+    confetti(view.querySelector('.results-hero'), 40);
+    jingle('complete');
+    for (let i = 0; i < earned; i++) setTimeout(() => sfx('star', i), 380 + i * 260);
+  };
   story([
-    scene(5500, copy(gain ? 'Lesson complete' : 'Practice complete')
-      + `<div class="results-summary"><div class="stars" style="--earned:${earned}">${stars}</div>
-        <div class="big" data-count="${gain}" data-prefix="+">+${gain}</div>
-        <p class="muted">stars earned · ${correct} of ${questionCount} right first time</p>
-        ${claimed ? '<p class="results-note">You earned a streak shield!</p>' : ''}</div>`),
-    scene(5500, copy('Your streak')
-      + `<div class="results-summary">${spr('flame', 8, '', 'results-flame')}<div class="big" data-count="${streak}">${streak}</div>
-        <p class="muted">${streak === 1 ? 'Day streak' : 'Days in a row'}</p>${weekRow()}</div>`),
+    { duration: 6000, onShow: celebrate, html: `<div class="results-hero">
+        <p class="results-kicker">${gain ? 'Lesson complete' : 'Practice complete'} <span aria-hidden="true">✓</span></p>
+        <h2 class="results-title">${escapeHTML(title ?? cheer)}</h2>
+        <div class="stars results-stars" style="--earned:${earned}" role="img" aria-label="${earned} of 3 stars">${stars}</div>
+        <p class="results-cheer">${cheer}</p>
+        <p class="results-line"><b data-count="${gain}" data-prefix="+">+${gain}</b> stars <span aria-hidden="true">·</span> ${correct} of ${questionCount} right</p>
+        ${claimed ? '<p class="results-note">+ a streak shield!</p>' : ''}</div>` },
+    { duration: 5000, onShow: () => sfx('node'), html: `<div class="results-hero">${spr('flame', 9, '', 'results-flame')}
+        <h2 class="results-title"><span data-count="${streak}">${streak}</span>-day streak</h2>${weekRow()}</div>` },
     ...(state.profile.league ? [scene(6500, copy('Sample league', 'See how your stars compare with example players.') + ranksTable(state.xp))] : []),
   ], {
     label: 'Your results',
     season,
+    className: 'results-story',
     onDone: () => {
       if (firstEver && !state.commit) chooseGoal(true);
       else home(returnTab);
@@ -884,6 +914,7 @@ function learnTab(body) {
   map.addEventListener('click', event => {
     const item = nodes.get(event.target.closest('[data-map-node]')?.dataset.mapNode);
     if (!item?.id) return;
+    sfx('node');
     if (item.type === 'lesson') lesson(subject.id, { content: item.content });
     else if (item.id === CART_ID) launchWorkshop();
     else if (item.type === 'playground') openPlayground(item.id);

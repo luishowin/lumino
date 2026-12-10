@@ -8,6 +8,25 @@ export default {
     "hook": "A display reads 18 km/h. A second display on the same moving cart reads 5 m/s. Could both be right?",
     "tutorLine": "Build the factor from metres and seconds."
   },
+  "play": {
+    "kind": "collect",
+    "prompt": "1 kilometre is 1000 metres. Drag 100 m pieces into the box until you have 1 km.",
+    "container": "box",
+    "containerLabel": "Distance",
+    "unit": "m",
+    "target": 1000,
+    "items": [
+      {
+        "obj": "ruler",
+        "value": 100,
+        "label": "100 m",
+        "count": 12
+      }
+    ],
+    "tutorLine": "How many hundreds make a thousand?",
+    "why": "Ten pieces of 100 m make 1000 m, which is 1 km.",
+    "bridge": "Kilometres and metres are the same journey in different units."
+  },
   "goal": [
     "Convert m/s to km/h and back",
     "Compare speeds given in different units"
@@ -152,6 +171,25 @@ export default {
       ],
       "answer": 1,
       "why": "Dividing by 3.6 reverses the conversion from m/s to km/h."
+    },
+    {
+      "type": "play",
+      "id": "physics-speed-conversion-play-q",
+      "skillId": "speed-units",
+      "q": "A cart rolls at 5 m/s for one hour. Drag it to how many kilometres it travels.",
+      "play": {
+        "kind": "track",
+        "obj": "cart",
+        "from": 0,
+        "to": 30,
+        "tick": 2,
+        "labelEvery": 2,
+        "target": 18,
+        "unit": "km",
+        "info": "1 hour = 3600 seconds"
+      },
+      "reveal": "18 km",
+      "why": "5 m × 3600 s = 18 000 m, which is 18 km. So 5 m/s = 18 km/h."
     },
     {
       "type": "explain",

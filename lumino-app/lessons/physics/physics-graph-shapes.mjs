@@ -8,6 +8,53 @@ export default {
     "hook": "A journey leaves a line on a screen. Can you find the moment the cart waited without seeing it move?",
     "tutorLine": "Read the labels before following the line."
   },
+  "play": {
+    "kind": "sort",
+    "prompt": "Match each journey to the shape of its distance–time graph.",
+    "bins": [
+      {
+        "id": "flat",
+        "label": "Flat line"
+      },
+      {
+        "id": "straight",
+        "label": "Straight slope"
+      },
+      {
+        "id": "curve",
+        "label": "Curve getting steeper"
+      }
+    ],
+    "items": [
+      {
+        "text": "Cart waiting at a gate",
+        "bin": "flat"
+      },
+      {
+        "text": "Bike at a steady 5 m/s",
+        "bin": "straight"
+      },
+      {
+        "text": "Ball rolling faster down a ramp",
+        "bin": "curve"
+      },
+      {
+        "text": "Bus parked at a stop",
+        "bin": "flat"
+      },
+      {
+        "text": "Runner jogging evenly",
+        "bin": "straight"
+      },
+      {
+        "text": "Car pulling away from lights",
+        "bin": "curve"
+      }
+    ],
+    "tutorLine": "Stopped, steady, or speeding up?",
+    "why": "Flat: stopped. Straight slope: steady speed. Steepening curve: speeding up.",
+    "bridge": "Let’s read across, then up."
+  },
   "goal": [
     "Read time and total distance from a graph",
     "Identify steady movement and stops"
@@ -153,6 +200,32 @@ export default {
       ],
       "answer": 0,
       "why": "The flat part means the object covered no additional distance."
+    },
+    {
+      "type": "play",
+      "id": "physics-graph-shapes-play-q",
+      "skillId": "distance-time-graphs",
+      "q": "The graph rises gently, goes flat, then rises steeply. Put the journey in order.",
+      "play": {
+        "kind": "order",
+        "slotLabels": [
+          "First",
+          "Then",
+          "Last"
+        ],
+        "items": [
+          "Rolls quickly",
+          "Rolls slowly",
+          "Waits at the gate"
+        ],
+        "answer": [
+          "Rolls slowly",
+          "Waits at the gate",
+          "Rolls quickly"
+        ]
+      },
+      "reveal": "Rolls slowly, waits, rolls quickly",
+      "why": "Gentle slope is slow, flat is stopped, steep is fast."
     },
     {
       "type": "explain",

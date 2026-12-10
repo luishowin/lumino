@@ -8,6 +8,20 @@ export default {
     "hook": "You join a cart journey after it starts. Can you find its speed from just two points on one straight part of its graph?",
     "tutorLine": "Use the readings from your own interval."
   },
+  "play": {
+    "kind": "track",
+    "prompt": "On the graph, the runner’s line rises 12 m in 4 s. Drag the runner to how far it goes in 1 second.",
+    "obj": "runner",
+    "from": 0,
+    "to": 10,
+    "tick": 1,
+    "target": 3,
+    "unit": "m",
+    "info": "Rise 12 m · run 4 s",
+    "tutorLine": "Share the rise between the seconds.",
+    "why": "12 m ÷ 4 s = 3 m each second, so 3 m/s.",
+    "bridge": "Rise divided by run is the speed. Let’s practise."
+  },
   "goal": [
     "Calculate changes in distance and time",
     "Use the gradient of a straight segment to find speed"
@@ -153,6 +167,29 @@ export default {
       ],
       "answer": 2,
       "why": "Use the change in distance, 39 − 15 = 24 m, divided by 3 s."
+    },
+    {
+      "type": "play",
+      "id": "physics-graph-gradient-play-q",
+      "skillId": "distance-time-graphs",
+      "q": "A cart runs at 2 m/s for 5 s. Stack one 2 m block for each second to build the rise.",
+      "play": {
+        "kind": "collect",
+        "container": "box",
+        "containerLabel": "Rise",
+        "unit": "m",
+        "target": 10,
+        "items": [
+          {
+            "obj": "ruler",
+            "value": 2,
+            "label": "2 m",
+            "count": 7
+          }
+        ]
+      },
+      "reveal": "5 blocks: 10 m",
+      "why": "2 m each second for 5 s is a rise of 10 m."
     },
     {
       "type": "explain",

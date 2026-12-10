@@ -1,7 +1,7 @@
 // Small, declarative maths pictures for lessons. Each returns accessible HTML/SVG.
 // Lessons describe a picture as data, e.g. { kind: 'blocks', hundreds: 2, tens: 4, ones: 3 }.
 
-import { obj, OBJECTS } from './objects.mjs?v=89';
+import { obj, OBJECTS } from './objects.mjs?v=90';
 
 // Older lesson data says icon: 'star'; everyday fruit reads better for counting, so unknown names become oranges.
 const icon = name => obj(OBJECTS.includes(name) ? name : 'orange');

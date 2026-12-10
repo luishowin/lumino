@@ -1,6 +1,6 @@
 import { mountOnboarding } from './lumino-app/onboarding.mjs?v=86';
 import { adventureMarkup, mountAdventure } from './adventure/game.mjs?v=81';
-import { mountStory, storySession } from './lumino-app/story-lesson.mjs?v=89';
+import { mountStory, storySession } from './lumino-app/story-lesson.mjs?v=91';
 import { LESSONS, RIVALS, TROPHIES, TUTORS, TUTOR_HELP } from './lumino-app/content.mjs?v=78';
 import { SUBJECTS, levelsFor, subjectById, topicById } from './lumino-app/curriculum.mjs?v=85';
 import { hydrate, spr, uiIcon } from './lumino-app/pixel-art.mjs?v=81';
@@ -9,12 +9,12 @@ import { displayName, escapeHTML, mountProfile } from './lumino-app/profile.mjs?
 import { bindWorkshop, workshopMarkup } from './lumino-app/cart-workshop.mjs?v=34';
 import { drawDistanceGraph, getPracticeSession, MOTION_SKILLS, motionSkillFor } from './lumino-app/physics-motion.mjs?v=59';
 import { CART_ID, PLAYGROUNDS, centerCurrentLesson, currentLesson, drawRoadmap, mapMarkup, roadmapBands } from './lumino-app/roadmap.mjs?v=89';
-import { bindPractiseHome, bindSession, clearSessions, loadSessions, newSession, practiseHomeMarkup, saveSessions, sessionMarkup, sessionTitle, suggestionsFor } from './lumino-app/practise.mjs?v=85';
+import { bindPractiseHome, bindSession, clearSessions, loadSessions, newSession, practiseHomeMarkup, saveSessions, sessionMarkup, sessionTitle, suggestionsFor } from './lumino-app/practise.mjs?v=99';
 import { createMockTutor } from './lumino-app/tutor-client.mjs?v=85';
 import { tutorPose } from './lumino-app/tutor-poses.mjs?v=69';
 import { mountNumberBalance } from './lumino-app/playground/number-balance.mjs?v=89';
 import { jingle, setSound, sfx } from './lumino-app/sound.mjs?v=89';
-import { confetti } from './lumino-app/play/play.mjs?v=89';
+import { confetti } from './lumino-app/play/play.mjs?v=90';
 
 const stage = document.querySelector('#stage');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -747,7 +747,10 @@ function home(tab) {
         <button class="stat stat-link" type="button" data-open-streak title="Open your streak in Ranks">${spr('flame', 2)}${currentStreak(state)}<span class="sr"> day streak</span></button>
         <span class="stat" title="Streak shields">${spr('bolt', 2)}${state.recharges}<span class="sr"> streak shields</span></span>
         <span class="stat" title="Stars">${spr('star', 2)}${state.xp}<span class="sr"> stars</span></span>
-        <span class="stat boost-chip" data-boost hidden title="Double stars time left"></span>
+        <button class="stat boost-chip" type="button" data-boost hidden aria-expanded="false" aria-controls="boost-info"><span class="sr">Double stars, </span><b>×2</b><span data-boost-time></span></button>
+        <div class="boost-info" id="boost-info" role="status" hidden><strong>Double stars!</strong>
+          <p>Every star you earn counts twice for the next <b data-boost-left></b>.</p>
+          <p>Start your daily lesson each day to switch it on again.</p></div>
       </div>
     </header>
     <div class="body"><div class="home-content"></div></div>
@@ -801,7 +804,7 @@ const selectedSubject = () => subjectById(state.subject) || SUBJECTS[0];
 
 function subjectPicker(subject) {
   return `<details class="subject-picker"><summary aria-label="Choose subject, current subject: ${subject.name}">
-    ${uiIcon(subject.id)}${subject.name}<i aria-hidden="true"></i></summary>
+    ${uiIcon(subject.id)}<span class="picker-name">${subject.name}</span><i aria-hidden="true"></i></summary>
     <div class="subject-options" role="group" aria-label="Subjects">${SUBJECTS.map(item =>
       `<button type="button" data-subject="${item.id}" aria-pressed="${item.id === subject.id}">
         ${uiIcon(item.id)}${item.name}</button>`).join('')}</div></details>`;
@@ -853,6 +856,16 @@ function nextLesson(subject) {
 
 function bindBoost(node, isLearn) {
   const boost = node.querySelector('[data-boost]');
+  const info = node.querySelector('#boost-info');
+  // Tapping the ×2 chip explains it; a tap anywhere else or Escape closes it.
+  function showInfo(open) {
+    info.hidden = !open;
+    boost.setAttribute('aria-expanded', String(open));
+  }
+  boost.onclick = event => { event.stopPropagation(); showInfo(info.hidden); };
+  const close = event => { if (event.type === 'keydown' ? event.key === 'Escape' : !info.contains(event.target)) showInfo(false); };
+  document.addEventListener('click', close);
+  document.addEventListener('keydown', close);
   const countdown = node.querySelector('[data-daily-detail]');
   const daily = node.querySelector('[data-daily]');
   const next = isLearn ? nextLesson(selectedSubject()) : null;
@@ -862,8 +875,11 @@ function bindBoost(node, isLearn) {
     boost.hidden = !remaining;
     if (remaining) {
       const seconds = Math.ceil(remaining / 1_000);
-      boost.textContent = `×2 ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
-    }
+      const clock = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+      boost.querySelector('[data-boost-time]').textContent = clock;
+      const minutes = Math.ceil(seconds / 60);
+      info.querySelector('[data-boost-left]').textContent = minutes > 1 ? `${minutes} minutes` : `${seconds} seconds`;
+    } else showInfo(false);
     if (!daily) return;
     const today = localDay();
     const offer = Boolean(next && !remaining && (state.boostDay === null || state.boostDay < today));
@@ -882,7 +898,11 @@ function bindBoost(node, isLearn) {
   };
   refresh();
   const timer = setInterval(refresh, 1_000);
-  return () => clearInterval(timer);
+  return () => {
+    clearInterval(timer);
+    document.removeEventListener('click', close);
+    document.removeEventListener('keydown', close);
+  };
 }
 
 function launchWorkshop(back = () => home('learn'), backLabel = 'Back to the roadmap') {

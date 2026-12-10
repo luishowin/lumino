@@ -124,6 +124,15 @@ const ART = {
   clock: `<circle cx="32" cy="32" r="24" fill="#fff" ${line}/><circle cx="32" cy="32" r="20" fill="none" stroke="#3BB4FF" stroke-width="3"/><path d="M32 18v14l9 6" fill="none" ${line}/>`,
   book: `<path d="M6 14c10-4 18-2 26 4 8-6 16-8 26-4v38c-10-4-18-2-26 4-8-6-16-8-26-4z" fill="#fff" ${line}/><path d="M32 18v38" ${line}/><path d="M12 24h14M12 30h14M38 24h14M38 30h14M12 36h10" stroke="#9DB3BD" stroke-width="2"/>`,
   magnifier: `<circle cx="26" cy="26" r="16" fill="url(#og-glass)" stroke="${INK}" stroke-width="5"/><path d="M38 38l18 18" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M38 38l18 18" stroke="#C0392B" stroke-width="5" stroke-linecap="round"/>${shine(20, 20)}`,
+  tick: `<circle cx="32" cy="32" r="24" fill="url(#og-teal)" ${line}/><path d="M20 33l8 8 16-18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>${shine(23, 20)}`,
+  cross: `<circle cx="32" cy="32" r="24" fill="url(#og-red)" ${line}/><path d="M23 23l18 18M41 23L23 41" stroke="#fff" stroke-width="6" stroke-linecap="round"/>${shine(23, 20)}`,
+  pencil: `<path d="M12 52l4-14 30-30 10 10-30 30z" fill="url(#og-gold)" ${line}/><path d="M42 12l10 10" stroke="${INK}" stroke-width="2.6"/><path d="M46 8l4-4 10 10-4 4z" fill="#FF8FB1" ${line}/><path d="M12 52l4-14 10 10z" fill="#F2D29B" ${line}/><path d="M12 52l2-6 4 4z" fill="${INK}"/>`,
+  speech: `<path d="M8 14c0-4 3-7 7-7h34c4 0 7 3 7 7v22c0 4-3 7-7 7H28l-12 12v-12h-1c-4 0-7-3-7-7z" fill="#fff" ${line}/><circle cx="22" cy="25" r="3" fill="#3BB4FF"/><circle cx="32" cy="25" r="3" fill="#FF7A5C"/><circle cx="42" cy="25" r="3" fill="#FFC928"/>`,
+  scale: `<path d="M32 10v42M18 56h28" ${line}/><path d="M10 20h44" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M14 20l-8 16h16zM50 20l-8 16h16z" fill="none" stroke="${INK}" stroke-width="2"/>
+    <path d="M4 36a10 6 0 0 0 20 0zM40 36a10 6 0 0 0 20 0z" fill="url(#og-gold)" ${line}/><circle cx="32" cy="10" r="4" fill="url(#og-gold)" ${line}/>`,
+  thermometer: `<rect x="26" y="6" width="12" height="40" rx="6" fill="#fff" ${line}/><circle cx="32" cy="50" r="9" fill="url(#og-red)" ${line}/><rect x="29.5" y="20" width="5" height="28" rx="2.5" fill="#E5484D"/>`,
+  people: `<circle cx="22" cy="20" r="8" fill="#8A5230" ${line}/><circle cx="42" cy="20" r="8" fill="#E9A449" ${line}/><path d="M8 56c0-12 6-20 14-20s14 8 14 20z" fill="url(#og-blue)" ${line}/><path d="M28 56c0-12 6-20 14-20s14 8 14 20z" fill="url(#og-pink)" ${line}/>`,
+  graph: `<rect x="6" y="6" width="52" height="52" rx="6" fill="#fff" ${line}/><path d="M14 14v36h36" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><path d="M16 46l10-10 8 6 14-20" fill="none" stroke="#FF7A5C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
 };
 
 export const OBJECTS = Object.keys(ART);

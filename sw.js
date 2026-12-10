@@ -1,8 +1,8 @@
-const CACHE = "lumino-v89";
+const CACHE = "lumino-v101";
 const RUNTIME = "lumino-runtime";
 const ASSETS = [
   "./", "./index.html", "./lumino-app/", "./lumino-app/index.html", "./learn.html", "./about.html",
-  "./styles.css", "./landing.css", "./app.js?v=89", "./manifest.webmanifest", "./assets/lumino-icon-192.png?v=46", "./assets/lumino-icon-512.png", "./assets/lumino-maskable.png",
+  "./styles.css", "./landing.css", "./app.js?v=99", "./manifest.webmanifest", "./assets/lumino-icon-192.png?v=46", "./assets/lumino-icon-512.png", "./assets/lumino-maskable.png",
   "./assets/lumino-icon-192-white.png?v=67", "./assets/lumino-icon-512-white.png?v=67", "./assets/lumino-maskable-white.png?v=67", "./assets/lumino-apple-touch-white.png?v=67",
   "./assets/lumino-preview.png?v=47", "./assets/lumino-favicon.png?v=46", "./assets/lumino-fire-hydrant.webp", "./assets/lumino-grass-soil.webp",
   "./assets/lumino-linda.webp?v=19", "./assets/lumino-charles.webp?v=19",
@@ -24,13 +24,13 @@ const ASSETS = [
   "./assets/ui-icons/avatar-coral.webp", "./assets/ui-icons/avatar-sky.webp",
   "./lumino-app/onboarding.mjs?v=86", "./lumino-app/onboarding.css?v=86",
   "./tutor/assets/linda.webp", "./tutor/assets/charles.webp", "./tutor/assets/charles-avatar.webp",
-  "./lumino-app/app.css?v=89", "./lumino-app/practise.css?v=5", "./lumino-app/practise.mjs?v=85", "./lumino-app/tutor-client.mjs?v=85", "./lumino-app/content.mjs?v=78", "./lumino-app/curriculum.mjs?v=85",
+  "./lumino-app/app.css?v=96", "./lumino-app/practise.css?v=101", "./lumino-app/practise.mjs?v=99", "./lumino-app/tutor-client.mjs?v=85", "./lumino-app/content.mjs?v=78", "./lumino-app/curriculum.mjs?v=85",
   "./lumino-app/pixel-art.mjs?v=81", "./lumino-app/progress.mjs?v=89", "./lumino-app/shortcut.mjs?v=68", "./lumino-app/install-guide.mjs?v=1",
   "./lumino-app/profile.mjs?v=89", "./lumino-app/guardian-preview.mjs?v=85",
   "./lumino-app/roadmap.mjs?v=89", "./lumino-app/physics-motion.mjs?v=59", "./lumino-app/cart-workshop.mjs?v=34",
   "./lumino-app/balance-workshop.mjs?v=78", "./lumino-app/workshop/", "./lumino-app/workshop/index.html",
   "./lumino-app/story-lesson.css?v=89",
-  "./lumino-app/story-lesson.mjs?v=89",
+  "./lumino-app/story-lesson.mjs?v=91",
   "./lumino-app/speech.mjs?v=1", "./lumino-app/tutor-poses.mjs?v=69",
   "./assets/lumino-maskable-192-white.png?v=68", "./assets/shortcuts/learn-96.png", "./assets/shortcuts/bolt-96.png",
   "./lumino-app/lessons/index.mjs",
@@ -47,8 +47,8 @@ const ASSETS = [
   "./lumino-app/lessons/math/math-halves.mjs",
   "./lumino-app/lessons/math/math-quarters.mjs",
   "./lumino-app/lessons/math/math-mystery-crate.mjs",
-  "./lumino-app/visuals.mjs?v=89", "./lumino-app/visuals.css?v=82",
-  "./lumino-app/playground/core.mjs?v=89", "./lumino-app/objects.mjs?v=89", "./lumino-app/sound.mjs?v=89", "./lumino-app/play/rules.mjs?v=89", "./lumino-app/play/play.mjs?v=89", "./lumino-app/play/play.css?v=89", "./lumino-app/playground/number-balance.mjs?v=89", "./lumino-app/playground/playground.css?v=1",
+  "./lumino-app/visuals.mjs?v=90", "./lumino-app/visuals.css?v=90",
+  "./lumino-app/playground/core.mjs?v=89", "./lumino-app/objects.mjs?v=90", "./lumino-app/sound.mjs?v=89", "./lumino-app/option-art.mjs?v=91", "./lumino-app/play/rules.mjs?v=89", "./lumino-app/play/play.mjs?v=90", "./lumino-app/play/play.css?v=89", "./lumino-app/playground/number-balance.mjs?v=89", "./lumino-app/playground/playground.css?v=1",
   "./lumino-app/lessons/chemistry/chemistry-physical-and-chemical-change-intro.mjs",
   "./lumino-app/lessons/chemistry/chemistry-the-periodic-table-intro.mjs",
   "./lumino-app/lessons/chemistry/chemistry-acids-and-bases-intro.mjs",

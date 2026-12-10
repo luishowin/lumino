@@ -92,3 +92,48 @@
 .skip-play{display:block;margin-inline:auto}
 :root.reduce-motion .story-page.cheer,:root.reduce-motion .story-page.shake{animation:none}
 @media (prefers-reduced-motion:reduce){.story-page.cheer,.story-page.shake,.star-row i,.vis-numberline .jump{animation:none;stroke-dashoffset:0}}
+
+/* illustrated answer options: a picture above the words, on a soft sky tile */
+.art-choices{grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr))}
+.art-choices .choice{flex-direction:column;justify-content:flex-start;text-align:center;gap:.5rem;padding:.6rem .6rem .75rem}
+.art-choices .choice > b,.art-choices .oa-text{font-family:inherit;font-weight:700;font-size:1rem;line-height:1.25}
+.oa{display:grid;place-items:center;width:100%;height:5rem;border-radius:.7rem;padding:.35rem;
+  background:linear-gradient(#bfe6ff,#e9f7ff 70%,#9fe08a 70%,#7fcf6a);box-shadow:inset 0 -3px 0 #0001;overflow:hidden;
+  transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.oa > .obj{width:3.4rem;height:3.4rem;filter:drop-shadow(0 3px 0 #0002)}
+.oa-math{background:linear-gradient(#bfe6ff,#e9f7ff)}
+.oa .vis{padding:.15rem;gap:.4rem;transform-origin:center;max-width:100%}
+.oa .vis-blocks{flex-wrap:nowrap;gap:.45rem;padding:0;align-items:center}
+.oa .vb-group{padding:0;gap:2px;max-width:none;min-width:0;flex-wrap:nowrap}
+.oa .vb-group:has(.vb-one){max-width:2.6rem;min-width:0;flex-wrap:wrap}
+.oa .vb-group:has(.vb-hundred){display:grid;grid-template-columns:repeat(4,auto)}
+.oa .vb-group small{display:none}
+.oa .vb-hundred{width:1.25rem;height:1.25rem;border-radius:3px}
+.oa .vb-ten{width:.38rem;height:2.6rem;border-radius:2px}
+.oa .vb-one{width:.55rem;height:.55rem;border-radius:2px}
+.oa .vis-fraction svg{width:3.8rem;height:3.8rem}
+.oa .vis-groups{gap:.3rem;transform:scale(.8);margin:-.4rem}
+.oa-fruit{display:inline-flex;flex-wrap:wrap;justify-content:center;max-width:7rem;gap:.1rem}
+.oa-fruit .obj{width:calc(3.2rem - var(--n) * .35rem);height:calc(3.2rem - var(--n) * .35rem)}
+.oa-sum{display:inline-flex;align-items:center;gap:.2rem;flex-wrap:wrap;justify-content:center}
+.oa-sum b,.oa-many b{color:#173042;font-size:1.2rem;font-weight:800}
+.oa-sum .oa-fruit{max-width:4.5rem}.oa-sum .obj{width:1.5rem;height:1.5rem}
+.oa-many{display:inline-flex;align-items:center;gap:.3rem}.oa-many .obj{width:2.8rem;height:2.8rem}
+.art-choices .choice:hover:not(:disabled) .oa{transform:translateY(-3px) rotate(-1.5deg)}
+.art-choices .choice.right .oa{background:linear-gradient(#c9f7e6,#8fe9c5)}
+.art-choices .choice.wrong .oa{background:linear-gradient(#ffe0d9,#ffb7a8);filter:saturate(.7)}
+@media (prefers-reduced-motion:reduce){.oa{transition:none}.art-choices .choice:hover .oa{transform:none}}
+.oa-badge i{display:grid;place-items:center;width:3.2rem;height:3.2rem;border-radius:38% 62% 55% 45%/50% 40% 60% 50%;background:var(--c);
+  color:#173042;font:800 1.6rem/1 var(--sans,system-ui);font-style:normal;border:3px solid #173042;box-shadow:inset -5px -6px 0 #0002,inset 4px 4px 0 #fff6}
+/* each tile gets its own sky so a row of options never looks like copies */
+.art-choices .choice:nth-child(4n+2) .oa:not(.oa-math){background:linear-gradient(#ffd9b3,#fff1dc 70%,#9fe08a 70%,#7fcf6a)}
+.art-choices .choice:nth-child(4n+3) .oa:not(.oa-math){background:linear-gradient(#e3d2ff,#f5edff 70%,#9fe08a 70%,#7fcf6a)}
+.art-choices .choice:nth-child(4n+4) .oa:not(.oa-math){background:linear-gradient(#c8f5e3,#eefcf6 70%,#9fe08a 70%,#7fcf6a)}
+.art-choices .choice:nth-child(4n+2) .oa-math{background:linear-gradient(#ffd9b3,#fff1dc)}
+.art-choices .choice:nth-child(4n+3) .oa-math{background:linear-gradient(#e3d2ff,#f5edff)}
+.art-choices .choice:nth-child(4n+4) .oa-math{background:linear-gradient(#c8f5e3,#eefcf6)}
+.art-choices .choice.right .oa{background:linear-gradient(#c9f7e6,#8fe9c5)!important}
+.art-choices .choice.wrong .oa{background:linear-gradient(#ffe0d9,#ffb7a8)!important}
+.oa-gauge{position:relative}
+.oa-gauge svg{width:6rem;height:3.6rem;overflow:visible}
+.oa-gauge .obj{position:absolute;right:.4rem;bottom:.3rem;width:1.7rem;height:1.7rem}

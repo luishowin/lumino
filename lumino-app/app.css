@@ -179,7 +179,15 @@ body{background:var(--bg) url("../assets/parks/spring.webp") center 42% / max(10
 .subject-options button[aria-pressed="true"]{color:var(--mint);background:#203e3b;font-weight:600}
 .subject-options button[aria-pressed="true"]::after{content:"✓";margin-left:auto}
 @media(max-width:32rem){.header-start:has(.subject-picker) .brand span{display:none}.header-start{gap:.35rem}}
-.stats{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:.35rem}
+.stats{display:flex;justify-content:flex-end;flex-wrap:nowrap;flex:none;gap:.35rem}
+/* Keep logo, subject and stats on one line: give up the word "Lumino", then squeeze the chips. */
+.topbar{flex-wrap:nowrap}
+.header-start{flex:1 1 auto}
+.subject-picker{min-width:0}
+.subject-picker summary{white-space:nowrap}
+@media(max-width:36rem){.topbar:has(.boost-chip:not([hidden])) .brand span{display:none}}
+@media(max-width:26rem){.topbar:has(.boost-chip:not([hidden])) :is(.stat,.boost-chip){padding-inline:.3rem;gap:.15rem;font-size:.78rem}
+  .topbar:has(.boost-chip:not([hidden])) .stats{gap:.2rem}}
 .stat{display:inline-flex;align-items:center;gap:.3rem;background:var(--surface);padding:.2rem .55rem;font-weight:700;font-size:.875rem;clip-path:var(--snip-s);min-height:1.9rem}
 .body{flex:1;min-height:0;overflow:auto;
   padding:1.05rem calc(var(--gutter) + var(--safe-right)) calc(1.25rem + var(--dock-height)) calc(var(--gutter) + var(--safe-left));
@@ -687,7 +695,26 @@ button.map-node{cursor:pointer}
 .map-toast:empty{padding:0;border:0}
 .stat-link{border:0;cursor:pointer}
 .stat-link:hover{background:var(--surface2)}
-.boost-chip{background:var(--banana);color:var(--bg);font-variant-numeric:tabular-nums}
+/* ×2 double-stars chip: purple, glowing, and tappable for an explanation */
+.boost-chip{position:relative;border:0;cursor:pointer;color:#fff;background:linear-gradient(135deg,#B36BFF,#7A3CF0);
+  font-variant-numeric:tabular-nums;clip-path:none;border-radius:.4rem;gap:.25rem;
+  box-shadow:0 0 0 1px #D9B8FF80,0 0 .7rem #A45CFFcc;animation:boost-glow 1.8s ease-in-out infinite}
+.boost-chip b{font-weight:800;color:#FFE27A;text-shadow:0 0 .35rem #FFE27A99}
+.boost-chip:hover,.boost-chip[aria-expanded="true"]{background:linear-gradient(135deg,#C58AFF,#8A4BFF)}
+.boost-chip:focus-visible{outline:2px solid #FFE27A;outline-offset:2px}
+@keyframes boost-glow{50%{box-shadow:0 0 0 1px #E9D5FF,0 0 1.2rem .15rem #B36BFFee}}
+.stats{position:relative}
+.boost-info{position:absolute;z-index:8;top:calc(100% + .5rem);right:0;width:min(16rem,calc(100vw - 2rem));padding:.75rem .9rem;
+  background:#2A1650;color:#fff;border:1px solid #B36BFF;border-radius:.6rem;box-shadow:0 0 1.2rem #7A3CF080,0 .6rem 1.4rem #0008;
+  font-size:.9rem;line-height:1.4;animation:boost-pop .25s cubic-bezier(.3,1.5,.5,1)}
+.boost-info::before{content:"";position:absolute;top:-.45rem;right:1.4rem;width:.8rem;height:.8rem;background:#2A1650;
+  border:solid #B36BFF;border-width:1px 0 0 1px;transform:rotate(45deg)}
+.boost-info strong{display:block;color:#FFE27A;font-size:1rem;margin-bottom:.2rem}
+.boost-info p{margin:.25rem 0 0}
+.boost-info[hidden]{display:none}
+@keyframes boost-pop{from{opacity:0;transform:translateY(-.3rem) scale(.96)}}
+:root.reduce-motion .boost-chip,:root.reduce-motion .boost-info{animation:none}
+@media (prefers-reduced-motion:reduce){.boost-chip,.boost-info{animation:none}}
 .daily-lesson{position:absolute;inset:auto 0 calc(var(--dock-height) + .25rem);display:grid;justify-items:center;
   pointer-events:none;padding-inline:calc(var(--gutter) + var(--safe-right)) calc(var(--gutter) + var(--safe-left))}
 .daily-lesson .btn{pointer-events:auto;display:grid;gap:.1rem;width:min(100%,19rem);padding:.5rem .75rem;line-height:1.2}
@@ -797,10 +824,16 @@ html:not(.reduce-motion) .update-toast{animation:enter .35s var(--ease) both}
 .map-bob{position:absolute;inset:0;display:grid;place-items:center;isolation:isolate;animation:map-bob 1.8s ease-in-out infinite}
 .map-glow{position:absolute;inset:-28%;z-index:-1;border-radius:50%;pointer-events:none;
   background:conic-gradient(from 0deg,#FFE135,#FF7A5C,#FF8FB1,#6AF4BF,#3BB4FF,#FFE135);filter:blur(10px);opacity:.85;
-  -webkit-mask:radial-gradient(circle,transparent 38%,#000 40%);mask:radial-gradient(circle,transparent 38%,#000 40%);
+  -webkit-mask:radial-gradient(circle closest-side,transparent 52%,#000 60%,#000 70%,transparent 100%);
+  mask:radial-gradient(circle closest-side,transparent 52%,#000 60%,#000 70%,transparent 100%);
   animation:map-spin 4s linear infinite}
 .map-ring{position:absolute;inset:-6%;z-index:-1;border-radius:50%;border:3px solid var(--banana);pointer-events:none;animation:map-ring 1.8s ease-out infinite}
-.map-node[data-node-state="current"] .map-node-icon svg{fill:var(--banana);color:#1A1600}
+.map-node[data-node-state="current"] .map-node-icon svg{fill:rgb(255 225 53 / .38);color:var(--banana)}
+/* the wheel's inside is a see-through yellow wash, so the park shows through between the spokes */
+.map-bob::before{content:"";position:absolute;inset:2%;z-index:-1;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,#FFE13540,#FFE13514 70%);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+/* push the card clear of the glow so it never overlaps the wheel */
+.map-node[data-node-state="current"]{gap:calc(.65rem + 15px)}
 .map-node[data-node-state="current"] .map-node-icon b{color:#1A1600}
 .map-node-icon{isolation:isolate}
 .map-play{position:absolute;top:-.55rem;left:50%;translate:-50% 0;z-index:2;padding:.1rem .5rem;border-radius:999px;background:var(--coral);color:#fff;
@@ -815,3 +848,7 @@ html:not(.reduce-motion) .update-toast{animation:enter .35s var(--ease) both}
 @media (prefers-reduced-motion:reduce){:is(.map-bob,.map-glow,.map-ring){animation:none!important}.map-ring{display:none}}
 .results-hero::before { content: ""; position: absolute; inset: -18% -30%; z-index: -1; pointer-events: none;
   background: radial-gradient(closest-side, rgb(8 16 22 / .62), rgb(8 16 22 / .3) 60%, transparent); }
+/* On the narrowest phones the picker keeps its icon and arrow; the name shortens with an ellipsis rather than being cut. */
+.subject-picker summary .picker-name{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.subject-picker summary i{flex:none}
+@media(max-width:21.5rem){.topbar:has(.boost-chip:not([hidden])) .picker-name{display:none}}

@@ -3,6 +3,7 @@
 
 import { subjectById, topicById } from './curriculum.mjs?v=85';
 import { cleanQuestion } from './tutor-client.mjs?v=85';
+import { optionsArt } from './option-art.mjs?v=91';
 
 export const PRACTISE_KEY = 'lumino.practise.v1';
 export const SESSION_GOAL = 5;
@@ -86,40 +87,41 @@ export function suggestionsFor(subject) {
   return [`Quiz me on ${starter.name}`, `Explain ${other.name} simply`, 'Give me a hard question'];
 }
 
+const PROMPT_ICONS = [
+  '<path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 1-1 1.7v.5"/><circle cx="12" cy="17" r=".6" fill="currentColor"/><circle cx="12" cy="12" r="9"/>',
+  '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+  '<path d="M12 3c1 3 4 4.5 4 8.5a4 4 0 0 1-8 0c0-1.6.7-2.7 1.5-3.5.2 1.5 1 2.3 2 2.5C11 8 11 5.5 12 3z"/><path d="M6 15a6 6 0 0 0 12 0"/>',
+];
+const svg = (paths, cls = 'pr-icon') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
+
+/** Practise home: one "ask" panel (tutor, message box, starter prompts), then practice cards in a tidy grid. */
 export function practiseHomeMarkup({ subject, tutor, mistakes, sessions, suggestions, guided, guidedNote }) {
   const recent = sessions.slice(0, 4);
   return `
   <div class="practise-home">
-    <section class="pr-hero" data-tutor="${tutor.id}" aria-labelledby="practice-title">
-      <div class="pr-portrait" aria-hidden="true"></div>
-      <div>
-        <h2 id="practice-title">What would you like to practise?</h2>
-        <p>${escapeText(tutor.name)} is ready. Ask anything or pick a prompt.</p>
+    <section class="pr-panel pr-ask" data-tutor="${tutor.id}" aria-labelledby="practice-title">
+      <div class="pr-hero">
+        <div class="pr-portrait" aria-hidden="true"></div>
+        <div>
+          <h2 id="practice-title">What would you like to practise?</h2>
+          <p>${escapeText(tutor.name)} is ready. Ask anything, or try one of these.</p>
+        </div>
       </div>
-    </section>
-    <form class="pr-composer" data-compose>
-      <label class="sr" for="pr-input">Message ${escapeText(tutor.name)}</label>
-      <input id="pr-input" name="message" type="text" maxlength="500" autocomplete="off" enterkeyhint="send"
-        placeholder="Ask ${escapeText(tutor.name)} about ${escapeText(subject.name)}…">
-      <button class="pr-send" type="submit" aria-label="Send message" disabled>↑</button>
-    </form>
-    <div class="pr-suggest" role="group" aria-label="Suggested prompts">
-      ${suggestions.map(text => `<button class="chip" type="button" data-prompt="${escapeText(text)}">${escapeText(text)}</button>`).join('')}
-    </div>
-    <div class="pr-attach" role="group" aria-label="Attachments, coming soon">
-      <button class="chip" type="button" disabled>
-        <svg class="pr-attach-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="3.5"/></svg>
-        Photo <span class="pr-soon">Available soon</span></button>
-      <button class="chip" type="button" disabled>
-        <svg class="pr-attach-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M3 15v5h18v-5"/></svg>
-        File <span class="pr-soon">Available soon</span></button>
-    </div>
-    <section class="pr-section" aria-labelledby="pr-mistakes">
-      <h3 id="pr-mistakes">Practise your mistakes</h3>
-      ${mistakes.length
-        ? `<div class="practice-choices">${mistakes.map(item => `<button class="choice" type="button" data-mistake="${escapeText(item.id)}">
-            <span><b>${escapeText(item.title)}</b><small>${item.misses} different questions missed</small></span></button>`).join('')}</div>`
-        : '<p class="empty muted">Questions you miss will collect here, so you can practise exactly what you need.</p>'}
+      <form class="pr-composer" data-compose>
+        <label class="sr" for="pr-input">Message ${escapeText(tutor.name)}</label>
+        <input id="pr-input" name="message" type="text" maxlength="500" autocomplete="off" enterkeyhint="send"
+          placeholder="Ask ${escapeText(tutor.name)} anything…">
+        <span class="pr-attach" role="group" aria-label="Attachments, coming soon">
+          <button class="pr-attach-btn" type="button" disabled title="Photo: available soon" aria-label="Add a photo, available soon">
+            ${svg('<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="3.5"/>', 'pr-attach-icon')}</button>
+          <button class="pr-attach-btn" type="button" disabled title="File: available soon" aria-label="Add a file, available soon">
+            ${svg('<path d="M12 15V3m-5 5 5-5 5 5M3 15v5h18v-5"/>', 'pr-attach-icon')}</button>
+        </span>
+        <button class="pr-send" type="submit" aria-label="Send message" disabled>↑</button>
+      </form>
+      <div class="pr-suggest" role="group" aria-label="Suggested prompts">
+        ${suggestions.map((text, i) => `<button class="pr-prompt" type="button" data-prompt="${escapeText(text)}">${svg(PROMPT_ICONS[i % PROMPT_ICONS.length])}<span>${escapeText(text)}</span><i aria-hidden="true">→</i></button>`).join('')}
+      </div>
     </section>
     ${recent.length ? `<section class="pr-section" aria-labelledby="pr-jump">
       <h3 id="pr-jump">Jump back in</h3>
@@ -131,11 +133,21 @@ export function practiseHomeMarkup({ subject, tutor, mistakes, sessions, suggest
           <span class="pr-ring" style="--pct:${pct}" aria-hidden="true"><span class="pr-ring-num">${pct}%</span></span>
           <span><b>${escapeText(session.title)}</b><small>${escapeText(owner?.name ?? '')} · ${answered} answered</small></span></button></li>`;
       }).join('')}</ul></section>` : ''}
-    <section class="pr-section" aria-labelledby="pr-guided">
-      <h3 id="pr-guided">Guided practice</h3>
-      <p class="muted">${escapeText(guidedNote)}</p>
-      ${guided}
-    </section>
+    <div class="pr-cards">
+      <section class="pr-panel pr-card" aria-labelledby="pr-guided">
+        <header>${svg('<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>', 'pr-card-icon')}
+          <div><h3 id="pr-guided">Guided practice</h3><p>${escapeText(guidedNote)}</p></div></header>
+        ${guided}
+      </section>
+      <section class="pr-panel pr-card" aria-labelledby="pr-mistakes">
+        <header>${svg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>', 'pr-card-icon pr-card-icon-coral')}
+          <div><h3 id="pr-mistakes">Practise your mistakes</h3><p>${mistakes.length ? 'Pick one to try those questions again.' : 'Questions you miss will collect here, so you can practise exactly what you need.'}</p></div></header>
+        ${mistakes.length
+          ? `<div class="practice-choices">${mistakes.map(item => `<button class="choice" type="button" data-mistake="${escapeText(item.id)}">
+              <span><b>${escapeText(item.title)}</b><small>${item.misses} different questions missed</small></span></button>`).join('')}</div>`
+          : '<p class="pr-empty">Nothing yet. Nice work!</p>'}
+      </section>
+    </div>
   </div>`;
 }
 
@@ -242,7 +254,7 @@ export function bindSession(node, { session, subject, tutor, client, reducedMoti
     stem.textContent = question.stem;
     wrap.setAttribute('aria-labelledby', stem.id);
     const options = document.createElement('div');
-    options.className = 'choices';
+    options.className = 'choices art-choices';
     const feedback = document.createElement('p');
     feedback.className = 'pr-explain';
     feedback.setAttribute('role', 'status');
@@ -260,12 +272,14 @@ export function bindSession(node, { session, subject, tutor, client, reducedMoti
       feedback.dataset.result = right ? 'right' : 'retry';
     }
 
+    const art = optionsArt(question.options, subject.id);
     question.options.forEach((label, index) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'choice';
       const text = document.createElement('b');
       text.textContent = label;
+      button.insertAdjacentHTML('beforeend', art[index]);
       button.append(text);
       button.addEventListener('click', () => {
         if (Number.isInteger(message.picked)) return;

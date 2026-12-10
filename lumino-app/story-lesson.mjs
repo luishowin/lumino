@@ -1,9 +1,10 @@
 import { balanceMarkup, bindBalanceWorkshop, challengeComplete, createTrial } from './balance-workshop.mjs?v=78';
 import { escapeHTML as esc } from './profile.mjs?v=89';
 import { createDictation, recognitionSupported, say, hush } from './speech.mjs?v=1';
-import { renderVisual } from './visuals.mjs?v=89';
+import { renderVisual } from './visuals.mjs?v=90';
+import { optionsHTML } from './option-art.mjs?v=91';
 import { dragArea, buzz } from './playground/core.mjs?v=89';
-import { mountPlay } from './play/play.mjs?v=89';
+import { mountPlay } from './play/play.mjs?v=90';
 import { check as checkPlay, describe as describePlay, initial as initialPlay, solution as playSolution } from './play/rules.mjs?v=89';
 import { sfx } from './sound.mjs?v=89';
 
@@ -158,7 +159,7 @@ export function mountStory(node, lesson, session, { person, dialogue, profile, h
         title = item.q;
         body = renderVisual(item.visual);
         if (item.type === 'mcq') {
-          body += `<div class="choices${micro ? ' kid-choices' : ''}" style="--n:${item.options.length}">${item.options.map((o, i) => `<button class="choice ${done && i === item.answer ? 'right' : done && i === value ? 'wrong' : ''}" data-option="${i}" ${done ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>`;
+          body += `<div class="choices art-choices${micro ? ' kid-choices' : ''}" style="--n:${item.options.length}">${optionsHTML(item.options, esc, lesson.subject).map((art, i) => `<button class="choice ${done && i === item.answer ? 'right' : done && i === value ? 'wrong' : ''}" data-option="${i}" ${done ? 'disabled' : ''}>${art}</button>`).join('')}</div>`;
         } else if (item.type === 'number') {
           const draft = done ? String(value) : session.drafts.get(item.id) ?? '';
           body += `<div class="number-answer"><output class="number-entry${done ? (right ? ' right' : ' wrong') : ''}" data-entry aria-live="polite">${esc(draft) || '?'}</output>${item.unit ? `<span class="unit">${esc(item.unit)}</span>` : ''}</div>${done ? '' : keypad()}`;

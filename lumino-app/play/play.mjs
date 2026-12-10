@@ -2,7 +2,7 @@
 // put pieces into a leaf or a circuit, hop a frog along a number line, roll a bike along a track.
 // Rules live in rules.mjs; this file draws them and handles the moving.
 import { dragArea, buzz, esc } from '../playground/core.mjs?v=89';
-import { obj } from '../objects.mjs?v=89';
+import { obj } from '../objects.mjs?v=90';
 import { sfx, jingle } from '../sound.mjs?v=89';
 import { accepts, check, initial, isSlider, place, snap, tokens, total, tray, zones } from './rules.mjs?v=89';
 

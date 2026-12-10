@@ -1,22 +1,53 @@
 /* ---------- Practise home ---------- */
-.practise-home{display:grid;gap:1.05rem;max-width:40rem;margin:.35rem auto 0}
-.pr-hero,.pr-session{--pose-sheet:url("../tutor/assets/charles-poses.webp")}
-.pr-hero[data-tutor="linda"],.pr-session[data-tutor="linda"]{--pose-sheet:url("../tutor/assets/linda-poses.webp")}
-.pr-hero{display:grid;grid-template-columns:clamp(4.25rem,18vw,5.5rem) minmax(0,1fr);align-items:center;gap:.85rem}
+.practise-home{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;max-width:44rem;margin:.35rem auto 0}
+.pr-ask,.pr-session{--pose-sheet:url("../tutor/assets/charles-poses.webp")}
+.pr-ask[data-tutor="linda"],.pr-session[data-tutor="linda"]{--pose-sheet:url("../tutor/assets/linda-poses.webp")}
 .pr-portrait,.pr-avatar{aspect-ratio:1;background:var(--pose-sheet) left top / 200% 200% no-repeat;image-rendering:pixelated}
 .pr-portrait{width:100%}
-.pr-hero h2{font-size:clamp(1.5rem,4.5vw + .4rem,2rem);line-height:1.1;text-wrap:balance}
+
+/* panels: one frosted surface per group, so every feature sits inside a clear box */
+.pr-panel{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:.85rem;padding:1rem;background:rgb(13 27 36 / .78);border:1px solid var(--line);border-radius:.9rem;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 .6rem 1.4rem rgb(0 0 0 / .25)}
+.pr-hero{display:grid;grid-template-columns:clamp(3.75rem,15vw,4.75rem) minmax(0,1fr);align-items:center;gap:.85rem}
+.pr-hero h2{font-size:clamp(1.4rem,4vw + .4rem,1.9rem);line-height:1.1;text-wrap:balance}
 .pr-hero p{color:var(--muted);margin-top:.25rem}
 
 /* composer: same snipped-corner outline technique as .choice */
 .pr-composer{--edge:var(--line);--fill:var(--surface);--inner:calc(var(--cut-l) - .585786 * var(--stroke));
-  position:relative;isolation:isolate;display:flex;align-items:center;gap:.5rem;min-height:3.5rem;
+  position:relative;isolation:isolate;display:flex;align-items:center;gap:.35rem;min-height:3.5rem;
   padding:.3rem .35rem .3rem 1rem;background:var(--edge);clip-path:var(--snip)}
 .pr-composer::before{content:"";position:absolute;inset:var(--stroke);z-index:-1;pointer-events:none;background:var(--fill);
   clip-path:polygon(0 0,100% 0,100% calc(100% - var(--inner)),calc(100% - var(--inner)) 100%,0 100%)}
 .pr-composer:focus-within{--edge:var(--banana)}
 .pr-composer input{flex:1;min-width:0;height:2.75rem;background:none;border:0;outline:0;color:var(--text);font:inherit}
 .pr-composer input::placeholder{color:var(--muted)}
+.pr-attach{display:flex;gap:.1rem;flex:none}
+.pr-attach-btn{display:grid;place-items:center;width:2.4rem;height:2.4rem;border:0;border-radius:.4rem;background:none;color:var(--muted);cursor:not-allowed;opacity:.65}
+.pr-attach-icon{width:1.2rem;height:1.2rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* starter prompts: full-width rows with an icon and an arrow, not loose chips */
+.pr-suggest{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12.5rem),1fr));gap:.5rem}
+.pr-prompt{display:flex;align-items:center;gap:.6rem;min-height:3rem;padding:.55rem .75rem;border:1px solid var(--line);border-radius:.6rem;
+  background:var(--surface2);color:var(--text);font:600 .95rem/1.25 var(--sans);text-align:left;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+.pr-prompt span{flex:1;min-width:0}
+.pr-prompt i{font-style:normal;color:var(--muted);transition:transform .15s}
+.pr-prompt:hover{border-color:var(--mint);background:#1c3a3a}
+.pr-prompt:hover i{transform:translateX(3px);color:var(--mint)}
+.pr-prompt:focus-visible{outline:2px solid var(--banana);outline-offset:2px}
+.pr-icon{flex:none;width:1.35rem;height:1.35rem;fill:none;stroke:var(--banana);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* practice cards: side by side when there is room */
+.pr-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem;align-items:start}
+.pr-card header{display:flex;gap:.7rem;align-items:flex-start}
+.pr-card h3{font-size:1.2rem;line-height:1.2}
+.pr-card header p{color:var(--muted);font-size:.9rem;line-height:1.4;margin-top:.2rem}
+.pr-card-icon{flex:none;width:2.4rem;height:2.4rem;padding:.45rem;border-radius:.6rem;background:#143B33;fill:none;stroke:var(--mint);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pr-card-icon-coral{background:#3A211F;stroke:var(--coral)}
+.pr-empty{padding:.7rem .85rem;border:1px dashed var(--line);border-radius:.6rem;color:var(--muted);font-size:.9rem;text-align:center}
+.pr-card .choice{min-height:3rem}
+
+.pr-section{display:grid;gap:.65rem}
+.pr-section h3{font-size:1.2rem}
 .pr-send{flex:none;display:grid;place-items:center;width:2.75rem;height:2.75rem;border:0;background:var(--mint);color:#06131A;
   font-weight:800;font-size:1.25rem;line-height:1;cursor:pointer;clip-path:var(--snip-s);transition:filter .15s}
 .pr-send:hover:not(:disabled){filter:brightness(1.07)}
@@ -25,20 +56,9 @@
 .pr-send:focus-visible{outline:var(--stroke) solid var(--text);outline-offset:-4px}
 .pr-stop{background:var(--banana)}
 .pr-send[hidden]{display:none}
-
-.pr-suggest,.pr-attach{display:flex;flex-wrap:wrap;gap:.5rem}
 .pr-quick{display:flex;gap:.5rem;overflow-x:auto;scrollbar-width:none;padding-bottom:.15rem}
 .pr-quick::-webkit-scrollbar{display:none}
 .pr-quick .chip,.pr-attach .chip{flex:none}
-.pr-suggest .chip{max-width:100%;padding-block:.35rem;text-align:left}
-.pr-attach .chip:disabled{opacity:1;color:var(--muted);cursor:not-allowed}
-.pr-attach-icon{width:1.125rem;height:1.125rem;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.pr-soon{color:#ffdf00;white-space:nowrap;font-size:.75rem;font-weight:700}
-
-.pr-section{display:grid;gap:.65rem}
-.pr-attach + .pr-section{margin-block-start:1.45rem}
-.pr-section h3{font-size:1.25rem}
-.pr-section .empty{padding:.9rem 1rem}
 .pr-jump{display:flex;gap:.65rem;list-style:none;margin:0;padding:0 0 .35rem;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}
 .pr-jump::-webkit-scrollbar{display:none}
 .pr-jump li{flex:0 0 min(80%,17rem);scroll-snap-align:start}
@@ -89,3 +109,16 @@
   .pr-composer{border:var(--stroke) solid CanvasText;clip-path:none}
   .pr-send{border:var(--stroke) solid ButtonText}
 }
+
+/* Rounded cards with the app's snipped bottom-right corner: rounded on three corners, cut on the fourth,
+   with the border carried along the cut so the edge never looks broken. */
+:is(.pr-panel,.pr-prompt,.pr-empty){--cut:var(--cut-l,14px);--edge-c:var(--line);position:relative;
+  clip-path:polygon(0 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%);border-bottom-right-radius:0}
+:is(.pr-panel,.pr-prompt,.pr-empty)::after{content:"";position:absolute;right:-1px;bottom:-1px;width:var(--cut);height:var(--cut);pointer-events:none;
+  background:linear-gradient(to top left,transparent 50%,var(--edge-c) 50% calc(50% + 1.2px),transparent calc(50% + 1.2px))}
+:is(.pr-prompt,.pr-empty){--cut:var(--cut-s,8px)}
+.pr-prompt:hover{--edge-c:var(--mint)}
+.pr-empty{border-style:solid;background:rgb(255 255 255 / .03)}
+/* both practice cards share one height */
+.pr-cards{align-items:stretch}
+.pr-card{align-content:start}

@@ -819,8 +819,11 @@ function bindSubjectPicker(node, tab) {
     if (!picker.contains(event.target)) picker.open = false;
   }
   document.addEventListener('pointerdown', closeOutside);
+  // Close when keyboard focus moves somewhere else. Safari (all of iOS) never focuses a tapped <button>, so tapping
+  // an option blurs the summary with no relatedTarget; closing then would hide the option before its click lands.
+  // Taps outside are handled by closeOutside instead.
   picker.addEventListener('focusout', event => {
-    if (!picker.contains(event.relatedTarget)) picker.open = false;
+    if (event.relatedTarget && !picker.contains(event.relatedTarget)) picker.open = false;
   });
   picker.addEventListener('keydown', event => {
     if (event.key === 'Escape' && picker.open) {

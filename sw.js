@@ -1,8 +1,8 @@
-const CACHE = "lumino-v102";
+const CACHE = "lumino-v103";
 const RUNTIME = "lumino-runtime";
 const ASSETS = [
   "./", "./index.html", "./lumino-app/", "./lumino-app/index.html", "./learn.html", "./about.html",
-  "./styles.css", "./landing.css", "./app.js?v=102", "./manifest.webmanifest", "./assets/lumino-icon-192.png?v=46", "./assets/lumino-icon-512.png", "./assets/lumino-maskable.png",
+  "./styles.css", "./landing.css", "./app.js?v=103", "./manifest.webmanifest", "./assets/lumino-icon-192.png?v=46", "./assets/lumino-icon-512.png", "./assets/lumino-maskable.png",
   "./assets/lumino-icon-192-white.png?v=67", "./assets/lumino-icon-512-white.png?v=67", "./assets/lumino-maskable-white.png?v=67", "./assets/lumino-apple-touch-white.png?v=67",
   "./assets/lumino-preview.png?v=47", "./assets/lumino-favicon.png?v=46", "./assets/lumino-fire-hydrant.webp", "./assets/lumino-grass-soil.webp",
   "./assets/lumino-linda.webp?v=19", "./assets/lumino-charles.webp?v=19",

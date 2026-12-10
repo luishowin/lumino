@@ -1082,22 +1082,35 @@ function youTab(body) {
 }
 
 // Offer a refresh when a new version has downloaded, instead of swapping code mid-lesson.
+// Refresh asks whichever worker is waiting *now* to take over, then reloads. It never relies on the worker that
+// first raised the toast (a later deploy or another tab can retire it) and reloads anyway if no takeover comes.
 function watchForUpdates() {
   if (!('serviceWorker' in navigator)) return;
   let refreshing = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (refreshing) location.reload(); });
-  const offer = worker => {
-    if (!navigator.serviceWorker.controller || document.querySelector('.update-toast')) return;
-    const bar = element(`<div class="update-toast" role="status"><span>New things are ready in Lumino!</span><button type="button" class="btn banana">Refresh</button><button type="button" class="iconbtn" aria-label="Later">×</button></div>`);
-    bar.querySelector('.btn').onclick = () => { refreshing = true; worker.postMessage('SKIP_WAITING'); };
-    bar.querySelector('.iconbtn').onclick = () => bar.remove();
-    document.body.append(bar);
-  };
+  const reload = () => { if (refreshing) return; refreshing = true; location.reload(); };
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (refreshing === 'pending') { refreshing = false; reload(); } });
   navigator.serviceWorker.ready.then(registration => {
-    if (registration.waiting) offer(registration.waiting);
+    const offer = () => {
+      if (!navigator.serviceWorker.controller || document.querySelector('.update-toast')) return;
+      const bar = element(`<div class="update-toast" role="status"><span>New things are ready in Lumino!</span><button type="button" class="btn banana">Refresh</button><button type="button" class="iconbtn" aria-label="Later">×</button></div>`);
+      const button = bar.querySelector('.btn');
+      button.onclick = () => {
+        if (refreshing) return;
+        button.disabled = true;
+        button.textContent = 'Updating…';
+        const waiting = registration.waiting;
+        if (!waiting) return reload();
+        refreshing = 'pending';
+        waiting.postMessage('SKIP_WAITING');
+        setTimeout(() => { refreshing = false; reload(); }, 3000);
+      };
+      bar.querySelector('.iconbtn').onclick = () => bar.remove();
+      document.body.append(bar);
+    };
+    if (registration.waiting) offer();
     registration.addEventListener('updatefound', () => {
       const worker = registration.installing;
-      worker?.addEventListener('statechange', () => { if (worker.state === 'installed') offer(worker); });
+      worker?.addEventListener('statechange', () => { if (worker.state === 'installed') offer(); });
     });
   }).catch(() => {});
 }

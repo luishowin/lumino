@@ -76,7 +76,6 @@ export function total(spec, state) {
   return (spec.start ?? 0) + (state.zones?.target ?? []).reduce((sum, id) => sum + all[id].value, 0);
 }
 
-const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 
 /** { solved, progress 0–1, message } for the current arrangement. */
 export function check(spec, state) {
@@ -94,7 +93,7 @@ export function check(spec, state) {
       const fair = sizes.every(n => n === sizes[0]);
       const solved = used === spec.count && fair;
       return { solved, progress: used / spec.count, value: sizes,
-        message: solved ? `${sizes[0]} each. Fair shares!` : used === spec.count ? 'Not fair yet. Move some so every one has the same.' : `${plural(spec.count - used, 'more')} to share.` };
+        message: solved ? `${sizes[0]} each. Fair shares!` : used === spec.count ? 'Not fair yet. Move some so every one has the same.' : `${spec.count - used} more to share.` };
     }
     case 'sort': case 'order': case 'slots': {
       const targets = zones(spec);
@@ -104,7 +103,7 @@ export function check(spec, state) {
       const count = spec.kind === 'sort' ? placed(state).length : filled;
       const solved = right === needed && count === needed;
       return { solved, progress: count / needed, value: right,
-        message: solved ? 'All in the right place!' : count < needed ? `${plural(needed - count, 'more')} to place.` : 'Something is in the wrong place.' };
+        message: solved ? 'All in the right place!' : count < needed ? `${needed - count} more to place.` : 'Something is in the wrong place.' };
     }
     case 'hop': case 'track': {
       const ok = Math.abs(state.value - spec.target) <= (spec.tolerance ?? 0);

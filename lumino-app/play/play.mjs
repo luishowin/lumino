@@ -2,24 +2,27 @@
 // put pieces into a leaf or a circuit, hop a frog along a number line, roll a bike along a track.
 // Rules live in rules.mjs; this file draws them and handles the moving.
 import { dragArea, buzz, esc } from '../playground/core.mjs?v=89';
-import { obj } from '../objects.mjs?v=90';
+import { obj } from '../objects.mjs?v=105';
 import { sfx, jingle } from '../sound.mjs?v=89';
-import { accepts, check, initial, isSlider, place, snap, tokens, total, tray, zones } from './rules.mjs?v=89';
+import { accepts, check, initial, isSlider, place, snap, tokens, total, tray, zones } from './rules.mjs?v=105';
 
 const reduced = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('reduce-motion');
 
-/** A short burst of colourful confetti over `host`. */
+/** A short burst of colourful confetti over `host`. It flies in a fixed layer over the whole screen,
+ *  so the pieces never widen the page or make it scroll. */
 export function confetti(host, count = 28) {
   if (!host || reduced()) return;
+  const box = host.getBoundingClientRect();
   const layer = document.createElement('div');
   layer.className = 'confetti';
   layer.setAttribute('aria-hidden', 'true');
+  layer.style.cssText = `--ox:${Math.round(box.left + box.width / 2)}px;--oy:${Math.round(box.top + box.height * .4)}px`;
   const colours = ['#FFE135', '#FF7A5C', '#6AF4BF', '#3BB4FF', '#A45CFF', '#FF8FB1'];
   layer.innerHTML = Array.from({ length: count }, (_, i) => {
     const angle = Math.random() * Math.PI * 2, dist = 70 + Math.random() * 130;
     return `<i style="--c:${colours[i % colours.length]};--x:${Math.cos(angle) * dist}px;--y:${Math.sin(angle) * dist - 60}px;--r:${Math.random() * 720 - 360}deg;--d:${Math.random() * .12}s"></i>`;
   }).join('');
-  host.append(layer);
+  document.body.append(layer);
   setTimeout(() => layer.remove(), 1500);
 }
 
@@ -46,7 +49,7 @@ export function mountPlay(host, spec, { graded = false, locked = false, start, o
   };
   const pile = id => state.zones[id].map(tid => tokenHTML(all[tid], id)).join('');
   const box = () => locked ? '' : `<div class="pl-box drop-zone" data-zone="tray" aria-label="${esc(spec.boxLabel ?? 'Box')}">
-      <div class="pl-tray">${tray(spec, state).map(t => tokenHTML(t)).join('') || '<span class="pl-empty">All used!</span>'}</div>
+      <div class="pl-tray" data-scroll-x>${tray(spec, state).map(t => tokenHTML(t)).join('') || '<span class="pl-empty">All used!</span>'}</div>
       <button type="button" class="pl-reset" data-play="reset" aria-label="Start again">↻</button></div>`;
 
   function stage() {

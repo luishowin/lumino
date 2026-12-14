@@ -63,6 +63,12 @@ const SCREENS = [
   { id: 'practise-end', run: `__lumino.home('practise'); const b = document.querySelector('.body'); b.scrollTop = b.scrollHeight` },
   { id: 'practise-physics', run: `__lumino.subject('physics'); __lumino.home('practise')` },
   { id: 'practise-chat', run: `__lumino.chat('math', 'Quiz me on place value')`, wait: 3600 },
+  // A first wrong pick is struck out with a nudge, and two hints are open.
+  { id: 'practise-chat-retry', run: `__lumino.chat('math', 'Quiz me on place value');
+      const go = () => { const q = document.querySelector('.pr-question'); if (!q) return setTimeout(go, 150);
+        q.querySelector('.choice').click(); q.querySelector('.hint-btn').click(); q.querySelector('.hint-btn').click(); };
+      go()`, wait: 5200 },
+  { id: 'practise-chat-explain', run: `__lumino.chat('chemistry', 'Explain physical and chemical change simply')`, wait: 3600 },
   { id: 'ranks', run: `__lumino.home('ranks')` },
   { id: 'you', run: `__lumino.home('you')` },
   { id: 'topics', run: `__lumino.topics('chemistry')` },
@@ -110,6 +116,12 @@ function lessonScreens() {
         for (const k of ['4', '2']) document.querySelector('[data-key="' + k + '"]').click(); }, 250)`, wait: 900 });
     });
   }
+  // Process scenes on the three kinds of card that carry them.
+  const sceneCard = (id, mode, test) => storySession(stories.find(item => item.id === id), { mode }).cards.findIndex(test);
+  screens.push({ id: 'scene-idea', run: lessonRun('chemistry-starter', sceneCard('chemistry-starter', 'play', c => c.section === 'idea')) });
+  screens.push({ id: 'scene-example', run: lessonRun('chemistry-starter', sceneCard('chemistry-starter', 'class', c => c.section === 'examples' && c.item.scene), 'class')
+    + `; setTimeout(() => document.querySelector('.scene + ol > li:nth-child(2)')?.click(), 250)`, wait: 900 });
+  screens.push({ id: 'scene-still', run: lessonRun('chemistry-starter', sceneCard('chemistry-starter', 'class', c => c.item.visual?.kind === 'scene'), 'class') });
   screens.push({ id: 'class-intro', run: `__lumino.classIntro({ id: 'math', name: 'Mathematics' }, __lumino.byId.get('math-halves'))` });
   return screens;
 }
@@ -192,7 +204,7 @@ function audit({ touch }) {
   // 3. Reach: scroll each control and text into view; it must then be on screen and on top where you would tap.
   const scrollers = [...document.querySelectorAll('*')].filter(el => scrolls(el, 'x') || scrolls(el, 'y'));
   const saved = scrollers.map(el => [el, el.scrollLeft, el.scrollTop]);
-  const popover = '.subject-options, .boost-info, .install-sheet, dialog, .confetti, .map-toast';
+  const popover = '.subject-options, .boost-info, .install-sheet, dialog, .confetti, .map-toast, .update-toast';
   const hitOk = (el, x, y) => {
     const hit = document.elementFromPoint(x, y);
     if (!hit || hit === el || el.contains(hit) || hit.contains(el) || hit.closest(popover)) return null;

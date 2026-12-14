@@ -43,7 +43,7 @@
 
 /* ---------- kid lesson ---------- */
 .lesson-story.kid .story-page{font-size:1.1rem}
-.lesson-story.kid .story-page h2{font-size:clamp(1.45rem,5.5vw,1.9rem);line-height:1.2}
+:where(.lesson-story.kid) .story-page h2{font-size:clamp(1.45rem,5.5vw,1.9rem);line-height:1.2}
 .kid-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,6.5rem),1fr));gap:.6rem}
 .kid-choices .choice{justify-content:center;text-align:center;min-height:3.6rem;font-size:1.25rem;font-weight:700}
 

@@ -79,3 +79,38 @@
 .idea-art:empty { display: none; }
 .class-next { font-size: .95rem; }
 .story-actions { display: grid; gap: .55rem; width: 100%; }
+
+/* ---------- Space: tablets, touch laptops and landscape ---------- */
+.lesson-story .story-page { container: lesson / inline-size; }
+.lesson-story .topline { grid-area: top; }
+.lesson-story .bars { grid-area: bars; }
+.lesson-story .story-page { grid-area: page; }
+.lesson-story .story-guide { grid-area: guide; }
+.lesson-story .story-nav { grid-area: nav; }
+.lesson-story .story-status { grid-area: status; }
+/* Portrait tablets: a wider card. */
+@media (min-width: 48rem) { .screen.lesson-story { --column: 48rem; } }
+/* Landscape with room: the card fills the left; the tutor, hints and buttons sit in a rail on the right. */
+@media (orientation: landscape) and (min-width: 34rem) {
+  .screen.lesson-story { --column: 76rem; display: grid; column-gap: clamp(.75rem, 2vw, 1.25rem);
+    grid-template-columns: minmax(0, 1fr) clamp(12rem, 26vw, 21rem);
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "top top" "bars bars" "page guide" "page nav" "page status"; }
+  .lesson-story .story-page { min-height: 0; height: 100%; }
+  .lesson-story .story-guide { align-self: end; }
+  .lesson-story .story-guide .hint-btn { width: 100%; justify-content: center; }
+  .lesson-story .story-nav { flex-wrap: wrap; }
+}
+/* Short landscape phones: everything a size smaller so the card keeps its height. */
+@media (orientation: landscape) and (max-height: 30rem) {
+  .screen.lesson-story { gap: .4rem; padding-block: calc(.45rem + var(--safe-top)) calc(.45rem + var(--safe-bottom)); }
+  .lesson-story .story-page { padding: .8rem 1rem; }
+  .lesson-story .story-page > * + * { margin-top: .7rem; }
+  .lesson-story .story-page h2, .lesson-story .story-page .lesson-title { font-size: 1.25rem; }
+  .lesson-story .tutor-dialogue { --portrait-width: 2.5rem; }
+  .lesson-story .tutor-dialogue-copy p:not(:empty) { font-size: 1rem; }
+  .lesson-story .story-nav .btn { min-height: 2.75rem; padding-block: .4rem; }
+  .lesson-story .topline { min-height: 2.75rem; }
+}
+/* Very wide screens: let pictures grow with the card. */
+@container lesson (min-width: 44rem) { .scene { max-width: 40rem; } }

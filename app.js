@@ -1,20 +1,20 @@
 import { mountOnboarding } from './lumino-app/onboarding.mjs?v=86';
 import { adventureMarkup, mountAdventure } from './adventure/game.mjs?v=81';
-import { mountStory, storySession } from './lumino-app/story-lesson.mjs?v=91';
+import { mountStory, storySession } from './lumino-app/story-lesson.mjs?v=105';
 import { LESSONS, RIVALS, TROPHIES, TUTORS } from './lumino-app/content.mjs?v=78';
 import { SUBJECTS, levelsFor, subjectById, topicById } from './lumino-app/curriculum.mjs?v=85';
 import { hydrate, spr, uiIcon } from './lumino-app/pixel-art.mjs?v=81';
-import { AVATARS, NAME_LIMIT, boostRemaining, clearProgress, completeClass, completeLesson, currentStreak, freshProgress, loadProgress, localDay, recordAnswer, saveProgress, startDailyBoost, weakSkills } from './lumino-app/progress.mjs?v=89';
+import { AVATARS, NAME_LIMIT, boostRemaining, clearProgress, completeClass, completeLesson, currentStreak, freshProgress, loadProgress, localDay, recordAnswer, saveProgress, startDailyBoost, weakSkills } from './lumino-app/progress.mjs?v=105';
 import { displayName, escapeHTML, mountProfile } from './lumino-app/profile.mjs?v=89';
 import { bindWorkshop, workshopMarkup } from './lumino-app/cart-workshop.mjs?v=34';
 import { drawDistanceGraph, getPracticeSession, MOTION_SKILLS } from './lumino-app/physics-motion.mjs?v=59';
 import { CART_ID, PLAYGROUNDS, centerCurrentLesson, currentLesson, drawRoadmap, mapMarkup, roadmapBands } from './lumino-app/roadmap.mjs?v=102';
-import { bindPractiseHome, bindSession, clearSessions, loadSessions, newSession, practiseHomeMarkup, saveSessions, sessionMarkup, sessionTitle, suggestionsFor } from './lumino-app/practise.mjs?v=99';
-import { createMockTutor } from './lumino-app/tutor-client.mjs?v=85';
+import { bindPractiseHome, bindSession, clearSessions, loadSessions, newSession, practiseHomeMarkup, saveSessions, sessionMarkup, sessionTitle, suggestionsFor } from './lumino-app/practise.mjs?v=105';
+import { createMockTutor } from './lumino-app/tutor-client.mjs?v=105';
 import { tutorPose } from './lumino-app/tutor-poses.mjs?v=69';
 import { mountNumberBalance } from './lumino-app/playground/number-balance.mjs?v=89';
 import { jingle, setSound, sfx } from './lumino-app/sound.mjs?v=89';
-import { confetti } from './lumino-app/play/play.mjs?v=90';
+import { confetti } from './lumino-app/play/play.mjs?v=105';
 import { byId } from './lumino-app/lessons/index.mjs';
 
 const stage = document.querySelector('#stage');
@@ -63,6 +63,9 @@ function focusHeading(root) {
   heading.focus({ preventScroll: true });
 }
 
+// A new version that arrived mid-lesson waits here until the learner is back on a home tab.
+let heldUpdate = null;
+
 function mount(html) {
   dispose?.();
   dispose = undefined;
@@ -71,6 +74,7 @@ function mount(html) {
   stage.replaceChildren(node);
   hydrate(node);
   focusHeading(node);
+  if (heldUpdate && node.matches('.home')) { const offer = heldUpdate; heldUpdate = null; offer(); }
   return node;
 }
 
@@ -662,8 +666,12 @@ function chooseGoal(first) {
   });
 }
 
+/** Where the sections stand in a side rail (app.css): the rail never collapses. */
+const RAIL = '(min-width:64rem), (orientation:landscape) and (max-height:32rem)';
+
 function bindDock(node, scrollport, content) {
   const dock = node.querySelector('.dock');
+  const rail = window.matchMedia?.(RAIL);
   const tabs = node.querySelector('#section-tabs');
   const expand = node.querySelector('[data-expand-dock]');
   const current = tabs.querySelector('[aria-current="page"]');
@@ -685,6 +693,7 @@ function bindDock(node, scrollport, content) {
   }
 
   function trackScroll() {
+    if (rail?.matches) return setCompact(false);
     const range = scrollport.scrollHeight - scrollport.clientHeight;
     const top = Math.max(0, Math.min(range, scrollport.scrollTop));
     const delta = top - lastTop;
@@ -708,6 +717,7 @@ function bindDock(node, scrollport, content) {
     if (document.activeElement !== current) current.focus({ preventScroll: true });
   }, { signal: input.signal });
   scrollport.addEventListener('scroll', trackScroll, { passive: true, signal: input.signal });
+  rail?.addEventListener?.('change', trackScroll, { signal: input.signal });
   let resize;
   if ('ResizeObserver' in window) {
     resize = new ResizeObserver(trackScroll);
@@ -1134,6 +1144,8 @@ function watchForUpdates() {
   navigator.serviceWorker.ready.then(registration => {
     const offer = () => {
       if (!navigator.serviceWorker.controller || document.querySelector('.update-toast')) return;
+      // Never cover a lesson, class or activity (the toast sits over its Exit button): offer it back home.
+      if (!stage.querySelector(':scope > .home')) { heldUpdate = offer; return; }
       const bar = element(`<div class="update-toast" role="status"><span>New things are ready in Lumino!</span><button type="button" class="btn banana">Refresh</button><button type="button" class="iconbtn" aria-label="Later">×</button></div>`);
       const button = bar.querySelector('.btn');
       button.onclick = () => {

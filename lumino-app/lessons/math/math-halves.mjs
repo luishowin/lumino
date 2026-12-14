@@ -12,6 +12,11 @@ export default {
     visual: { kind: 'fraction', parts: 2, filled: 1, shape: 'circle' },
   },
   play: {
+    hints: [
+      'How many people are sharing?',
+      'Can you give one sweet to you, then one to your friend, and repeat?',
+      'Do you both have the same number now?',
+    ],
     kind: 'share', prompt: 'Share 8 sweets fairly between you and your friend.',
     obj: 'sweet', count: 8, groups: 2, container: 'plate',
     tutorLine: 'Two plates. Make them fair!',
@@ -38,6 +43,15 @@ export default {
   quiz: [
     {
       type: 'mcq', id: 'math-halves-which', skillId: 'halves-and-quarters',
+      hints: [
+        'How many equal parts is the bar cut into?',
+        'How many of those parts are shaded?',
+        'If you folded the bar along the line, would the shaded part cover the rest exactly?',
+      ],
+      nudges: {
+        1: 'A quarter is one of four equal parts. Is this bar cut into four?',
+        2: 'Is every part of the bar coloured in?',
+      },
       q: 'How much of this bar is shaded?',
       visual: { kind: 'fraction', parts: 2, filled: 1 },
       options: ['½', '¼', 'All of it'], answer: 0,
@@ -45,6 +59,11 @@ export default {
     },
     {
       type: 'play', id: 'math-halves-share-play', skillId: 'halves-and-quarters',
+      hints: [
+        'How many plates are you sharing between?',
+        'Can you give one mango to each plate in turn?',
+        'Do both plates hold the same number now?',
+      ],
       q: 'What is half of 10? Share 10 mangoes onto 2 plates.',
       play: { kind: 'share', obj: 'mango', count: 10, groups: 2, container: 'plate' },
       reveal: '5 mangoes on each plate',
@@ -52,11 +71,21 @@ export default {
     },
     {
       type: 'number', id: 'math-halves-of-twenty', skillId: 'halves-and-quarters',
+      hints: [
+        'How many equal groups do you make when you halve?',
+        'What is half of 2? What about half of 2 tens?',
+        'If 20 children split into two equal teams, how many are in each team?',
+      ],
       q: 'Half of the class of 20 children are girls. How many girls?', answer: 10,
       why: '20 shared equally between 2 is 10.',
     },
     {
       type: 'mcq', id: 'math-halves-fair', skillId: 'halves-and-quarters',
+      hints: [
+        'What must be true about two pieces for them to be halves?',
+        'Are the two pieces the same size?',
+        'Would each person be happy with either piece?',
+      ],
       q: 'A mandazi is cut into a big piece and a small piece. Are they halves?',
       options: ['Yes', 'No'], answer: 1,
       why: 'Halves must be equal. A big and a small piece are not halves.',

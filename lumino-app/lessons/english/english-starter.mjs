@@ -9,6 +9,11 @@ export default {
     "tutorLine": "Look for the thread running through every sentence."
   },
   "play": {
+    "hints": [
+      "What do all the details have in common?",
+      "Which opening is too narrow?",
+      "Which opening covers every detail?"
+    ],
     "kind": "slots",
     "prompt": "Drag in the opening that ties these details together.",
     "sentence": "___ We filled the jug. We wiped the table. We set out cups.",
@@ -65,6 +70,7 @@ export default {
   "concept": [
     {
       "title": "Find the common idea",
+      "scene": "paragraph-burger",
       "body": "Read the details together. Ask what each one shows. An opening can name the idea that links them.",
       "alt": "Imagine writing a label for a box of photos. Pick words that fit all the photos inside.",
       "tutorLine": "Look for the thread running through every sentence.",
@@ -111,6 +117,16 @@ export default {
     {
       "type": "mcq",
       "id": "english-starter-apply",
+      "hints": [
+        "What are the two details in the paragraph?",
+        "What do both details have in common?",
+        "Which opening covers both, not just one?"
+      ],
+      "nudges": {
+        "0": "Does the colour of a bin explain either detail?",
+        "2": "Does lined paper connect to waste or materials?",
+        "3": "Does walking to the gate link to recycling?"
+      },
       "skillId": "paragraph-structure",
       "q": "A paragraph explains how recycling reduces waste and saves materials. Which opening fits both details?",
       "options": [
@@ -125,6 +141,16 @@ export default {
     {
       "type": "mcq",
       "id": "english-starter-recall",
+      "hints": [
+        "What job does a topic sentence do?",
+        "When does a reader need to know the main idea?",
+        "Where should it go so the details make sense?"
+      ],
+      "nudges": {
+        "1": "Is a topic sentence about one paragraph, or the whole text?",
+        "2": "Would every sentence be a topic sentence?",
+        "3": "Is a title part of the paragraph?"
+      },
       "skillId": "paragraph-structure",
       "q": "Where is a topic sentence usually placed to introduce the main idea?",
       "options": [
@@ -139,6 +165,16 @@ export default {
     {
       "type": "mcq",
       "id": "english-starter-compare",
+      "hints": [
+        "What do patching a roof and sealing a window have in common?",
+        "What would get in without them?",
+        "Which choice explains both actions?"
+      ],
+      "nudges": {
+        "0": "Did either action involve paint?",
+        "1": "Does the window size explain the roof patch?",
+        "2": "Does tile weight explain sealing the window?"
+      },
       "skillId": "paragraph-structure",
       "q": "“We patched the roof. We sealed the window.” Which main idea connects these details?",
       "options": [
@@ -153,6 +189,16 @@ export default {
     {
       "type": "mcq",
       "id": "english-starter-transfer",
+      "hints": [
+        "What is the main idea of the topic sentence?",
+        "Where could someone rest?",
+        "Which detail gives a place to sit?"
+      ],
+      "nudges": {
+        "0": "Can you rest on a newly painted gate?",
+        "1": "Do paths offer places to rest, or ways through?",
+        "3": "Does a clock help anyone rest?"
+      },
       "skillId": "paragraph-structure",
       "q": "Which detail supports “The courtyard offers places to rest”?",
       "options": [
@@ -167,6 +213,16 @@ export default {
     {
       "type": "mcq",
       "id": "english-starter-mistake",
+      "hints": [
+        "What are the two details about?",
+        "Does the opening mention maps?",
+        "Is the opening too wide, or too narrow?"
+      ],
+      "nudges": {
+        "0": "Does the opening give examples, or just one fact?",
+        "2": "Would a date link maps and water?",
+        "3": "Does the opening mention the maps at all?"
+      },
       "skillId": "paragraph-structure",
       "q": "A paragraph about folding maps and packing water opens with “Water bottles come in many sizes.” What is the problem?",
       "options": [
@@ -181,6 +237,16 @@ export default {
     {
       "type": "mcq",
       "id": "english-starter-check",
+      "hints": [
+        "What do sorting and labelling have in common?",
+        "Which openings are too wide?",
+        "Which opening covers both details?"
+      ],
+      "nudges": {
+        "0": "Is “plants are interesting” about sorting seeds?",
+        "1": "Does one small packet cover both details?",
+        "2": "Does liking afternoons link to seeds?"
+      },
       "skillId": "paragraph-structure",
       "q": "Which opening gives the clearest direction for details about sorting seeds by size and labelling each packet?",
       "options": [
@@ -195,6 +261,11 @@ export default {
     {
       "type": "play",
       "id": "english-starter-play-q",
+      "hints": [
+        "Which sentence sums up the whole paragraph?",
+        "Which words show the order: first, next, finally?",
+        "Which detail comes last?"
+      ],
       "skillId": "paragraph-structure",
       "q": "Put the paragraph in order, topic sentence first.",
       "play": {
@@ -218,6 +289,11 @@ export default {
     {
       "type": "explain",
       "id": "english-starter-explain",
+      "hints": [
+        "What do widening a path and moving pots have in common?",
+        "Who or what are they making room for?",
+        "Can you write one sentence that covers both?"
+      ],
       "skillId": "paragraph-structure",
       "q": "Write an opening for these details: “We widened the path. We moved the heavy pots away from the gate.” Explain your choice.",
       "model": "“We made the garden entrance easier to use.” Both widening the path and clearing the gate improve access. Another opening can work if it covers both details.",

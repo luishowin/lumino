@@ -133,6 +133,32 @@ const ART = {
   thermometer: `<rect x="26" y="6" width="12" height="40" rx="6" fill="#fff" ${line}/><circle cx="32" cy="50" r="9" fill="url(#og-red)" ${line}/><rect x="29.5" y="20" width="5" height="28" rx="2.5" fill="#E5484D"/>`,
   people: `<circle cx="22" cy="20" r="8" fill="#8A5230" ${line}/><circle cx="42" cy="20" r="8" fill="#E9A449" ${line}/><path d="M8 56c0-12 6-20 14-20s14 8 14 20z" fill="url(#og-blue)" ${line}/><path d="M28 56c0-12 6-20 14-20s14 8 14 20z" fill="url(#og-pink)" ${line}/>`,
   graph: `<rect x="6" y="6" width="52" height="52" rx="6" fill="#fff" ${line}/><path d="M14 14v36h36" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><path d="M16 46l10-10 8 6 14-20" fill="none" stroke="#FF7A5C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
+  // Everyday things from the science sorts.
+  clip: `<path d="M22 52V16a10 10 0 0 1 20 0v30a6 6 0 0 1-12 0V22" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M22 52V16a10 10 0 0 1 20 0v30a6 6 0 0 1-12 0V22" fill="none" stroke="#C9D3DC" stroke-width="3.4" stroke-linecap="round"/>`,
+  band: `<ellipse cx="32" cy="34" rx="23" ry="14" fill="none" stroke="${INK}" stroke-width="9"/><ellipse cx="32" cy="34" rx="23" ry="14" fill="none" stroke="#FF7A5C" stroke-width="5"/><path d="M18 26c4-2 8-3 12-3" stroke="#FFD0C2" stroke-width="2" stroke-linecap="round"/>`,
+  foil: `<path d="M8 20l14-8 12 6 14-6 8 12-4 14 6 12-14 8-12-6-14 4-8-12 4-12z" fill="url(#og-grey)" ${line}/><path d="M22 12l4 18 8-12M34 18l2 20 14-8M12 44l14-14 10 14" fill="none" stroke="#8797A6" stroke-width="2"/>${shine(22, 22)}`,
+  stick: `<path d="M10 52L54 12M34 34l9 9" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><path d="M10 52L54 12M34 34l9 9" stroke="#C98A4A" stroke-width="5.5" stroke-linecap="round"/>`,
+  nail: `<rect x="14" y="8" width="36" height="7" rx="3" fill="url(#og-grey)" ${line}/><path d="M28 15h8v32l-4 12-4-12z" fill="url(#og-grey)" ${line}/>
+    <g fill="#B5541C"><circle cx="31" cy="26" r="3"/><circle cx="34" cy="36" r="2.5"/><circle cx="30.5" cy="44" r="2"/><ellipse cx="22" cy="11.5" rx="4" ry="2"/></g>`,
+  gate: `<path d="M20 56V12M32 56V8M44 56V12" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/><path d="M8 56V22M56 56V22M8 24h48M8 40h48" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+    <g fill="#C2611F"><circle cx="20" cy="42" r="3"/><circle cx="44" cy="30" r="3.5"/><circle cx="32" cy="50" r="2.5"/><circle cx="55" cy="38" r="3"/><circle cx="9" cy="30" r="2.5"/></g>`,
+  butter: `<ellipse cx="32" cy="48" rx="27" ry="8" fill="url(#og-grey)" ${line}/><path d="M14 30l20-8 18 6v12l-20 8-18-6z" fill="#FFE98A" ${line}/><path d="M14 30l18 6 20-8M32 36v12" fill="none" stroke="#E0B500" stroke-width="2"/><path d="M18 42c-1 4 1 6 0 9" stroke="#FFE98A" stroke-width="3" stroke-linecap="round"/>${shine(26, 30)}`,
+  bread: `<path d="M12 28c-6-10 4-20 20-20s26 10 20 20v26H12z" fill="url(#og-dough)" ${line}/><path d="M18 29c-3-6 3-13 14-13s17 7 14 13v19H18z" fill="#FFE7B0"/><path d="M22 30h20M22 38h20" stroke="#C9822F" stroke-width="2.6" stroke-linecap="round"/>`,
+  bottle: `<path d="M26 6h12v10c0 4 8 6 8 14v26c0 3-2 4-4 4H22c-2 0-4-1-4-4V30c0-8 8-10 8-14z" fill="url(#og-glass)" ${line}/><path d="M20 36h24v20c0 2-1 2-2 2H22c-1 0-2 0-2-2z" fill="#F0C060" opacity=".85"/>
+    <rect x="22" y="38" width="20" height="10" rx="2" fill="#fff" ${line}/><rect x="25" y="2" width="14" height="6" rx="2" fill="url(#og-red)" ${line}/>`,
+  toothpaste: `<path d="M6 22h34l12 6v8l-12 6H6l3-10z" fill="#fff" ${line}/><rect x="52" y="27" width="8" height="10" rx="2" fill="url(#og-blue)" ${line}/><path d="M14 28h18" stroke="#3BB4FF" stroke-width="4" stroke-linecap="round"/><path d="M14 36h12" stroke="#FF7A6B" stroke-width="3" stroke-linecap="round"/>`,
+  milk: `<path d="M16 22l6-12h20l6 12v34H16z" fill="#fff" ${line}/><path d="M16 22h32M22 10l4 12" fill="none" ${line}/><path d="M17.3 36h29.4v12H17.3z" fill="url(#og-blue)" opacity=".85"/><path d="M26 42h12" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`,
+  salt: `<path d="M18 26h28v28c0 2-2 4-4 4H22c-2 0-4-2-4-4z" fill="url(#og-glass)" ${line}/><path d="M20 36h24v18c0 1-1 2-2 2H22c-1 0-2-1-2-2z" fill="#fff"/><path d="M18 26c0-10 6-16 14-16s14 6 14 16z" fill="url(#og-grey)" ${line}/>
+    <g fill="${INK}"><circle cx="27" cy="19" r="1.7"/><circle cx="37" cy="19" r="1.7"/><circle cx="32" cy="15" r="1.7"/></g>`,
+  chalk: `<path d="M10 40l8-18 18-6 16 10 2 18-14 10-22-2z" fill="#F7F4EC" ${line}/><path d="M18 22l6 14 12-20M24 36l20 8" fill="none" stroke="#D8D2C2" stroke-width="2"/>${shine(26, 24)}`,
+  powder: `<path d="M6 52c6-14 14-24 26-24s20 10 26 24z" fill="#F7F4EC" ${line}/><g fill="#D8D2C2"><circle cx="24" cy="44" r="1.6"/><circle cx="34" cy="38" r="1.6"/><circle cx="42" cy="46" r="1.6"/><circle cx="30" cy="48" r="1.4"/></g>
+    <g fill="#F7F4EC" stroke="${INK}" stroke-width="1.5"><circle cx="12" cy="57" r="1.8"/><circle cx="54" cy="58" r="1.8"/><circle cx="47" cy="59" r="1.4"/></g>`,
+  bus: `<rect x="4" y="14" width="56" height="32" rx="6" fill="url(#og-gold)" ${line}/><path d="M10 20h10v10H10zM24 20h10v10H24zM38 20h10v10H38zM52 20h5v16h-5z" fill="#CFF3FF" ${line}/>
+    <circle cx="16" cy="47" r="6" fill="${INK}"/><circle cx="48" cy="47" r="6" fill="${INK}"/><circle cx="16" cy="47" r="2.4" fill="#C9D3DC"/><circle cx="48" cy="47" r="2.4" fill="#C9D3DC"/>`,
+  car: `<path d="M6 42v-8c0-3 2-5 5-6l8-2 8-10h16l8 10 5 2c2 1 2 3 2 6v8z" fill="url(#og-red)" ${line}/><path d="M24 26l6-8h6v8zM40 26v-8h2l6 8z" fill="#CFF3FF" ${line}/>
+    <circle cx="18" cy="44" r="7" fill="${INK}"/><circle cx="46" cy="44" r="7" fill="${INK}"/><circle cx="18" cy="44" r="2.6" fill="#C9D3DC"/><circle cx="46" cy="44" r="2.6" fill="#C9D3DC"/>`,
+  log: `<path d="M10 24h40a8 14 0 0 1 0 28H10z" fill="url(#og-wood)" ${line}/><ellipse cx="10" cy="38" rx="8" ry="14" fill="#F2D29B" ${line}/><ellipse cx="10" cy="38" rx="4" ry="7" fill="none" stroke="#C79A5B" stroke-width="2"/><path d="M24 30h18M30 44h16" stroke="#8A5230" stroke-width="2" stroke-linecap="round"/>`,
+  tyre: `<circle cx="32" cy="32" r="24" fill="${INK}"/><circle cx="32" cy="32" r="12" fill="url(#og-grey)" ${line}/><path d="M32 9v6M32 49v6M9 32h6M49 32h6M16 16l4 4M44 44l4 4M48 16l-4 4M20 44l-4 4" stroke="#6B5545" stroke-width="3"/>`,
 };
 
 export const OBJECTS = Object.keys(ART);

@@ -9,6 +9,11 @@ export default {
     "tutorLine": "Build the factor from metres and seconds."
   },
   "play": {
+    "hints": [
+      "How many metres are in 1 kilometre?",
+      "How much does each piece add?",
+      "How many hundreds make a thousand?"
+    ],
     "kind": "collect",
     "prompt": "1 kilometre is 1000 metres. Drag 100 m pieces into the box until you have 1 km.",
     "container": "box",
@@ -52,6 +57,7 @@ export default {
   "concept": [
     {
       "title": "Follow one hour",
+      "scene": "units-dial",
       "body": "At 1 m/s you go 3,600 m in an hour. That is 3.6 km, so 1 m/s equals 3.6 km/h.",
       "alt": "Imagine a metre-long tile for every second. A full hour lays 3,600 tiles, enough to make three whole kilometres and a further 600 metres.",
       "tutorLine": "Build the factor from metres and seconds.",
@@ -91,6 +97,16 @@ export default {
     {
       "type": "mcq",
       "id": "unit-7",
+      "hints": [
+        "How many minutes are in one hour?",
+        "How many seconds are in one minute?",
+        "What do you get if you multiply those two numbers?"
+      ],
+      "nudges": {
+        "0": "Did you multiply 60 by 6, or by 60?",
+        "1": "Is an hour 1,000 seconds, or is that a number from metres and kilometres?",
+        "3": "60 is the seconds in one minute. How many minutes are in an hour?"
+      },
       "skillId": "speed-units",
       "q": "How many seconds are in one hour?",
       "options": [
@@ -105,6 +121,16 @@ export default {
     {
       "type": "mcq",
       "id": "unit-8",
+      "hints": [
+        "What is 1 m/s in km/h?",
+        "For the same speed, is the km/h number bigger or smaller than the m/s number?",
+        "What is 10 lots of 3.6?"
+      ],
+      "nudges": {
+        "0": "Did you divide instead of multiply? Should the km/h number be bigger or smaller?",
+        "1": "That is the value for 1 m/s. How many times faster is 10 m/s?",
+        "2": "Is 1 m/s equal to 10 km/h? What is the real conversion number?"
+      },
       "skillId": "speed-units",
       "q": "Convert 10 m/s to km/h.",
       "options": [
@@ -119,6 +145,16 @@ export default {
     {
       "type": "mcq",
       "id": "unit-9",
+      "hints": [
+        "Will the m/s number be bigger or smaller than the km/h number?",
+        "What do you divide by to go from km/h to m/s?",
+        "Can you try 72 ÷ 36 first, then think about the 3.6?"
+      ],
+      "nudges": {
+        "0": "Did you multiply by 0.36? What single step goes from km/h to m/s?",
+        "2": "Did the number change at all? Are km/h and m/s the same size unit?",
+        "3": "Should the m/s number be bigger or smaller than 72?"
+      },
       "skillId": "speed-units",
       "q": "Convert 72 km/h to m/s.",
       "options": [
@@ -133,6 +169,16 @@ export default {
     {
       "type": "mcq",
       "id": "unit-10",
+      "hints": [
+        "Can you compare two speeds in different units?",
+        "Which speed would you convert so both use m/s?",
+        "If you divide the km/h number by 3.6, what do you get?"
+      ],
+      "nudges": {
+        "0": "Did you compare 8 with 36 in different units? What is the km/h speed in m/s?",
+        "1": "If they were equal, what would 8 m/s be in km/h?",
+        "3": "Can you convert one unit into the other first?"
+      },
       "skillId": "speed-units",
       "q": "Which is faster, 36 km/h or 8 m/s?",
       "options": [
@@ -147,6 +193,16 @@ export default {
     {
       "type": "mcq",
       "id": "unit-11",
+      "hints": [
+        "Should the km/h number be bigger or smaller than 2?",
+        "What is 1 m/s in km/h?",
+        "What is double 3.6?"
+      ],
+      "nudges": {
+        "0": "Did you divide? Should a km/h value be smaller than its m/s value?",
+        "1": "Did the number change at all when you changed the unit?",
+        "2": "Did you add 3.6 to 2? Should you add or multiply?"
+      },
       "skillId": "speed-units",
       "q": "A cart moves at 2 m/s. What is that in km/h?",
       "options": [
@@ -161,6 +217,16 @@ export default {
     {
       "type": "mcq",
       "id": "unit-12",
+      "hints": [
+        "What do you do to go from m/s to km/h?",
+        "How do you undo a multiplication?",
+        "For the same speed, is the km/h number bigger or smaller than the m/s number?"
+      ],
+      "nudges": {
+        "0": "Multiplying by 3.6 goes from m/s to km/h. Which way does this question go?",
+        "2": "Is changing units about adding and taking away, or multiplying and dividing?",
+        "3": "Where does 60 come from? Does it turn kilometres into metres?"
+      },
       "skillId": "speed-units",
       "q": "What operation converts km/h to m/s?",
       "options": [
@@ -175,6 +241,11 @@ export default {
     {
       "type": "play",
       "id": "physics-speed-conversion-play-q",
+      "hints": [
+        "How many seconds are in one hour?",
+        "How many metres does the cart go in all those seconds?",
+        "How many metres are in a kilometre?"
+      ],
       "skillId": "speed-units",
       "q": "A cart rolls at 5 m/s for one hour. Drag it to how many kilometres it travels.",
       "play": {
@@ -194,6 +265,11 @@ export default {
     {
       "type": "explain",
       "id": "physics-speed-conversion-explain",
+      "hints": [
+        "Is a kilometre per hour the same size as a metre per second?",
+        "How many km/h is 1 m/s?",
+        "If you only change the label, has the number been converted?"
+      ],
       "skillId": "speed-units",
       "q": "A learner changes 10 m/s to 10 km/h by replacing the label. Explain the mistake.",
       "model": "The distance and time units both change. Ten metres each second adds up to 36 kilometres in an hour, so the new number is 36.",

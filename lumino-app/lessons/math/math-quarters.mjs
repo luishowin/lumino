@@ -12,6 +12,11 @@ export default {
     visual: { kind: 'fraction', parts: 4, filled: 1, shape: 'circle' },
   },
   play: {
+    hints: [
+      'How many plates are there?',
+      'Can you deal one mandazi to each plate in turn?',
+      'After each round, how many are left to share?',
+    ],
     kind: 'share', prompt: 'Four friends share 12 mandazi. Give every plate the same.',
     obj: 'mandazi', count: 12, groups: 4, container: 'plate',
     tutorLine: 'Four plates, all the same.',
@@ -38,14 +43,27 @@ export default {
   quiz: [
     {
       type: 'play', id: 'math-quarters-share-play', skillId: 'halves-and-quarters',
+      hints: [
+        'How many baskets are there?',
+        'Can you put one orange in each basket in turn?',
+        'After one round, how many oranges are left to share?',
+      ],
       q: 'What is a quarter of 8? Share 8 oranges into 4 baskets.',
       play: { kind: 'share', obj: 'orange', count: 8, groups: 4, container: 'basket', groupLabel: 'Basket' },
       reveal: '2 oranges in each basket',
       why: '8 shared into 4 equal groups is 2 each.',
-      hint: 'Share 8 into 4 equal groups.',
     },
     {
       type: 'mcq', id: 'math-quarters-shaded', skillId: 'halves-and-quarters',
+      hints: [
+        'How many equal parts is the shape cut into?',
+        'How many of the parts are shaded?',
+        'If one part is a quarter, how many quarters are shaded?',
+      ],
+      nudges: {
+        0: 'A quarter is one part. How many parts are shaded here?',
+        1: 'Half would be two of the four parts. Is more or less than that shaded?',
+      },
       q: 'How much is shaded?',
       visual: { kind: 'fraction', parts: 4, filled: 3, shape: 'circle' },
       options: ['¼', '½', '¾'], answer: 2,
@@ -53,12 +71,26 @@ export default {
     },
     {
       type: 'mcq', id: 'math-quarters-half', skillId: 'halves-and-quarters',
+      hints: [
+        'How many quarters make a whole?',
+        'If you cut a pizza into quarters, how many pieces cover half of it?',
+        'Fold a paper into quarters, then look at one half. How many small parts are in it?',
+      ],
+      nudges: {
+        0: 'Is one quarter as big as a half, or smaller?',
+        2: 'Four quarters make a whole. Is a half the whole thing?',
+      },
       q: 'How many quarters make one half?',
       options: ['1', '2', '4'], answer: 1,
       why: 'Two quarters fill the same space as one half.',
     },
     {
       type: 'number', id: 'math-quarters-whole', skillId: 'halves-and-quarters',
+      hints: [
+        'Think of a quarter of an hour. What does the word “quarter” remind you of?',
+        'How many quarter-hours fit into one hour?',
+        'How many quarters make a half, and how many halves make a whole?',
+      ],
       q: 'How many quarters make one whole?', answer: 4,
       why: 'One whole is cut into 4 quarters.',
     },

@@ -11,6 +11,11 @@ export default {
     tutorLine: 'The = sign is like a balance.',
   },
   play: {
+    hints: [
+      'What do the blocks on the left pan add up to?',
+      'What must the right pan add up to for the balance to be level?',
+      'Which blocks could you put on the right to make that total?',
+    ],
     kind: 'balance', prompt: 'Make the balance level! Drag blocks onto the right pan.',
     challenge: { id: 'lesson-balance-open', title: 'Make 10', left: [10], tray: [2, 3, 4, 6, 8], tip: 'Which blocks make 10 together?' },
     why: 'Both sides make 10.', bridge: 'Level means both sides are the same. That’s what = means!',
@@ -43,19 +48,37 @@ export default {
     },
     {
       type: 'mcq', id: 'math-balance-equals-true', skillId: 'equal-groups',
+      hints: [
+        'What does the = sign tell you about the two sides?',
+        'What is 4 + 4?',
+        'Work out the right side of each choice. Which one matches the left?',
+      ],
+      nudges: {
+        0: 'What is 4 + 4 really? Is it the same as 9?',
+        2: 'If you add 4 and 4, can you end up with just 4?',
+      },
       q: 'Which one is true?',
       options: ['4 + 4 = 9', '4 + 4 = 2 × 4', '4 + 4 = 4'], answer: 1,
       why: '4 + 4 is 8, and 2 × 4 is 8 too.',
     },
     {
       type: 'number', id: 'math-balance-equals-missing', skillId: 'equal-groups',
+      hints: [
+        'What does the left side make?',
+        'Both sides must be equal. What must the right side make too?',
+        'What number joins the one on the right to reach that total?',
+      ],
       q: '6 + 4 = 5 + □. What goes in the box?', answer: 5,
       visual: { kind: 'equation', left: '6 + 4', right: '5 + □' },
       why: '6 + 4 = 10, and 5 + 5 = 10.',
-      hint: 'Work out the left side first.',
     },
     {
       type: 'number', id: 'math-balance-equals-groups', skillId: 'equal-groups',
+      hints: [
+        'What is three groups of five?',
+        'Both sides must be the same. What must 10 + □ make?',
+        'How many more than 10 is that?',
+      ],
       q: '3 × 5 = 10 + □. What goes in the box?', answer: 5,
       visual: { kind: 'equation', left: '3 × 5', right: '10 + □' },
       why: '3 × 5 = 15, and 10 + 5 = 15.',

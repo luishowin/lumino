@@ -9,6 +9,11 @@ export default {
     "tutorLine": "Name what you will keep the same."
   },
   "play": {
+    "hints": [
+      "What do you want to find out about?",
+      "How many things should change in a fair test?",
+      "If you changed the track too, could you tell what made the difference?"
+    ],
     "kind": "sort",
     "prompt": "You want to know if tyres change stopping distance. Sort what to change and what to keep the same.",
     "bins": [
@@ -75,6 +80,7 @@ export default {
   "concept": [
     {
       "title": "Change one factor",
+      "scene": "fair-test",
       "body": "To compare tyres, change the tyre type. Keep the cart, track, speed at the brake line and braking method the same.",
       "alt": "Think of tasting two bowls of soup. If both salt and spice change, you cannot tell which caused a difference in taste. Leave just one difference in the cart test.",
       "tutorLine": "Name what you will keep the same.",
@@ -82,6 +88,7 @@ export default {
     },
     {
       "title": "Match claims to measurements",
+      "scene": "braking",
       "body": "Measure each run from the same brake line. Repeat trials to see whether the pattern holds. Describe the conditions when reporting your result.",
       "alt": "Imagine writing the test conditions on the label of each result. Keeping that label attached helps you avoid making a claim about a different surface.",
       "tutorLine": "Keep the conditions beside the numbers.",
@@ -92,6 +99,7 @@ export default {
     {
       "kind": "problem",
       "title": "Leave space before a barrier",
+      "scene": "braking",
       "steps": [
         "Place the barrier 8 m beyond the brake line.",
         "Tyre A stops in 5 m; tyre B stops in 3 m.",
@@ -121,6 +129,16 @@ export default {
     {
       "type": "mcq",
       "id": "brake-7",
+      "hints": [
+        "What is the one factor you want to find out about?",
+        "If you change two factors, can you tell which one made the difference?",
+        "Which choice changes just one thing?"
+      ],
+      "nudges": {
+        "0": "If the track surface changes too, which change caused the result?",
+        "2": "Does this choice change the tyres at all?",
+        "3": "Which factor are you testing? Does this choice change it?"
+      },
       "skillId": "stopping-distance",
       "q": "What should you change to test the effect of tyre type?",
       "options": [
@@ -135,6 +153,16 @@ export default {
     {
       "type": "mcq",
       "id": "brake-8",
+      "hints": [
+        "How many things changed between the trials?",
+        "Could the surface alone change the stopping distance?",
+        "If two things change, how can you tell which one made the difference?"
+      ],
+      "nudges": {
+        "0": "Does a fair test need identical results, or a fair comparison?",
+        "1": "Can you measure a stop with a tape from the brake line?",
+        "2": "Does the question say the cart left the track?"
+      },
       "skillId": "stopping-distance",
       "q": "A tyre trial changes both the surface and the tyres. Why is the result hard to interpret?",
       "options": [
@@ -149,6 +177,16 @@ export default {
     {
       "type": "mcq",
       "id": "brake-9",
+      "hints": [
+        "How much room is there between the brake line and the barrier?",
+        "If a cart stops at 5 m, how much space is left before the barrier?",
+        "Which stop leaves more of the 6 m unused?"
+      ],
+      "nudges": {
+        "0": "How much room is left after a 5 m stop? Is that more or less than after a shorter stop?",
+        "2": "Do 5 m and 3 m leave the same gap in front of a barrier 6 m away?",
+        "3": "Are 5 m and 3 m both shorter than 6 m?"
+      },
       "skillId": "stopping-distance",
       "q": "A track has 6 m between the brake line and the barrier. Which result gives more room before the barrier?",
       "options": [
@@ -163,6 +201,16 @@ export default {
     {
       "type": "mcq",
       "id": "brake-10",
+      "hints": [
+        "Which numbers tell you each braking distance?",
+        "Is a smaller braking distance a shorter stop or a longer one?",
+        "Which is less: 4 m or 8 m?"
+      ],
+      "nudges": {
+        "1": "Cart B went 8 m. Is that more or less than 4 m?",
+        "2": "Are 4 m and 8 m the same?",
+        "3": "Does the question tell you which cart started first? What does it tell you?"
+      },
       "skillId": "stopping-distance",
       "q": "Two carts brake from the same speed. Cart A stops in 4 m and cart B in 8 m. Which stopped in less distance?",
       "options": [
@@ -177,6 +225,16 @@ export default {
     {
       "type": "mcq",
       "id": "brake-11",
+      "hints": [
+        "What result are you comparing between the carts?",
+        "What else must match for the comparison to be fair?",
+        "Which choice gives you both the result and a check that the test was fair?"
+      ],
+      "nudges": {
+        "0": "Could a cart’s colour change how far it slides?",
+        "1": "Does the price of a tyre change its grip?",
+        "2": "Is the track length the same as how far the cart slid?"
+      },
       "skillId": "stopping-distance",
       "q": "What measurements best support a comparison of braking distance?",
       "options": [
@@ -191,6 +249,16 @@ export default {
     {
       "type": "mcq",
       "id": "brake-12",
+      "hints": [
+        "On which surface was the tyre tested?",
+        "Do you have evidence about wet or icy surfaces?",
+        "Which choice only claims what the test actually showed?"
+      ],
+      "nudges": {
+        "1": "Was the tyre tested on every surface?",
+        "2": "Was the tyre tested at every speed?",
+        "3": "Did the test measure the time to stop, or the distance?"
+      },
       "skillId": "stopping-distance",
       "q": "One tyre stops shorter on a dry test track. What can you conclude?",
       "options": [
@@ -205,6 +273,11 @@ export default {
     {
       "type": "play",
       "id": "physics-fair-cart-test-play-q",
+      "hints": [
+        "What is the new factor you are testing?",
+        "How many factors should change in a fair test?",
+        "If the tyres changed too, could you tell what made the difference?"
+      ],
       "skillId": "stopping-distance",
       "q": "Now you test whether cart mass matters. Sort the factors.",
       "play": {
@@ -246,6 +319,11 @@ export default {
     {
       "type": "explain",
       "id": "physics-fair-cart-test-explain",
+      "hints": [
+        "Where did the team test the tyres?",
+        "Do they know what happens on a wet track?",
+        "How could you finish: “On a dry track, these tyres…”?"
+      ],
       "skillId": "stopping-distance",
       "q": "A team reports “these tyres are best everywhere” after trials on one dry track. Write a claim their evidence can support.",
       "model": "These tyres gave the shorter measured braking distance on this dry track at the tested speed. More tests would be needed for other surfaces or speeds.",

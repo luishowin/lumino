@@ -11,6 +11,11 @@ export default {
     "tutorLine": "Try tracing the return path."
   },
   "play": {
+    "hints": [
+      "What does charge need to go all the way round?",
+      "Which parts let charge flow through them?",
+      "Is there still a gap anywhere in the loop?"
+    ],
     "kind": "slots",
     "scene": "circuit",
     "prompt": "The lamp is dark. Drag the parts into the gaps to close the loop.",
@@ -94,6 +99,7 @@ export default {
   "concept": [
     {
       "title": "Follow the loop",
+      "scene": "circuit",
       "body": "A cell can drive a steady current around a closed conducting loop.",
       "alt": "Trace a wire from one terminal through the lamp and back to the other terminal.",
       "tutorLine": "Look for a connection at both ends of the cell."
@@ -103,6 +109,7 @@ export default {
     {
       "kind": "problem",
       "title": "Find the break",
+      "scene": "circuit",
       "steps": [
         "Trace a series loop from the cell to the lamp and switch.",
         "An open switch breaks the loop so the current stops."
@@ -123,6 +130,16 @@ export default {
     {
       "type": "mcq",
       "id": "physics-simple-circuits-intro-term",
+      "hints": [
+        "The description talks about charge passing a point. Is that something moving, or something blocking?",
+        "Which choice is a flow, like water passing along a pipe?",
+        "Which choice would you measure in amps?"
+      ],
+      "nudges": {
+        "1": "Resistance slows the flow. Does the description talk about slowing anything?",
+        "2": "A circuit is the whole loop. Is the description the loop, or what flows round it?",
+        "3": "Potential difference is the push from the cell. Is the description a push, or a flow?"
+      },
       "skillId": "simple-circuits",
       "q": "Which term fits this description? Charge passing a point per unit time.",
       "options": [
@@ -137,6 +154,17 @@ export default {
     {
       "type": "mcq",
       "id": "physics-simple-circuits-intro-apply",
+      "visual": {"kind":"scene","name":"circuit","at":0,"still":true},
+      "hints": [
+        "What must fill the gap for charge to flow across it?",
+        "Which materials let charge flow through them?",
+        "Is a switch touching both contacts when it is open, or when it is closed?"
+      ],
+      "nudges": {
+        "0": "In an open switch, are the metal contacts touching?",
+        "2": "Does plastic let charge flow, or block it?",
+        "3": "Can charge jump across air in a simple lamp circuit?"
+      },
       "skillId": "simple-circuits",
       "q": "What closes the gap in a simple lamp circuit?",
       "options": [
@@ -151,6 +179,16 @@ export default {
     {
       "type": "mcq",
       "id": "physics-simple-circuits-intro-check",
+      "hints": [
+        "Does a lamp use up charge, or does the charge keep flowing round?",
+        "In a single loop, how many paths can the charge take?",
+        "If charge piled up or vanished at the lamp, what would happen over time?"
+      ],
+      "nudges": {
+        "0": "If nothing flowed after the lamp, would the lamp stay lit?",
+        "1": "Can the lamp add charge to the loop?",
+        "3": "Where would the other half of the charge go?"
+      },
       "skillId": "simple-circuits",
       "q": "In a steady single-loop circuit, current just after the lamp is…",
       "options": [
@@ -165,6 +203,11 @@ export default {
     {
       "type": "play",
       "id": "physics-simple-circuits-intro-play-q",
+      "hints": [
+        "What must a material let through it to light the lamp?",
+        "Which of these are metals?",
+        "Why are wires wrapped in plastic or rubber?"
+      ],
       "skillId": "simple-circuits",
       "q": "Which of these would let the lamp light if you put it in the gap?",
       "play": {
@@ -184,26 +227,32 @@ export default {
         "items": [
           {
             "text": "Copper wire",
+            "obj": "wire",
             "bin": "conductor"
           },
           {
             "text": "Plastic ruler",
+            "obj": "ruler",
             "bin": "insulator"
           },
           {
             "text": "Steel paper clip",
+            "obj": "clip",
             "bin": "conductor"
           },
           {
             "text": "Rubber band",
+            "obj": "band",
             "bin": "insulator"
           },
           {
             "text": "Aluminium foil",
+            "obj": "foil",
             "bin": "conductor"
           },
           {
             "text": "Dry wooden stick",
+            "obj": "stick",
             "bin": "insulator"
           }
         ]
@@ -214,6 +263,11 @@ export default {
     {
       "type": "explain",
       "id": "physics-simple-circuits-intro-explain",
+      "hints": [
+        "Where does charge go after it passes through the lamp?",
+        "Does the circuit need to be a loop?",
+        "What happens to the flow if one connection is missing?"
+      ],
       "skillId": "simple-circuits",
       "q": "Why does the lamp need two connections?",
       "input": [

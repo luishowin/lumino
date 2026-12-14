@@ -11,6 +11,11 @@ export default {
     "tutorLine": "Separate the chemical breakdown from the movement."
   },
   "play": {
+    "hints": [
+      "Where does food go first?",
+      "Where is food churned with acid?",
+      "Where do small molecules pass into the blood?"
+    ],
     "kind": "order",
     "prompt": "Take a bite of chapati on its journey. Drag each stop into order.",
     "items": [
@@ -61,6 +66,7 @@ export default {
   "concept": [
     {
       "title": "Make small molecules",
+      "scene": "digestion",
       "body": "Digestive enzymes break large molecules into smaller ones that can be absorbed.",
       "alt": "Think of cutting a long chain into pieces small enough for transport.",
       "tutorLine": "What changes when a surface is folded many times?"
@@ -70,6 +76,7 @@ export default {
     {
       "kind": "problem",
       "title": "Follow carbohydrate",
+      "scene": "digestion",
       "steps": [
         "Amylase breaks starch into smaller sugars. Other enzymes complete digestion to glucose.",
         "Glucose can then pass across the small intestine lining into the blood."
@@ -90,6 +97,16 @@ export default {
     {
       "type": "mcq",
       "id": "biology-digestion-intro-term",
+      "hints": [
+        "The description says nutrients move across the gut lining. Where are they going?",
+        "Is breaking food down the same as moving it into the blood?",
+        "Which word means soaking something in?"
+      ],
+      "nudges": {
+        "0": "An enzyme is a molecule. Is the description a molecule, or a movement?",
+        "2": "Respiration releases energy in cells. Is that about the gut lining?",
+        "3": "Digestion breaks food down. Does that move it across the lining?"
+      },
       "skillId": "digestion",
       "q": "Which term fits this description? Movement of digested nutrients across the gut lining.",
       "options": [
@@ -104,6 +121,17 @@ export default {
     {
       "type": "mcq",
       "id": "biology-digestion-intro-apply",
+      "visual": {"kind":"scene","name":"digestion","at":0.95,"still":true},
+      "hints": [
+        "What is the glucose doing: being broken down, or moving?",
+        "Where does it go after crossing the gut lining?",
+        "Which word means taking something in through a surface?"
+      ],
+      "nudges": {
+        "0": "Does chewing happen at the gut lining?",
+        "2": "Ingestion is taking food into the mouth. Is that where glucose crosses?",
+        "3": "Is glucose being built into starch here, or moving?"
+      },
       "skillId": "digestion",
       "q": "Glucose crossing the gut lining is…",
       "options": [
@@ -118,6 +146,16 @@ export default {
     {
       "type": "mcq",
       "id": "biology-digestion-intro-check",
+      "hints": [
+        "What kind of molecule speeds up digestion?",
+        "Which choice is an enzyme?",
+        "Enzyme names often end in “-ase”. Which one does?"
+      ],
+      "nudges": {
+        "0": "Glucose is what starch breaks into. Does it do the breaking?",
+        "1": "Is oxygen an enzyme?",
+        "3": "Cellulose is a plant fibre. Does it break starch down?"
+      },
       "skillId": "digestion",
       "q": "Which molecule helps break down starch?",
       "options": [
@@ -132,6 +170,11 @@ export default {
     {
       "type": "play",
       "id": "biology-digestion-intro-play-q",
+      "hints": [
+        "Which piece is the enzyme?",
+        "Which molecule is big, and which is small?",
+        "What does the big molecule break into?"
+      ],
       "skillId": "digestion",
       "q": "Complete the sentence.",
       "play": {
@@ -174,6 +217,11 @@ export default {
     {
       "type": "explain",
       "id": "biology-digestion-intro-explain",
+      "hints": [
+        "What shape are villi?",
+        "How does that shape change the surface area?",
+        "What runs close to the villi to carry nutrients away?"
+      ],
       "skillId": "digestion",
       "q": "How do villi help a digested meal reach the blood?",
       "input": [

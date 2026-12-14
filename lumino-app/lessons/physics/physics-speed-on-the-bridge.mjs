@@ -9,6 +9,11 @@ export default {
     "tutorLine": "Count the whole crossing."
   },
   "play": {
+    "hints": [
+      "How far does the cart go each second?",
+      "How many seconds does it take to cross?",
+      "How far is 10 lots of 3 m?"
+    ],
     "kind": "track",
     "prompt": "The cart crosses the bridge in 10 seconds at an average of 3 m/s. Drag it to the far end. How long is the bridge?",
     "obj": "cart",
@@ -45,6 +50,7 @@ export default {
   "concept": [
     {
       "title": "Share out the distance",
+      "scene": "bridge-cart",
       "body": "Average speed gives the steady pace that would cover the same distance in the same time.",
       "alt": "Imagine twelve one-second boxes. Divide sixty metre markers equally among them. Each box gets five.",
       "tutorLine": "Count the whole crossing.",
@@ -62,6 +68,7 @@ export default {
     {
       "kind": "problem",
       "title": "Time a bridge crossing",
+      "scene": "bridge-cart",
       "steps": [
         "Mark the two ends, 60 m apart.",
         "Time the cart from end to end: 12 s.",
@@ -91,6 +98,17 @@ export default {
     {
       "type": "mcq",
       "id": "bridge-1",
+      "visual": {"kind":"scene","name":"bridge-cart","at":1,"still":true},
+      "hints": [
+        "What is the total distance, and the total time?",
+        "A speed is the distance for each second. Do you divide or multiply?",
+        "How many metres is that for each of the 12 seconds?"
+      ],
+      "nudges": {
+        "0": "You added 60 and 12. Can a speed be more than the whole distance?",
+        "2": "You multiplied. Would a cart cover 720 m each second on a 60 m bridge?",
+        "3": "You divided the time by the distance. Which should be on top?"
+      },
       "skillId": "average-speed",
       "q": "A cart crossing a bridge travels 60 m in 12 s. What is its average speed?",
       "options": [
@@ -105,6 +123,16 @@ export default {
     {
       "type": "mcq",
       "id": "bridge-2",
+      "hints": [
+        "What is the unit of speed?",
+        "In m/s, which quantity is on top and which is underneath?",
+        "Which choice divides the metres by the seconds?"
+      ],
+      "nudges": {
+        "0": "Would adding metres and seconds give metres per second?",
+        "1": "If you multiply metres by seconds, is that per second?",
+        "2": "Seconds per metre would be big for slow things. Is a speed big for slow things?"
+      },
       "skillId": "average-speed",
       "q": "Which formula gives average speed?",
       "options": [
@@ -119,6 +147,16 @@ export default {
     {
       "type": "mcq",
       "id": "bridge-3",
+      "hints": [
+        "What are the total distance and the total time?",
+        "Which operation shares a distance across the seconds?",
+        "If 24 m is shared over 4 seconds, how much is each second?"
+      ],
+      "nudges": {
+        "0": "You added 24 and 4. Do metres plus seconds make a speed?",
+        "2": "You multiplied. Can a runner cover 96 m each second?",
+        "3": "You took 4 from 24. Is that a speed?"
+      },
       "skillId": "average-speed",
       "q": "A runner travels 24 m in 4 s. What is its average speed?",
       "options": [
@@ -133,6 +171,16 @@ export default {
     {
       "type": "mcq",
       "id": "bridge-4",
+      "hints": [
+        "What are the total distance and the total time?",
+        "Should the speed be bigger or smaller than 27?",
+        "How many nines make 27?"
+      ],
+      "nudges": {
+        "0": "You added 27 and 9. Can a speed be more than the whole distance?",
+        "2": "You multiplied. Would a cyclist go 243 m each second?",
+        "3": "You subtracted. Which operation shares a distance across the seconds?"
+      },
       "skillId": "average-speed",
       "q": "A cyclist travels 27 m in 9 s. What is its average speed?",
       "options": [
@@ -147,6 +195,16 @@ export default {
     {
       "type": "mcq",
       "id": "bridge-5",
+      "hints": [
+        "What is the same for both carts?",
+        "Which cart spends less time on the bridge?",
+        "For the same distance, is less time faster or slower?"
+      ],
+      "nudges": {
+        "0": "The 10 s cart took longer. Is taking longer faster?",
+        "1": "If they took different times, can their speeds be the same?",
+        "2": "Work out 30 m in 5 s. Is that 30 m/s?"
+      },
       "skillId": "average-speed",
       "q": "Two carts travel 30 m. One takes 5 s and one takes 10 s. Which is faster on average?",
       "options": [
@@ -161,6 +219,16 @@ export default {
     {
       "type": "mcq",
       "id": "bridge-6",
+      "hints": [
+        "What are the total distance and the total time?",
+        "Do you share the distance over the seconds, or multiply?",
+        "How many eights make 32?"
+      ],
+      "nudges": {
+        "0": "You added. Do metres plus seconds make metres per second?",
+        "2": "You multiplied. Can a toy train cover 256 m each second?",
+        "3": "You subtracted. Which operation shares a distance across the seconds?"
+      },
       "skillId": "average-speed",
       "q": "A toy train travels 32 m in 8 s. What is its average speed?",
       "options": [
@@ -175,6 +243,11 @@ export default {
     {
       "type": "play",
       "id": "physics-speed-on-the-bridge-play-q",
+      "hints": [
+        "How many seconds are you sharing the rulers between?",
+        "Can you give one ruler to each second in turn?",
+        "How many metres is each second’s pile of rulers?"
+      ],
       "skillId": "average-speed",
       "q": "A 24 m bridge takes 4 seconds to cross. Each ruler is 2 m. Share the 12 rulers equally between the 4 seconds.",
       "play": {
@@ -191,6 +264,11 @@ export default {
     {
       "type": "explain",
       "id": "physics-speed-on-the-bridge-explain",
+      "hints": [
+        "What does the timer actually measure?",
+        "Could the cart go faster at the start and slower at the end, and still take 12 s?",
+        "Does an average tell you every second, or the whole crossing?"
+      ],
       "skillId": "average-speed",
       "q": "A timer shows 12 s for 60 m. Someone says the cart did exactly 5 m every second. Does the timer prove that?",
       "model": "The average was 5 m/s. The cart could have travelled different distances in individual seconds and still covered 60 m in 12 s.",

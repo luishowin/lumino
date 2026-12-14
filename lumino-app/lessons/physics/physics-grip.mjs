@@ -9,6 +9,11 @@ export default {
     "tutorLine": "Start the ruler where braking starts."
   },
   "play": {
+    "hints": [
+      "Where does the cart start braking?",
+      "How far does it slide after that?",
+      "What is 4 m plus the braking distance?"
+    ],
     "kind": "track",
     "prompt": "The cart starts braking at the 4 m line. Grippy tyres stop it 5 m later. Roll it to where it stops.",
     "obj": "cart",
@@ -50,6 +55,7 @@ export default {
   "concept": [
     {
       "title": "Mark the right interval",
+      "scene": "braking",
       "body": "Measure from the point where braking starts to the stopped cart. The run-up belongs outside this measurement.",
       "alt": "Place a ribbon on the track only while the brakes are on. Its length marks the braking distance.",
       "tutorLine": "Start the ruler where braking starts.",
@@ -67,6 +73,7 @@ export default {
     {
       "kind": "problem",
       "title": "Compare two stops",
+      "scene": "braking",
       "steps": [
         "Both carts begin braking at 4 m/s.",
         "One stops 5 m beyond the brake line; the other stops 8 m beyond it.",
@@ -96,6 +103,16 @@ export default {
     {
       "type": "mcq",
       "id": "brake-1",
+      "hints": [
+        "Where does braking begin on the track?",
+        "Where does the measurement end?",
+        "Is braking distance a length or a time?"
+      ],
+      "nudges": {
+        "1": "Is all of the track used for braking?",
+        "2": "Is braking distance measured in metres or in seconds?",
+        "3": "Does braking start at the launch?"
+      },
       "skillId": "stopping-distance",
       "q": "What does braking distance measure?",
       "options": [
@@ -110,6 +127,16 @@ export default {
     {
       "type": "mcq",
       "id": "brake-2",
+      "hints": [
+        "What does grip do as the cart slows?",
+        "More grip allows more of which force?",
+        "Does a bigger braking force stop the cart sooner or later?"
+      ],
+      "nudges": {
+        "0": "Would a slippery tyre slow the cart more, or slide more?",
+        "1": "Is the speed at the brake line meant to be the same here?",
+        "2": "Have you ever slipped on a wet floor? Did grip matter then?"
+      },
       "skillId": "stopping-distance",
       "q": "Braking starts at the same speed. Which tyres can allow a shorter stop?",
       "options": [
@@ -124,6 +151,16 @@ export default {
     {
       "type": "mcq",
       "id": "brake-3",
+      "hints": [
+        "What does each number measure?",
+        "Does less distance mean a shorter or a longer stop?",
+        "Which is smaller: 5 m or 9 m?"
+      ],
+      "nudges": {
+        "1": "Is 9 m less than 5 m?",
+        "2": "Are 5 m and 9 m equal?",
+        "3": "Both are measured from the brake line. Can you compare two lengths like that?"
+      },
       "skillId": "stopping-distance",
       "q": "Two carts brake from the same speed. Cart A stops in 5 m and cart B in 9 m. Which stopped in less distance?",
       "options": [
@@ -138,6 +175,16 @@ export default {
     {
       "type": "mcq",
       "id": "brake-4",
+      "hints": [
+        "When does braking begin?",
+        "Would a faster cart need more room to stop?",
+        "Which speed is measured just as braking starts?"
+      ],
+      "nudges": {
+        "1": "After both carts stop, what is their speed?",
+        "2": "Was yesterday’s wind there during the test?",
+        "3": "Can you average a speed after the cart has stopped?"
+      },
       "skillId": "stopping-distance",
       "q": "Which speed should match before comparing two tyre setups?",
       "options": [
@@ -152,6 +199,16 @@ export default {
     {
       "type": "mcq",
       "id": "brake-5",
+      "hints": [
+        "What does each number measure?",
+        "Is a shorter stop a smaller or a bigger distance?",
+        "Which is smaller: 11 m or 7 m?"
+      ],
+      "nudges": {
+        "0": "Is 11 m less than 7 m?",
+        "1": "Is the approach part of the braking distance?",
+        "2": "Are 11 m and 7 m equal?"
+      },
       "skillId": "stopping-distance",
       "q": "Two carts brake from the same speed. Cart A stops in 11 m and cart B in 7 m. Which stopped in less distance?",
       "options": [
@@ -166,6 +223,16 @@ export default {
     {
       "type": "mcq",
       "id": "brake-6",
+      "hints": [
+        "What is different between the two carts?",
+        "Does a faster cart have more or less motion to lose?",
+        "With the same grip, does more speed need more or less room to stop?"
+      ],
+      "nudges": {
+        "0": "Would going faster make a cart easier to stop?",
+        "2": "If the starting speed changes, can the stop stay exactly the same?",
+        "3": "Would both carts stop at the same mark if one is going faster?"
+      },
       "skillId": "stopping-distance",
       "q": "Two identical carts use the same tyres. What happens if one brakes from a higher speed?",
       "options": [
@@ -180,6 +247,11 @@ export default {
     {
       "type": "play",
       "id": "physics-grip-play-q",
+      "hints": [
+        "Which tyre grips the track best?",
+        "More grip allows more braking force. Is that a shorter or a longer stop?",
+        "Which tyre would slide the farthest?"
+      ],
       "skillId": "stopping-distance",
       "q": "Order the tyres by braking distance, shortest first.",
       "play": {
@@ -201,6 +273,11 @@ export default {
     {
       "type": "explain",
       "id": "physics-grip-explain",
+      "hints": [
+        "How many things are different between the carts?",
+        "Could the speed alone change the stop?",
+        "How would you know which difference caused the result?"
+      ],
       "skillId": "stopping-distance",
       "q": "Two carts use different tyres and enter the brake line at different speeds. Why is it hard to explain their different stops?",
       "model": "Both grip and starting speed can affect braking distance. I would match the speed and change only the tyres.",

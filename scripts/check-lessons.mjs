@@ -9,6 +9,8 @@ import { MOTION_SKILLS } from '../lumino-app/physics-motion.mjs';
 import { trails } from '../adventure/levels.mjs';
 import { PLAY_KINDS, check as checkPlay, isSlider, snap, solution, tokens } from '../lumino-app/play/rules.mjs';
 import { OBJECTS } from '../lumino-app/objects.mjs';
+import { RUNGS, givesAway } from '../lumino-app/socratic.mjs';
+import { SCENES } from '../lumino-app/scenes.mjs';
 
 const activityIds = new Set(['cart-workshop', ...trails.map(({ id }) => id)]);
 const text = value => typeof value === 'string' && Boolean(value.trim());
@@ -49,6 +51,34 @@ export function validatePlay(spec, check, where, opener = false) {
   check(checkPlay(spec, solution(spec)).solved, 'play cannot be solved on ' + where);
 }
 
+const asks = value => text(value) && value.trim().endsWith('?');
+const sceneOk = name => name === undefined || Object.hasOwn(SCENES, name);
+const pictures = v => v === undefined ? [] : Array.isArray(v) ? v.flatMap(pictures) : [v];
+
+/** Process scenes must exist; every science and English lesson pictures its big idea. */
+export function validateScenes(l, check) {
+  for (const card of [...l.concept, ...(l.examples ?? [])]) check(sceneOk(card.scene), `unknown scene ${card.scene}`);
+  for (const q of l.quiz) for (const v of pictures(q.visual)) check(v.kind !== 'scene' || sceneOk(v.name) && v.name, `unknown scene on ${q.id}`);
+  if (l.subject !== 'math') check(Boolean(l.concept[0]?.scene), 'the first concept needs a scene that shows the process');
+}
+
+/** Socratic help: three guiding questions per question and opener, none giving the answer away. */
+export function validateHelp(l, check) {
+  if (l.play && l.intro.activityId == null) {
+    check(range(l.play.hints, RUNGS, RUNGS) && l.play.hints.every(asks), `the opener needs ${RUNGS} hints, each a question`);
+  }
+  for (const q of l.quiz) {
+    if (!['mcq', 'number', 'order', 'play', 'explain'].includes(q.type)) continue;
+    check(range(q.hints, RUNGS, RUNGS) && q.hints.every(asks), `${q.id} needs ${RUNGS} hints, each a question`);
+    const nudges = Object.entries(q.nudges ?? {});
+    check(!nudges.length || q.type === 'mcq', `nudges on ${q.id} only answer wrong choices`);
+    for (const [index, line] of nudges) {
+      check(+index !== q.answer && q.options[index] !== undefined && asks(line), `nudge ${index} on ${q.id} must be a question for a wrong choice`);
+    }
+    for (const line of [...q.hints, ...nudges.map(([, line]) => line)]) check(!givesAway(q, line), `help on ${q.id} gives the answer away: ${line}`);
+  }
+}
+
 export function validateLessons(lessons) {
   const lessonIds = new Set();
   const questionIds = new Set();
@@ -57,6 +87,8 @@ export function validateLessons(lessons) {
     const subject = subjectById(l.subject);
     check(subject && stable(l.id) && !lessonIds.has(l.id), 'unknown subject or invalid/duplicate lesson id');
     lessonIds.add(l.id);
+    validateHelp(l, check);
+    validateScenes(l, check);
     if (l.kind === 'micro') { validateMicro(l, subject, check, questionIds); continue; }
     const intro = l.kind === 'introduction';
     if (intro) check(topicById(subject, l.topicId) && l.estimatedMinutes >= 3 && l.estimatedMinutes <= 5, 'intro topic and length');

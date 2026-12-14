@@ -2,9 +2,11 @@
 // Pure helpers (storage, markup, titles) are exported separately so they can be unit tested.
 
 import { subjectById, topicById } from './curriculum.mjs?v=85';
-import { cleanQuestion } from './tutor-client.mjs?v=85';
+import { cleanQuestion, cleanReplies } from './tutor-client.mjs?v=105';
+import { RUNGS, canRetry, hintLadder, nudgeFor } from './socratic.mjs?v=105';
 import { optionsArt } from './option-art.mjs?v=91';
-import { obj, OBJECTS } from './objects.mjs?v=90';
+import { obj, OBJECTS } from './objects.mjs?v=105';
+import { SCENES, renderScene, sceneThumb } from './scenes.mjs?v=105';
 
 export const PRACTISE_KEY = 'lumino.practise.v1';
 export const SESSION_GOAL = 5;
@@ -27,8 +29,13 @@ function cleanMessage(raw) {
     if (question) {
       message.question = question;
       if (Number.isInteger(raw.picked) && raw.picked >= 0 && raw.picked < question.options.length) message.picked = raw.picked;
+      // A first wrong pick that was struck out before the retry.
+      if (Number.isInteger(raw.tried) && raw.tried !== question.answer && raw.tried >= 0 && raw.tried < question.options.length) message.tried = raw.tried;
     }
   }
+  const replies = role === 'tutor' ? cleanReplies(raw.replies) : null;
+  if (replies) message.replies = replies;
+  if (role === 'tutor' && typeof raw.scene === 'string' && Object.hasOwn(SCENES, raw.scene)) message.scene = raw.scene;
   return message;
 }
 
@@ -118,7 +125,7 @@ export function practiseHomeMarkup({ subject, tutor, bands, next, mistakes, revi
   const nextPanel = next ? `<section class="pr-panel pr-next" aria-labelledby="pr-next-title">
       <span class="tag-label">${next.status === 'done' ? 'Take it again' : 'Next class'}</span>
       <div class="pr-next-body">
-        <span class="pr-next-art" aria-hidden="true">${classArt(next.content)}</span>
+        <span class="pr-next-art${next.content.concept?.[0]?.scene ? ' has-scene' : ''}" aria-hidden="true">${next.content.concept?.[0]?.scene ? sceneThumb(next.content.concept[0].scene, 0.6) : classArt(next.content)}</span>
         <div><h2 id="pr-next-title">${escapeText(next.title)}</h2>
           <p>${escapeText(next.number)} · ${escapeText(next.band)}</p>${chip(next)}</div>
       </div>
@@ -258,7 +265,7 @@ export function bindSession(node, { session, subject, tutor, client, reducedMoti
     const last = session.messages.at(-1);
     const ready = !busy && last?.role === 'tutor' && (!last.question || Number.isInteger(last.picked));
     if (!ready) return;
-    for (const label of QUICK_REPLIES) {
+    for (const label of last.replies ?? QUICK_REPLIES) {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'chip';
@@ -268,6 +275,12 @@ export function bindSession(node, { session, subject, tutor, client, reducedMoti
     }
   }
 
+  function showScene(el, name) {
+    el.querySelector('.scene')?.remove();
+    el.insertAdjacentHTML('afterbegin', renderScene({ name }));
+    el.classList.add('has-scene');
+  }
+
   function bubble(message) {
     const el = document.createElement('div');
     el.className = `pr-msg ${message.role}`;
@@ -275,12 +288,16 @@ export function bindSession(node, { session, subject, tutor, client, reducedMoti
     text.className = 'pr-text';
     text.textContent = message.text;
     el.append(text);
+    if (message.scene) showScene(el, message.scene);
     log.append(el);
     return { el, text };
   }
 
   function renderQuestion(parent, message) {
     const question = message.question;
+    const asked = { type: 'mcq', options: question.options, answer: question.answer, nudges: question.nudges, hints: question.hints };
+    const ladder = hintLadder(asked);
+    let shown = 0;
     const wrap = document.createElement('div');
     wrap.className = 'pr-question';
     wrap.setAttribute('role', 'group');
@@ -291,9 +308,39 @@ export function bindSession(node, { session, subject, tutor, client, reducedMoti
     wrap.setAttribute('aria-labelledby', stem.id);
     const options = document.createElement('div');
     options.className = 'choices art-choices';
+    const help = document.createElement('div');
+    help.className = 'pr-help';
+    const hintButton = document.createElement('button');
+    hintButton.type = 'button';
+    hintButton.className = 'hint-btn';
     const feedback = document.createElement('p');
     feedback.className = 'pr-explain';
     feedback.setAttribute('role', 'status');
+    const done = () => Number.isInteger(message.picked);
+
+    function updateHint() {
+      hintButton.hidden = done() || shown >= Math.min(RUNGS, ladder.length);
+      hintButton.textContent = shown ? `Another hint (${shown + 1} of ${Math.min(RUNGS, ladder.length)})` : 'Need a hint?';
+    }
+    hintButton.addEventListener('click', () => {
+      const line = document.createElement('p');
+      line.className = 'pr-hint';
+      line.textContent = ladder[shown++];
+      help.append(line);
+      updateHint();
+      scrollDown();
+    });
+
+    function ruleOut() {
+      const button = options.children[message.tried];
+      button.classList.add('ruled');
+      button.disabled = true;
+      button.setAttribute('aria-label', `${question.options[message.tried]}, ruled out`);
+      const verdict = document.createElement('strong');
+      verdict.textContent = 'Not yet. ';
+      feedback.replaceChildren(verdict, document.createTextNode(nudgeFor(asked, message.tried)));
+      feedback.dataset.result = 'nudge';
+    }
 
     function reveal() {
       const right = message.picked === question.answer;
@@ -303,9 +350,10 @@ export function bindSession(node, { session, subject, tutor, client, reducedMoti
         else if (index === message.picked) button.classList.add('wrong');
       });
       const verdict = document.createElement('strong');
-      verdict.textContent = right ? 'That’s right. ' : 'Not quite. ';
+      verdict.textContent = right ? (Number.isInteger(message.tried) ? 'You worked it out. ' : 'That’s right. ') : 'Not quite. ';
       feedback.replaceChildren(verdict, document.createTextNode(question.explanation));
       feedback.dataset.result = right ? 'right' : 'retry';
+      updateHint();
     }
 
     const art = optionsArt(question.options, subject.id);
@@ -318,14 +366,21 @@ export function bindSession(node, { session, subject, tutor, client, reducedMoti
       button.insertAdjacentHTML('beforeend', art[index]);
       button.append(text);
       button.addEventListener('click', () => {
-        if (Number.isInteger(message.picked)) return;
+        if (done() || index === message.tried) return;
+        const first = !Number.isInteger(message.tried);
+        const right = index === question.answer;
+        // Only the first attempt counts towards mistakes, as in lessons.
+        if (first) onAnswer({ questionId: question.id, topicId: question.topicId, subjectId: subject.id, right, given: label });
+        if (first && !right && canRetry(asked)) {
+          message.tried = index;
+          ruleOut();
+          onChange(session);
+          scrollDown();
+          return;
+        }
         const before = sessionProgress(session).answered;
         message.picked = index;
         reveal();
-        onAnswer({
-          questionId: question.id, topicId: question.topicId, subjectId: subject.id,
-          right: index === question.answer, given: label,
-        });
         onChange(session);
         updateCount();
         if (before + 1 === SESSION_GOAL) addNote(`${SESSION_GOAL} questions answered. Keep going, or head back whenever you like.`);
@@ -335,8 +390,11 @@ export function bindSession(node, { session, subject, tutor, client, reducedMoti
       });
       options.append(button);
     });
-    wrap.append(stem, options, feedback);
-    if (Number.isInteger(message.picked)) reveal();
+    help.append(hintButton);
+    wrap.append(stem, options, help, feedback);
+    if (Number.isInteger(message.tried)) ruleOut();
+    if (done()) reveal();
+    updateHint();
     parent.append(wrap);
   }
 
@@ -381,6 +439,11 @@ export function bindSession(node, { session, subject, tutor, client, reducedMoti
           flush();
           reply.question = event.question;
           renderQuestion(el, reply);
+        } else if (event.type === 'scene') {
+          reply.scene = event.name;
+          showScene(el, event.name);
+        } else if (event.type === 'done' && event.replies) {
+          reply.replies = event.replies;
         }
       }
       flush();

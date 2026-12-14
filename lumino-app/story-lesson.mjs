@@ -1,14 +1,14 @@
 import { balanceMarkup, bindBalanceWorkshop, challengeComplete, createTrial } from './balance-workshop.mjs?v=78';
 import { escapeHTML as esc } from './profile.mjs?v=89';
 import { createDictation, recognitionSupported, say, hush } from './speech.mjs?v=1';
-import { renderVisual } from './visuals.mjs?v=90';
+import { renderVisual } from './visuals.mjs?v=105';
 import { optionsHTML } from './option-art.mjs?v=91';
 import { dragArea, buzz } from './playground/core.mjs?v=89';
-import { mountPlay } from './play/play.mjs?v=90';
+import { mountPlay } from './play/play.mjs?v=105';
 import { accepts as playAccepts, check as checkPlay, describe as describePlay, initial as initialPlay,
-  solution as playSolution, tokens as playTokens } from './play/rules.mjs?v=89';
+  solution as playSolution, tokens as playTokens } from './play/rules.mjs?v=105';
 import { sfx } from './sound.mjs?v=89';
-import { RUNGS, canRetry, hintLadder, nudgeFor } from './socratic.mjs?v=1';
+import { RUNGS, canRetry, hintLadder, nudgeFor } from './socratic.mjs?v=105';
 
 // One lesson file, three ways through it:
 //   play   (Learn)    hands-on first: the opener, one big idea, the drag questions, one quick check, stars
@@ -554,7 +554,8 @@ export function mountStory(node, lesson, session, { person, dialogue, profile, a
     const target = e.target.closest('button');
     const item = current().item;
     if (!target) {
-      if (!page.contains(e.target) || e.target.closest('textarea,input,label,a,select,.no-tapnav,.vis,.scene,.keypad') || window.getSelection()?.toString()) return;
+      // Steps under a scene jump the scene to their stage (scenes.mjs), so they are not page turns.
+      if (!page.contains(e.target) || e.target.closest('textarea,input,label,a,select,.no-tapnav,.vis,.scene,.scene + ol,.keypad') || window.getSelection()?.toString()) return;
       const rect = page.getBoundingClientRect();
       go(e.clientX - rect.left < rect.width * .35 ? -1 : 1);
     } else if (target.hasAttribute('data-option') && !session.answers.has(item.id)) {

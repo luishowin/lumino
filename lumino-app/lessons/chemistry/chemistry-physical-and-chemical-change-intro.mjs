@@ -11,6 +11,11 @@ export default {
     "tutorLine": "Track the material as well as its appearance."
   },
   "play": {
+    "hints": [
+      "For each change, is anything new made?",
+      "After the change, could you get the original back?",
+      "Which card are you surest about?"
+    ],
     "kind": "sort",
     "prompt": "Is a new substance made? Sort each change.",
     "bins": [
@@ -48,10 +53,12 @@ export default {
       },
       {
         "text": "Bending silver wire",
+        "obj": "wire",
         "bin": "physical"
       },
       {
         "text": "Silver tarnishing",
+        "obj": "coin",
         "bin": "chemical"
       }
     ],
@@ -80,6 +87,7 @@ export default {
   "concept": [
     {
       "title": "Account for the atoms",
+      "scene": "atoms-rearrange",
       "body": "A chemical change rearranges atoms into different substances.",
       "alt": "Imagine rebuilding models from the same set of atoms. The pieces stay, but a different arrangement can make a different substance.",
       "tutorLine": "Track the atoms across the change."
@@ -89,6 +97,7 @@ export default {
     {
       "kind": "problem",
       "title": "Read a word equation",
+      "scene": "atoms-rearrange",
       "steps": [
         "Iron + sulfur → iron sulfide. The names on the left describe the starting substances.",
         "Iron sulfide is the product. Its particles contain atoms from both reactants."
@@ -109,6 +118,16 @@ export default {
     {
       "type": "mcq",
       "id": "chemistry-physical-and-chemical-change-intro-term",
+      "hints": [
+        "Is the substance in the description there before the reaction, or after it?",
+        "What do we call what comes out at the end of a process?",
+        "In “A + B → C”, which side is C on, and what is it called?"
+      ],
+      "nudges": {
+        "0": "A reactant goes into a reaction. Is that before or after?",
+        "2": "In a mixture, are new substances formed?",
+        "3": "Does a physical change form a new substance?"
+      },
       "skillId": "physical-and-chemical-change",
       "q": "Which term fits this description? A substance formed in a chemical reaction.",
       "options": [
@@ -123,6 +142,16 @@ export default {
     {
       "type": "mcq",
       "id": "chemistry-physical-and-chemical-change-intro-apply",
+      "hints": [
+        "Which changes only change shape or state?",
+        "After the change, is it still the same stuff?",
+        "Which one leaves behind something new, with a different colour and feel?"
+      ],
+      "nudges": {
+        "0": "Is broken glass still glass?",
+        "1": "Is ice still water?",
+        "3": "Is bent copper still copper?"
+      },
       "skillId": "physical-and-chemical-change",
       "q": "Which change forms a new substance?",
       "options": [
@@ -137,6 +166,17 @@ export default {
     {
       "type": "mcq",
       "id": "chemistry-physical-and-chemical-change-intro-check",
+      "visual": {"kind":"scene","name":"boiling","at":0.5,"still":true},
+      "hints": [
+        "Is boiling a change of state, or a reaction?",
+        "When liquid water turns into a gas, what is the gas made of?",
+        "Has any new substance been made?"
+      ],
+      "nudges": {
+        "0": "To get hydrogen, water would have to be broken apart. Does a kettle do that?",
+        "2": "Would boiling split water into new substances?",
+        "3": "Is there any metal in water?"
+      },
       "skillId": "physical-and-chemical-change",
       "q": "Water boils and bubbles appear. The bubbles contain…",
       "options": [
@@ -151,6 +191,11 @@ export default {
     {
       "type": "play",
       "id": "chemistry-physical-and-chemical-change-intro-play-q",
+      "hints": [
+        "What question decides it: is a new substance made?",
+        "After boiling or chopping, is it still the same stuff?",
+        "Can baked bread or sour milk turn back into what they were?"
+      ],
       "skillId": "physical-and-chemical-change",
       "q": "Sort these changes: physical or chemical?",
       "play": {
@@ -175,10 +220,12 @@ export default {
           },
           {
             "text": "Iron rusting",
+            "obj": "nail",
             "bin": "chemical"
           },
           {
             "text": "Chopping wood",
+            "obj": "log",
             "bin": "physical"
           },
           {
@@ -188,10 +235,12 @@ export default {
           },
           {
             "text": "Salt dissolving",
+            "obj": "salt",
             "bin": "physical"
           },
           {
             "text": "Milk going sour",
+            "obj": "milk",
             "bin": "chemical"
           }
         ]
@@ -202,6 +251,12 @@ export default {
     {
       "type": "explain",
       "id": "chemistry-physical-and-chemical-change-intro-explain",
+      "visual": {"kind":"scene","name":"dissolving","at":0.55,"still":true},
+      "hints": [
+        "Can something look different and still be the same substance?",
+        "What evidence shows a new substance was made?",
+        "Could you test the stuff before and after?"
+      ],
       "skillId": "physical-and-chemical-change",
       "q": "Why is a change of appearance insufficient evidence of a reaction?",
       "input": [

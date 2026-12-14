@@ -11,6 +11,11 @@ export default {
     "tutorLine": "Count the two ways to get Aa."
   },
   "play": {
+    "hints": [
+      "Which alleles can each parent pass on?",
+      "What goes in a box: one letter from each parent, or two from one?",
+      "Which box gets the small b from both parents?"
+    ],
     "kind": "slots",
     "scene": "grid",
     "prompt": "Both parents are Bb. Fill the Punnett square: one allele from each parent.",
@@ -84,6 +89,7 @@ export default {
   "concept": [
     {
       "title": "Track two copies",
+      "scene": "inheritance",
       "body": "In a simple diploid cross, an offspring inherits one allele at a locus from each parent.",
       "alt": "Write each parent’s possible gametes along the edges of a square and pair them in the cells.",
       "tutorLine": "A probability applies to each offspring."
@@ -93,6 +99,7 @@ export default {
     {
       "kind": "problem",
       "title": "Cross two heterozygotes",
+      "scene": "inheritance",
       "steps": [
         "For Aa × Aa, each parent can pass A or a with equal probability.",
         "The four equally likely combinations are AA, Aa, Aa and aa."
@@ -113,6 +120,16 @@ export default {
     {
       "type": "mcq",
       "id": "biology-dna-and-inheritance-intro-term",
+      "hints": [
+        "The description says a different form of a gene. Is that bigger or smaller than a gene?",
+        "Which choice names one version of a gene?",
+        "If a gene is “eye colour”, what do you call “blue”?"
+      ],
+      "nudges": {
+        "1": "A chromosome holds many genes. Is it one form of a gene?",
+        "2": "A gene is the instruction. Is the description the gene, or a version of it?",
+        "3": "A genotype is a pair of these. Is the description a pair?"
+      },
       "skillId": "dna-and-inheritance",
       "q": "Which term fits this description? An alternative form of a gene.",
       "options": [
@@ -127,6 +144,16 @@ export default {
     {
       "type": "mcq",
       "id": "biology-dna-and-inheritance-intro-apply",
+      "hints": [
+        "What does “hetero” mean: same or different?",
+        "How many alleles does a genotype have?",
+        "Which choice has two letters that differ?"
+      ],
+      "nudges": {
+        "0": "Are both alleles in AA the same or different?",
+        "1": "Are both alleles in aa the same or different?",
+        "3": "How many alleles should a genotype have?"
+      },
       "skillId": "dna-and-inheritance",
       "q": "Which genotype is heterozygous?",
       "options": [
@@ -141,6 +168,16 @@ export default {
     {
       "type": "mcq",
       "id": "biology-dna-and-inheritance-intro-check",
+      "hints": [
+        "What alleles can each Aa parent pass on?",
+        "How many boxes are there in the Punnett square?",
+        "How many of those boxes are aa?"
+      ],
+      "nudges": {
+        "0": "Draw the square. How many of the four boxes are aa?",
+        "1": "Can AA come from Aa × Aa too?",
+        "2": "Three quarters show the dominant trait. Is that the aa fraction?"
+      },
       "skillId": "dna-and-inheritance",
       "q": "For Aa × Aa, what fraction of offspring is expected to be aa?",
       "options": [
@@ -155,6 +192,11 @@ export default {
     {
       "type": "play",
       "id": "biology-dna-and-inheritance-intro-play-q",
+      "hints": [
+        "Which letters are capitals?",
+        "How many dominant alleles are needed to show the dominant trait?",
+        "Which pairs have no capital letter at all?"
+      ],
       "skillId": "dna-and-inheritance",
       "q": "Sort the allele pairs: which trait shows?",
       "play": {
@@ -202,6 +244,11 @@ export default {
     {
       "type": "explain",
       "id": "biology-dna-and-inheritance-intro-explain",
+      "hints": [
+        "Is one in four a promise, or a chance?",
+        "If you flip a coin twice, must you get exactly one head?",
+        "What could happen in a small family of four?"
+      ],
       "skillId": "dna-and-inheritance",
       "q": "Must four offspring include exactly one with genotype aa?",
       "input": [

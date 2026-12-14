@@ -11,6 +11,11 @@ export default {
     "tutorLine": "State what the evidence actually measures."
   },
   "play": {
+    "hints": [
+      "Can the statement be checked?",
+      "Does it say what someone thinks or feels?",
+      "Would everyone agree with it?"
+    ],
     "kind": "sort",
     "prompt": "Persuade the council! First sort your notes: fact or opinion?",
     "bins": [
@@ -76,6 +81,7 @@ export default {
   "concept": [
     {
       "title": "Give a reason to agree",
+      "scene": "argument",
       "body": "A persuasive argument connects a claim to evidence that matters to its audience.",
       "alt": "Imagine a reader asking “How do you know?” after each reason.",
       "tutorLine": "Consider the decision your reader has to make."
@@ -105,6 +111,16 @@ export default {
     {
       "type": "mcq",
       "id": "english-persuasive-writing-intro-term",
+      "hints": [
+        "Is the description the writer’s opinion, or what backs it up?",
+        "Which choice is used to prove a point?",
+        "What would a lawyer show the court?"
+      ],
+      "nudges": {
+        "0": "A counterargument is the other side. Does it support your claim?",
+        "1": "A claim is the point itself. Does it support the point?",
+        "2": "The audience is who you write for. Is that information?"
+      },
       "skillId": "persuasive-writing",
       "q": "Which term fits this description? Information used to support a reason or claim.",
       "options": [
@@ -119,6 +135,16 @@ export default {
     {
       "type": "mcq",
       "id": "english-persuasive-writing-intro-apply",
+      "hints": [
+        "What does “demand” mean here?",
+        "Who would know whether they want a quiet place to study?",
+        "Which choice asks the people who might use the room?"
+      ],
+      "nudges": {
+        "0": "Do paint prices show who wants to study?",
+        "1": "Does the colour show how many people want the room?",
+        "3": "Is a sports result about quiet study?"
+      },
       "skillId": "persuasive-writing",
       "q": "Which is the most relevant evidence of demand for quiet study?",
       "options": [
@@ -133,6 +159,16 @@ export default {
     {
       "type": "mcq",
       "id": "english-persuasive-writing-intro-check",
+      "hints": [
+        "Does a claim state a fact, or a position?",
+        "Which sentences could be checked as true or false?",
+        "Which sentence argues for something to happen?"
+      ],
+      "nudges": {
+        "0": "Is the number of replies a position, or a fact you can count?",
+        "1": "Can you check how many windows there are?",
+        "2": "Is the meeting time a fact, or something to argue about?"
+      },
       "skillId": "persuasive-writing",
       "q": "Which sentence states a claim?",
       "options": [
@@ -147,6 +183,11 @@ export default {
     {
       "type": "play",
       "id": "english-persuasive-writing-intro-play-q",
+      "hints": [
+        "What does the reader need to know first?",
+        "What backs up the claim?",
+        "What should come at the very end?"
+      ],
       "skillId": "persuasive-writing",
       "q": "Build the argument: drag each sentence to its job.",
       "play": {
@@ -176,6 +217,11 @@ export default {
     {
       "type": "explain",
       "id": "english-persuasive-writing-intro-explain",
+      "hints": [
+        "What might the council worry about?",
+        "How does answering a worry help your case?",
+        "What happens if you ignore the other side?"
+      ],
       "skillId": "persuasive-writing",
       "q": "Why mention a likely objection in a proposal?",
       "input": [

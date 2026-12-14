@@ -11,6 +11,11 @@ export default {
     "tutorLine": "Follow the column from sodium to potassium."
   },
   "play": {
+    "hints": [
+      "What do elements in one column share?",
+      "Which elements do you know are soft, reactive metals?",
+      "Which elements are gases that hardly react?"
+    ],
     "kind": "sort",
     "prompt": "Drop each element into its group. Elements in a group behave alike.",
     "bins": [
@@ -91,6 +96,7 @@ export default {
   "concept": [
     {
       "title": "Read in two directions",
+      "scene": "periodic-groups",
       "body": "Elements are arranged by increasing proton number. Main-group elements in one column often have similar chemical properties.",
       "alt": "Trace a row to follow the order and a column to look for family resemblances.",
       "tutorLine": "Connect the family property to the job."
@@ -100,6 +106,7 @@ export default {
     {
       "kind": "problem",
       "title": "Find a chemical relative",
+      "scene": "periodic-groups",
       "steps": [
         "Sodium and potassium are in Group 1.",
         "Both have one outer electron and commonly form ions with charge +1."
@@ -120,6 +127,16 @@ export default {
     {
       "type": "mcq",
       "id": "chemistry-the-periodic-table-intro-term",
+      "hints": [
+        "Is the description about a row or a column?",
+        "Which choices are names for parts of the table?",
+        "Rows run across. What do we call the lines that run down?"
+      ],
+      "nudges": {
+        "0": "An isotope is a version of one kind of atom. Is that a part of the table?",
+        "1": "An element fills one box. Is a column just one box?",
+        "2": "A period runs across the table. Which way does this one run?"
+      },
       "skillId": "the-periodic-table",
       "q": "Which term fits this description? A vertical column in the periodic table.",
       "options": [
@@ -134,6 +151,17 @@ export default {
     {
       "type": "mcq",
       "id": "chemistry-the-periodic-table-intro-apply",
+      "visual": {"kind":"scene","name":"periodic-groups","at":0.3,"still":true},
+      "hints": [
+        "What makes one element different from the next?",
+        "Which number goes up by one in each box?",
+        "Which particle in the nucleus decides which element it is?"
+      ],
+      "nudges": {
+        "0": "Does density go up steadily across every row?",
+        "1": "Would the mass of a sample change if you took more of it?",
+        "2": "Do melting points rise steadily across a row?"
+      },
       "skillId": "the-periodic-table",
       "q": "Elements across a period are ordered by increasing…",
       "options": [
@@ -148,6 +176,16 @@ export default {
     {
       "type": "mcq",
       "id": "chemistry-the-periodic-table-intro-check",
+      "hints": [
+        "Which way does a column run: across or down?",
+        "Which choices run across the table?",
+        "If rows are called periods, what are columns called?"
+      ],
+      "nudges": {
+        "0": "Does a period run across or down?",
+        "2": "Is a molecule a part of the table?",
+        "3": "Does a row run across or down?"
+      },
       "skillId": "the-periodic-table",
       "q": "A vertical column is a…",
       "options": [
@@ -162,6 +200,11 @@ export default {
     {
       "type": "play",
       "id": "chemistry-the-periodic-table-intro-play-q",
+      "hints": [
+        "Which of these elements has the smallest atoms?",
+        "Which period is each element in?",
+        "Which one sits lowest in the group?"
+      ],
       "skillId": "the-periodic-table",
       "q": "Group 1 metals get more reactive going down the group. Put them in order, top of the group first.",
       "play": {
@@ -183,6 +226,11 @@ export default {
     {
       "type": "explain",
       "id": "chemistry-the-periodic-table-intro-explain",
+      "hints": [
+        "What do elements in one group share?",
+        "Would two elements in one group react alike?",
+        "What could the chemist learn by comparing them?"
+      ],
       "skillId": "the-periodic-table",
       "q": "Why might a chemist compare two elements in one main group?",
       "input": [

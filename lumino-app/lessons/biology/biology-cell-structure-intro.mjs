@@ -11,6 +11,11 @@ export default {
     "tutorLine": "Use more than the outline as evidence."
   },
   "play": {
+    "hints": [
+      "Which part controls the cell?",
+      "Which part makes food from light?",
+      "Which part gives the cell a stiff shape?"
+    ],
     "kind": "slots",
     "scene": "grid",
     "prompt": "Build a plant cell. Drop each part on its job.",
@@ -91,6 +96,7 @@ export default {
   "concept": [
     {
       "title": "Compare structures",
+      "scene": "cells",
       "body": "Typical plant and animal cells both contain cytoplasm, a membrane and a nucleus. Plant cells also have a cell wall.",
       "alt": "Start with the features shared by both cells, then look outside the membrane for a wall.",
       "tutorLine": "Relate each structure to the cell’s job."
@@ -100,6 +106,7 @@ export default {
     {
       "kind": "problem",
       "title": "Identify a leaf cell",
+      "scene": "cells",
       "steps": [
         "A cell drawing has a cell wall, a large permanent vacuole and chloroplasts.",
         "The combination fits a photosynthetic plant cell."
@@ -120,6 +127,16 @@ export default {
     {
       "type": "mcq",
       "id": "biology-cell-structure-intro-term",
+      "hints": [
+        "Where are the cell’s instructions kept?",
+        "Which structure is like the cell’s control centre?",
+        "Which choice sits inside the cell and holds the DNA?"
+      ],
+      "nudges": {
+        "0": "The membrane controls what goes in and out. Does it hold the genetic material?",
+        "1": "The wall supports the cell. Does it hold the genetic material?",
+        "3": "Cytoplasm is the jelly where reactions happen. Is that the main store of DNA?"
+      },
       "skillId": "cell-structure",
       "q": "Which term fits this description? The structure containing most genetic material in a typical plant or animal cell.",
       "options": [
@@ -134,6 +151,16 @@ export default {
     {
       "type": "mcq",
       "id": "biology-cell-structure-intro-apply",
+      "hints": [
+        "What is the boundary that things pass through?",
+        "Which structure decides what goes in and out?",
+        "Which structure surrounds every cell, plant or animal?"
+      ],
+      "nudges": {
+        "1": "A wall lets most things through. Does it choose what passes?",
+        "2": "The nucleus controls activities. Does it touch the outside?",
+        "3": "Chlorophyll absorbs light. Is it a boundary?"
+      },
       "skillId": "cell-structure",
       "q": "Which structure controls exchange with the surroundings?",
       "options": [
@@ -148,6 +175,16 @@ export default {
     {
       "type": "mcq",
       "id": "biology-cell-structure-intro-check",
+      "hints": [
+        "What is outside the membrane in a plant cell?",
+        "Which structure is stiff and gives support?",
+        "Which choice is in plant cells but not animal cells, outside the membrane?"
+      ],
+      "nudges": {
+        "0": "Is the nucleus inside or outside the membrane?",
+        "1": "Is cytoplasm inside or outside the membrane?",
+        "3": "Chloroplasts are inside the cell. What is outside?"
+      },
       "skillId": "cell-structure",
       "q": "Which feature supports a typical plant cell from outside its membrane?",
       "options": [
@@ -162,6 +199,11 @@ export default {
     {
       "type": "play",
       "id": "biology-cell-structure-intro-play-q",
+      "hints": [
+        "Which parts do animal cells have too?",
+        "Which part makes plant cells rigid?",
+        "Which parts help plants make food or store water?"
+      ],
       "skillId": "cell-structure",
       "q": "Sort the parts: plant cells only, or both plant and animal cells?",
       "play": {
@@ -214,6 +256,11 @@ export default {
     {
       "type": "explain",
       "id": "biology-cell-structure-intro-explain",
+      "hints": [
+        "What do chloroplasts need to work?",
+        "Does a root get light underground?",
+        "Would a root cell need to make food?"
+      ],
       "skillId": "cell-structure",
       "q": "Why might a root cell lack chloroplasts?",
       "input": [

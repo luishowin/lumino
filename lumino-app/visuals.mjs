@@ -1,7 +1,8 @@
 // Small, declarative maths pictures for lessons. Each returns accessible HTML/SVG.
 // Lessons describe a picture as data, e.g. { kind: 'blocks', hundreds: 2, tens: 4, ones: 3 }.
 
-import { obj, OBJECTS } from './objects.mjs?v=90';
+import { obj, OBJECTS } from './objects.mjs?v=105';
+import { renderScene } from './scenes.mjs?v=105';
 
 // Older lesson data says icon: 'star'; everyday fruit reads better for counting, so unknown names become oranges.
 const icon = name => obj(OBJECTS.includes(name) ? name : 'orange');
@@ -74,7 +75,8 @@ function equation({ left, right }) {
   return `<div class="vis vis-equation" role="img" aria-label="${left} equals ${right}"><span>${left}</span><b>=</b><span>${right}</span></div>`;
 }
 
-const KINDS = { blocks, groups, objects, numberline, fraction, equation };
+// scene: a process picture the learner scrubs (scenes.mjs). { kind: 'scene', name, at?, still?, steps? }
+const KINDS = { blocks, groups, objects, numberline, fraction, equation, scene: renderScene };
 export const VISUAL_KINDS = Object.keys(KINDS);
 
 export function renderVisual(visual) {

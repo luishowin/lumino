@@ -11,6 +11,11 @@ export default {
     "tutorLine": "Read the result as metres per second."
   },
   "play": {
+    "hints": [
+      "How far does the bike go in one second?",
+      "How many seconds is it riding for?",
+      "Where is the bike after 1 second? And after 2?"
+    ],
     "kind": "track",
     "prompt": "The cyclist rides at 4 m/s. Drag the bike to where it will be after 3 seconds.",
     "info": "4 metres every second · 3 seconds",
@@ -45,6 +50,7 @@ export default {
   "concept": [
     {
       "title": "Measure a journey",
+      "scene": "journey-stops",
       "body": "Average speed spreads the whole distance over the whole journey time, including stops.",
       "alt": "Imagine travelling at one steady speed and arriving at the same time.",
       "tutorLine": "What would the graph show at a traffic light?"
@@ -54,6 +60,7 @@ export default {
     {
       "kind": "problem",
       "title": "Cross the bridge",
+      "scene": "bridge-cart",
       "steps": [
         "A walker covers 12 m in 6 s.",
         "12 ÷ 6 gives an average speed of 2 m/s."
@@ -74,6 +81,16 @@ export default {
     {
       "type": "mcq",
       "id": "physics-speed-and-velocity-intro-term",
+      "hints": [
+        "The description says “per unit of time”. What does “per” tell you?",
+        "Which choices are just a length, and which say how fast something goes?",
+        "Which choice would you measure in metres per second?"
+      ],
+      "nudges": {
+        "0": "Acceleration is about a change. Does the description mention anything changing?",
+        "1": "Is a distance on its own measured per unit of time, or just in metres?",
+        "2": "Braking distance is a length on the track. Does the description mention braking?"
+      },
       "skillId": "speed-and-velocity",
       "q": "Which term fits this description? Distance travelled per unit of time.",
       "options": [
@@ -88,6 +105,16 @@ export default {
     {
       "type": "mcq",
       "id": "physics-speed-and-velocity-intro-apply",
+      "hints": [
+        "Which two numbers does the question give you, and what are their units?",
+        "A speed is the distance for each second. Do you share the distance out, or multiply it?",
+        "If 15 m is shared equally over 5 seconds, how much is each second?"
+      ],
+      "nudges": {
+        "0": "You multiplied 15 by 5. Can a cart go 75 m every second if it only went 15 m in total?",
+        "1": "You took 5 from 15. Do metres minus seconds make a speed?",
+        "2": "You added 15 and 5. Can the cart go farther in one second than in the whole run?"
+      },
       "skillId": "speed-and-velocity",
       "q": "A cart covers 15 m in 5 s. Its average speed is…",
       "options": [
@@ -102,6 +129,16 @@ export default {
     {
       "type": "mcq",
       "id": "physics-speed-and-velocity-intro-check",
+      "hints": [
+        "What is the one thing you want to test the effect of?",
+        "If two things change at once, can you tell which one caused the result?",
+        "Which choice keeps everything the same except the tyres?"
+      ],
+      "nudges": {
+        "1": "Does this choice say anything about the tyres? What is changing instead?",
+        "2": "If the carts and the speeds both differ, which one caused the difference?",
+        "3": "Tracks and tyres both change here. Which one made the cart stop sooner?"
+      },
       "skillId": "speed-and-velocity",
       "q": "Which comparison best isolates the effect of tyres on braking distance?",
       "options": [
@@ -116,6 +153,11 @@ export default {
     {
       "type": "play",
       "id": "physics-speed-and-velocity-intro-play-q",
+      "hints": [
+        "What unit does each reading end with?",
+        "Which units are lengths, and which are times?",
+        "If a unit has a slash, like m/s, what two things is it joining?"
+      ],
       "skillId": "speed-and-velocity",
       "q": "Sort each reading: is it a distance, a time or a speed?",
       "play": {
@@ -170,6 +212,11 @@ export default {
     {
       "type": "explain",
       "id": "physics-speed-and-velocity-intro-explain",
+      "hints": [
+        "Does the clock stop when the cart stops?",
+        "Is a stop part of the whole journey time?",
+        "What happens to the average if you leave the stop out?"
+      ],
       "skillId": "speed-and-velocity",
       "q": "Why time a stop during a journey?",
       "input": [

@@ -11,6 +11,11 @@ export default {
     "tutorLine": "Look for the idea the details share."
   },
   "play": {
+    "hints": [
+      "Which sentence tells you what the paragraph is about?",
+      "Which words show the time order?",
+      "Which sentence should come last?"
+    ],
     "kind": "order",
     "prompt": "Put the sentences in order to make a clear paragraph.",
     "items": [
@@ -50,6 +55,7 @@ export default {
   "concept": [
     {
       "title": "Give details a purpose",
+      "scene": "paragraph-burger",
       "body": "A focused paragraph develops a central idea. Each detail gives the reader another reason or example.",
       "alt": "Imagine giving the paragraph a short heading. Check whether every sentence belongs under it.",
       "tutorLine": "Where would a reader expect the scores?"
@@ -79,6 +85,16 @@ export default {
     {
       "type": "mcq",
       "id": "english-paragraph-structure-intro-term",
+      "hints": [
+        "Does the description state the main idea, or add to it?",
+        "Which choice backs up the main idea?",
+        "Which part of a paragraph gives the examples?"
+      ],
+      "nudges": {
+        "1": "A conclusion wraps up. Does it add new examples?",
+        "2": "A topic sentence states the main idea. Does it develop it with examples?",
+        "3": "A transition links ideas. Does it give facts?"
+      },
       "skillId": "paragraph-structure",
       "q": "Which term fits this description? A fact, example or explanation that develops the main idea.",
       "options": [
@@ -93,6 +109,16 @@ export default {
     {
       "type": "mcq",
       "id": "english-paragraph-structure-intro-apply",
+      "hints": [
+        "What is the main idea of the sentence?",
+        "Which choices are about the library?",
+        "Which detail shows reading getting easier?"
+      ],
+      "nudges": {
+        "0": "Is the market part of the library?",
+        "1": "Does a steep road help anyone read?",
+        "3": "Is a sports win about reading?"
+      },
       "skillId": "paragraph-structure",
       "q": "Which detail supports “Our library makes reading easier”?",
       "options": [
@@ -107,6 +133,16 @@ export default {
     {
       "type": "mcq",
       "id": "english-paragraph-structure-intro-check",
+      "hints": [
+        "What tells a reader that the focus has changed?",
+        "Should one paragraph hold one idea, or many?",
+        "Which choice gives the new idea its own space?"
+      ],
+      "nudges": {
+        "0": "Would removing examples show the reader the focus has changed?",
+        "2": "Would repeating the first sentence introduce the new idea?",
+        "3": "Does a longer word show a change of topic?"
+      },
       "skillId": "paragraph-structure",
       "q": "A paragraph shifts to a different main idea. What usually helps?",
       "options": [
@@ -121,6 +157,11 @@ export default {
     {
       "type": "play",
       "id": "english-paragraph-structure-intro-play-q",
+      "hints": [
+        "Which sentences sum up the whole idea?",
+        "Which sentences give one example?",
+        "Could the sentence open a paragraph by itself?"
+      ],
       "skillId": "paragraph-structure",
       "q": "Sort the sentences: topic sentence or supporting detail?",
       "play": {
@@ -170,6 +211,11 @@ export default {
     {
       "type": "explain",
       "id": "english-paragraph-structure-intro-explain",
+      "hints": [
+        "What does “lots of things” tell the reader?",
+        "Does it say what the paragraph is about?",
+        "How could the opening name the main idea?"
+      ],
       "skillId": "paragraph-structure",
       "q": "Why might “Lots of things happened” be a weak opening?",
       "input": [

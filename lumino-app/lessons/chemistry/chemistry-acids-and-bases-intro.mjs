@@ -11,6 +11,11 @@ export default {
     "tutorLine": "Identify which ions form water."
   },
   "play": {
+    "hints": [
+      "What pH do you start at?",
+      "How much does each drop raise the pH?",
+      "How many steps is it from 3 up to 7?"
+    ],
     "kind": "collect",
     "prompt": "The beaker holds acid at pH 3. In this model each drop of alkali raises the pH by 1. Add drops until it is neutral, pH 7.",
     "container": "beaker",
@@ -76,6 +81,7 @@ export default {
   "concept": [
     {
       "title": "Account for ions",
+      "scene": "neutralise",
       "body": "In acid–alkali neutralisation, hydrogen ions react with hydroxide ions to make water.",
       "alt": "Pair each H⁺ with one OH⁻ and count the two hydrogens and one oxygen in the product.",
       "tutorLine": "Read the value against the neutral point."
@@ -85,6 +91,7 @@ export default {
     {
       "kind": "problem",
       "title": "Name the products",
+      "scene": "neutralise",
       "steps": [
         "Hydrochloric acid reacts with sodium hydroxide.",
         "The products are sodium chloride and water."
@@ -105,6 +112,16 @@ export default {
     {
       "type": "mcq",
       "id": "chemistry-acids-and-bases-intro-term",
+      "hints": [
+        "Does the description mention hydroxide ions or hydrogen ions?",
+        "Which choices name a kind of substance?",
+        "Soap is one of these. Which one is it?"
+      ],
+      "nudges": {
+        "0": "Acids make hydrogen ions. Does the description say hydrogen?",
+        "1": "Neutralisation is a reaction. Is the description a reaction or a substance?",
+        "3": "A salt is made in neutralisation. Does a salt make hydroxide ions?"
+      },
       "skillId": "acids-and-bases",
       "q": "Which term fits this description? A soluble base that produces hydroxide ions in water.",
       "options": [
@@ -119,6 +136,16 @@ export default {
     {
       "type": "mcq",
       "id": "chemistry-acids-and-bases-intro-apply",
+      "hints": [
+        "What pH is neutral?",
+        "Are alkalis above or below neutral?",
+        "Which choice is above neutral?"
+      ],
+      "nudges": {
+        "0": "Is 3 below or above neutral?",
+        "1": "What is pH 7 called?",
+        "3": "Is pH 1 strongly acidic or strongly alkaline?"
+      },
       "skillId": "acids-and-bases",
       "q": "Which pH is alkaline at room temperature?",
       "options": [
@@ -133,6 +160,16 @@ export default {
     {
       "type": "mcq",
       "id": "chemistry-acids-and-bases-intro-check",
+      "hints": [
+        "What does H⁺ bring, and what does OH⁻ bring?",
+        "How many hydrogens and oxygens are there altogether?",
+        "Put the atoms together. Which choice has exactly those atoms?"
+      ],
+      "nudges": {
+        "0": "Where would the hydrogen atoms go if only O₂ formed?",
+        "1": "Where would the oxygen go if only H₂ formed?",
+        "2": "Are there any sodium or chlorine atoms in H⁺ and OH⁻?"
+      },
       "skillId": "acids-and-bases",
       "q": "Which particle forms when H⁺ reacts with OH⁻?",
       "options": [
@@ -147,6 +184,11 @@ export default {
     {
       "type": "play",
       "id": "chemistry-acids-and-bases-intro-play-q",
+      "hints": [
+        "Which of these taste sour?",
+        "Which of these feel soapy?",
+        "Which have a pH of 7?"
+      ],
       "skillId": "acids-and-bases",
       "q": "Sort each substance: acid, neutral or alkali?",
       "play": {
@@ -186,14 +228,17 @@ export default {
           },
           {
             "text": "Vinegar",
+            "obj": "bottle",
             "bin": "acid"
           },
           {
             "text": "Toothpaste",
+            "obj": "toothpaste",
             "bin": "alkali"
           },
           {
             "text": "Salt water",
+            "obj": "salt",
             "bin": "neutral"
           }
         ]
@@ -204,6 +249,11 @@ export default {
     {
       "type": "explain",
       "id": "chemistry-acids-and-bases-intro-explain",
+      "hints": [
+        "Did enough alkali go in to use up all the acid?",
+        "What pH would the mixture show if acid were left over?",
+        "How could you tell when it is exactly neutral?"
+      ],
       "skillId": "acids-and-bases",
       "q": "Why might a mixture still be acidic after some alkali is added?",
       "input": [

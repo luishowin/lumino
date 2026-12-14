@@ -11,6 +11,11 @@ export default {
     "tutorLine": "Distinguish a source of energy from a source of atoms."
   },
   "play": {
+    "hints": [
+      "What gives the leaf its energy?",
+      "Which gas does the leaf take from the air?",
+      "What do the roots bring up to the leaf?"
+    ],
     "kind": "slots",
     "center": "leaf",
     "result": [
@@ -88,6 +93,7 @@ export default {
   "concept": [
     {
       "title": "Build sugars using light",
+      "scene": "photosynthesis",
       "body": "Plants use light energy to make glucose from carbon dioxide and water, releasing oxygen.",
       "alt": "Follow the carbon from the air into sugar and then into new plant material.",
       "tutorLine": "Consider what else the leaf needs."
@@ -117,6 +123,16 @@ export default {
     {
       "type": "mcq",
       "id": "biology-photosynthesis-intro-term",
+      "hints": [
+        "The description is a green pigment. Which choices are pigments?",
+        "Is a chloroplast a pigment, or the place that holds one?",
+        "Which choice is the green stuff itself?"
+      ],
+      "nudges": {
+        "0": "Starch is stored food. Does it absorb light?",
+        "1": "Glucose is made in photosynthesis. Does it absorb light?",
+        "2": "A chloroplast is a structure in the cell. What green substance does it contain?"
+      },
       "skillId": "photosynthesis",
       "q": "Which term fits this description? A green pigment that absorbs light for photosynthesis.",
       "options": [
@@ -131,6 +147,16 @@ export default {
     {
       "type": "mcq",
       "id": "biology-photosynthesis-intro-apply",
+      "hints": [
+        "Which inputs are materials, and which is energy?",
+        "Which choices contain carbon atoms?",
+        "Which gas does the leaf take in from the air?"
+      ],
+      "nudges": {
+        "0": "Is sunlight made of atoms, or is it energy?",
+        "2": "Does oxygen contain any carbon?",
+        "3": "Water is H₂O. Does it contain carbon?"
+      },
       "skillId": "photosynthesis",
       "q": "Which supplies carbon for glucose?",
       "options": [
@@ -145,6 +171,16 @@ export default {
     {
       "type": "mcq",
       "id": "biology-photosynthesis-intro-check",
+      "hints": [
+        "Which choices are materials, and which gives energy?",
+        "What does chlorophyll absorb?",
+        "What does a plant stop getting when it is dark?"
+      ],
+      "nudges": {
+        "0": "Glucose is made in photosynthesis. Is it an input or an output?",
+        "1": "Is soil an energy source?",
+        "3": "Is oxygen taken in, or given out?"
+      },
       "skillId": "photosynthesis",
       "q": "Which is an energy input?",
       "options": [
@@ -159,6 +195,11 @@ export default {
     {
       "type": "play",
       "id": "biology-photosynthesis-intro-play-q",
+      "hints": [
+        "What does the leaf need to make sugar?",
+        "What does the leaf make?",
+        "Which gas do we breathe in that leaves give out?"
+      ],
       "skillId": "photosynthesis",
       "q": "Sort the substances: does the leaf take it in, or give it out?",
       "play": {
@@ -204,6 +245,11 @@ export default {
     {
       "type": "explain",
       "id": "biology-photosynthesis-intro-explain",
+      "hints": [
+        "What does photosynthesis need besides water?",
+        "What is missing in darkness?",
+        "Can water give the plant energy?"
+      ],
       "skillId": "photosynthesis",
       "q": "Why does supplying water alone fail to support photosynthesis in darkness?",
       "input": [

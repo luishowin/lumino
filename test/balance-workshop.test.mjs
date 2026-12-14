@@ -60,12 +60,14 @@ test('The Stage 6 mystery crate lesson opens on the Balance Workshop, then advan
   for (let i = 0; i < 3; i += 1) click('pair');
   assert.equal(get('[data-equation]').textContent, 'x = 6');
   assert.equal(move(session, 1), 'moved');
-  assert.equal(session.cards[session.position].section, 3, 'micro lessons go straight to the concept card');
+  assert.equal(session.cards[session.position].section, 'idea', 'after the workshop comes the big idea');
   assert.equal(move(session, -1), 'moved');
   assert.equal(readBalance(trial.state).solved, true);
   click('reset');
   assert.equal(move(session, 1), 'locked');
   assert.deepEqual(trial.state, startBalance());
   assert.deepEqual(session.balance.play.state, startBalance());
-  assert.deepEqual(session.cards.filter(card => card.section === 5).map(card => card.item.id), lesson.quiz.map(item => item.id));
+  const asked = [...storySession(lesson).cards, ...storySession(lesson, { mode: 'class' }).cards]
+    .filter(card => card.section === 'test').map(card => card.item.id);
+  assert.deepEqual([...new Set(asked)].sort(), lesson.quiz.map(item => item.id).sort(), 'between Learn and the class, every question is asked');
 });

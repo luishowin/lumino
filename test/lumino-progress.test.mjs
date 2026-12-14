@@ -3,7 +3,7 @@ import test from 'node:test';
 import { cartTrial } from '../lumino-app/cart-workshop.mjs';
 import { getPracticeSession, MOTION_LESSONS, MOTION_SKILLS } from '../lumino-app/physics-motion.mjs';
 import {
-  PROGRESS_KEY, boostRemaining, clearProgress, completeLesson, currentStreak,
+  PROGRESS_KEY, boostRemaining, clearProgress, completeClass, completeLesson, currentStreak,
   freshProgress, loadProgress, localDay, recordAnswer, saveProgress, startDailyBoost, starterLessonId, weakSkills,
 } from '../lumino-app/progress.mjs';
 
@@ -245,4 +245,22 @@ test('tyre trials change braking distance while holding the approach constant', 
     assert.equal(trial.approachTime, 3);
     assert.equal(trial.brakeSpeed, 4);
   }
+});
+
+test('a class earns stars once, keeps its best score and survives reload', () => {
+  const state = freshProgress();
+  const first = completeClass(state, 'math-halves', 2, 4, 20200);
+  assert.deepEqual(first, { gain: 13, correct: 2, first: true });
+  assert.equal(state.streak, 1);
+  const again = completeClass(state, 'math-halves', 4, 4, 20201);
+  assert.equal(again.gain, 0);
+  assert.deepEqual(state.classResults['math-halves'], { best: 4, of: 4, attempts: 2, day: 20201 });
+  completeClass(state, 'math-halves', 1, 4, 20201);
+  assert.equal(state.classResults['math-halves'].best, 4, 'a lower score never replaces the best');
+  assert.equal(state.lessonResults['math-halves'], undefined, 'classes never move the roadmap');
+  const saved = JSON.parse(JSON.stringify(state));
+  saved.classResults.junk = { best: 9, of: 2 };
+  saved.classResults['Bad Id'] = { best: 1, of: 2 };
+  const restored = loadProgress({ getItem: key => key === PROGRESS_KEY ? JSON.stringify(saved) : null });
+  assert.deepEqual(restored.classResults, state.classResults);
 });

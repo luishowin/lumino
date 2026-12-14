@@ -85,7 +85,7 @@ export function freshProgress() {
     tutor: null, subject: null, plans: {}, completed: [], previous: [],
     onboarded: false, xp: 0, streak: 0, bestStreak: 0, lastDay: null,
     days: [], recharges: 0, rechargeGiven: false, commit: null,
-    roadmapStarts: {}, lessonResults: {}, gameResults: {}, playgrounds: {}, answerHistory: [], practiceSerial: 0,
+    roadmapStarts: {}, lessonResults: {}, classResults: {}, gameResults: {}, playgrounds: {}, answerHistory: [], practiceSerial: 0,
     boostDay: null, boostUntil: 0,
     profile: normalizeProfile(),
   };
@@ -152,6 +152,10 @@ function normalize(saved, readPlan = validPlan) {
     if (result.best != null) {
       state.lessonResults[lessonId].bestOf = count(result.bestOf) || (lessonId.startsWith('physics-') ? 6 : 2);
     }
+  }
+  for (const [lessonId, result] of Object.entries(saved.classResults ?? {})) {
+    if (!id(lessonId) || !count(result?.of) || count(result.best) > count(result.of)) continue;
+    state.classResults[lessonId] = { best: count(result.best), of: count(result.of), attempts: Math.max(1, count(result.attempts)), day: day(result.day) };
   }
   for (const [gameId, result] of Object.entries(saved.gameResults ?? {})) {
     if (id(gameId) && ['completed', 'skipped'].includes(result)) state.gameResults[gameId] = result;
@@ -328,18 +332,7 @@ export function completeLesson(state, sid, correct, welcomeOffer, today = localD
     if (lessonId === starterLessonId(sid) && !state.completed.includes(sid)) state.completed.push(sid);
   }
   state.xp += gain;
-  if (state.lastDay === null || today > state.lastDay) {
-    const gap = state.lastDay === null ? Infinity : today - state.lastDay;
-    if (gap === 1) state.streak++;
-    else if (gap === 2 && state.recharges > 0) {
-      state.recharges--;
-      state.streak++;
-    } else state.streak = 1;
-    state.lastDay = today;
-    state.days = state.days.filter(date => date >= today - 6);
-    state.days.push(today);
-    state.bestStreak = Math.max(state.bestStreak, state.streak);
-  }
+  markDay(state, today);
   const claimed = welcomeOffer && !state.rechargeGiven;
   if (claimed) {
     state.recharges++;
@@ -348,4 +341,37 @@ export function completeLesson(state, sid, correct, welcomeOffer, today = localD
   if (!state.onboarded) state.profile.since ??= today;
   state.onboarded = true;
   return { firstEver, before, gain, correct, claimed };
+}
+
+// A day with any finished lesson or class keeps the streak going.
+function markDay(state, today) {
+  if (state.lastDay !== null && today <= state.lastDay) return;
+  const gap = state.lastDay === null ? Infinity : today - state.lastDay;
+  if (gap === 1) state.streak++;
+  else if (gap === 2 && state.recharges > 0) {
+    state.recharges--;
+    state.streak++;
+  } else state.streak = 1;
+  state.lastDay = today;
+  state.days = state.days.filter(date => date >= today - 6);
+  state.days.push(today);
+  state.bestStreak = Math.max(state.bestStreak, state.streak);
+}
+
+/**
+ * A finished class in Practise. Stars are earned the first time only (5 plus up to 15 for right answers);
+ * taking a class again keeps the best score. Classes never move the Learn roadmap.
+ */
+export function completeClass(state, lessonId, correct, questionCount, today = localDay(), { multiplier = 1 } = {}) {
+  const previous = state.classResults[lessonId];
+  const of = Math.max(1, questionCount);
+  const gain = previous ? 0 : (5 + Math.round(15 * correct / of)) * multiplier;
+  const keep = previous && previous.best / previous.of > correct / of;
+  state.classResults[lessonId] = {
+    best: keep ? previous.best : correct, of: keep ? previous.of : of,
+    attempts: (previous?.attempts ?? 0) + 1, day: today,
+  };
+  state.xp += gain;
+  markDay(state, today);
+  return { gain, correct, first: !previous };
 }

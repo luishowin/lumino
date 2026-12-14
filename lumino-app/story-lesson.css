@@ -64,3 +64,18 @@
 @media (prefers-reduced-motion: reduce) { .story-nav .btn.ready { animation: none; } }
 :root.reduce-motion .story-nav .btn.ready { animation: none; }
 .play-skip[hidden] { display: none; }
+
+/* ---------- Socratic help: hints, struck-out choices, a second try ---------- */
+.hint-btn { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: .35rem .95rem .35rem .6rem; border: 2px solid #5b4f12;
+  border-radius: 999px; background: rgb(255 225 53 / .1); color: var(--banana); font: 700 .95rem/1.2 var(--sans); cursor: pointer; justify-self: start; }
+.hint-btn:hover { background: rgb(255 225 53 / .18); }
+.hint-btn small { color: var(--muted); font-weight: 600; }
+.hint-bulb { width: 1.35rem; height: 1.35rem; flex: none; }
+.play-help { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.choice.ruled { opacity: .45; text-decoration: line-through; text-decoration-thickness: 2px; filter: grayscale(.7); }
+.choice.ruled .oa { opacity: .5; }
+.tried { color: var(--coral); font-weight: 600; }
+.idea-art { display: grid; justify-items: center; gap: .75rem; }
+.idea-art:empty { display: none; }
+.class-next { font-size: .95rem; }
+.story-actions { display: grid; gap: .55rem; width: 100%; }

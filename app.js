@@ -1,13 +1,13 @@
 import { mountOnboarding } from './lumino-app/onboarding.mjs?v=86';
 import { adventureMarkup, mountAdventure } from './adventure/game.mjs?v=81';
 import { mountStory, storySession } from './lumino-app/story-lesson.mjs?v=91';
-import { LESSONS, RIVALS, TROPHIES, TUTORS, TUTOR_HELP } from './lumino-app/content.mjs?v=78';
+import { LESSONS, RIVALS, TROPHIES, TUTORS } from './lumino-app/content.mjs?v=78';
 import { SUBJECTS, levelsFor, subjectById, topicById } from './lumino-app/curriculum.mjs?v=85';
 import { hydrate, spr, uiIcon } from './lumino-app/pixel-art.mjs?v=81';
-import { AVATARS, NAME_LIMIT, boostRemaining, clearProgress, completeLesson, currentStreak, freshProgress, loadProgress, localDay, recordAnswer, saveProgress, startDailyBoost, weakSkills } from './lumino-app/progress.mjs?v=89';
+import { AVATARS, NAME_LIMIT, boostRemaining, clearProgress, completeClass, completeLesson, currentStreak, freshProgress, loadProgress, localDay, recordAnswer, saveProgress, startDailyBoost, weakSkills } from './lumino-app/progress.mjs?v=89';
 import { displayName, escapeHTML, mountProfile } from './lumino-app/profile.mjs?v=89';
 import { bindWorkshop, workshopMarkup } from './lumino-app/cart-workshop.mjs?v=34';
-import { drawDistanceGraph, getPracticeSession, MOTION_SKILLS, motionSkillFor } from './lumino-app/physics-motion.mjs?v=59';
+import { drawDistanceGraph, getPracticeSession, MOTION_SKILLS } from './lumino-app/physics-motion.mjs?v=59';
 import { CART_ID, PLAYGROUNDS, centerCurrentLesson, currentLesson, drawRoadmap, mapMarkup, roadmapBands } from './lumino-app/roadmap.mjs?v=102';
 import { bindPractiseHome, bindSession, clearSessions, loadSessions, newSession, practiseHomeMarkup, saveSessions, sessionMarkup, sessionTitle, suggestionsFor } from './lumino-app/practise.mjs?v=99';
 import { createMockTutor } from './lumino-app/tutor-client.mjs?v=85';
@@ -15,6 +15,7 @@ import { tutorPose } from './lumino-app/tutor-poses.mjs?v=69';
 import { mountNumberBalance } from './lumino-app/playground/number-balance.mjs?v=89';
 import { jingle, setSound, sfx } from './lumino-app/sound.mjs?v=89';
 import { confetti } from './lumino-app/play/play.mjs?v=90';
+import { byId } from './lumino-app/lessons/index.mjs';
 
 const stage = document.querySelector('#stage');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -110,7 +111,7 @@ function screen(title, body, { back, backLabel = 'Back', side = '' } = {}) {
 
 // Results play like the welcome story: bars on top, tap right for next and left for back,
 // hold to pause. Every slide is built once, so its art never reloads and nothing flashes.
-function story(slides, { label, onDone, skipLabel = 'Skip', doneLabel = 'Continue', season = 'spring', className = '' }) {
+function story(slides, { label, onDone, skipLabel = 'Skip', doneLabel = 'Continue', season = 'spring', className = '', alt }) {
   const node = mount(`<section class="story ${className}" aria-label="${label}" style="--park:url('../assets/parks/${season}.webp')">
     <div class="park-backdrop" aria-hidden="true"></div>
     <div class="story-top">
@@ -118,7 +119,7 @@ function story(slides, { label, onDone, skipLabel = 'Skip', doneLabel = 'Continu
       <button class="textbtn story-skip" type="button" data-skip>${skipLabel}</button>
     </div>
     <div class="story-content">${slides.map((slide, i) => `<div class="story-slide" data-slide="${i}" hidden>${slide.html}${
-      i === slides.length - 1 ? `<button type="button" class="btn block story-done" data-done>${doneLabel}</button>` : ''}</div>`).join('')}</div>
+      i === slides.length - 1 ? `<div class="story-actions">${alt ? `<button type="button" class="btn banana block story-alt" data-alt>${alt.label}</button>` : ''}<button type="button" class="btn block story-done${alt ? ' secondary' : ''}" data-done>${doneLabel}</button></div>` : ''}</div>`).join('')}</div>
     <div class="story-keys">
       <button class="textbtn" type="button" data-prev>Previous slide</button>
       <button class="textbtn" type="button" data-next>Next slide</button>
@@ -268,6 +269,7 @@ function story(slides, { label, onDone, skipLabel = 'Skip', doneLabel = 'Continu
   click(node, '[data-next]', () => advance(1));
   click(node, '[data-skip]', onDone);
   click(node, '[data-done]', onDone);
+  if (alt) click(node, '[data-alt]', alt.action);
   node.addEventListener('keydown', event => {
     if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
@@ -482,20 +484,20 @@ function openTrail(id, { onBack = () => home('learn'), onWorkshop } = {}) {
   dispose = mountAdventure(page, id, { onBack, onWorkshop, reducedMotion: reduceMotion() });
 }
 
+// Learn plays a lesson ('play'); Practise teaches its class ('class') or reviews its questions ('review').
 function lesson(sid, options = {}) {
-  const { fromOffer, welcomeReward, practice = false, returnTab = 'learn' } = options;
+  const { fromOffer, welcomeReward, mode = 'play', returnTab = mode === 'play' ? 'learn' : 'practise' } = options;
+  const practice = options.practice ?? mode === 'review';
   const subject = subjectById(sid);
   const content = options.content ?? LESSONS[sid];
-  const skill = options.skill ?? motionSkillFor(content.id);
   let multiplier = 1;
-  if (!practice && !state.lessonResults[content.id]) {
+  const firstTime = mode === 'play' ? !state.lessonResults[content.id] : mode === 'class' && !state.classResults[content.id];
+  if (!practice && firstTime) {
     if (startDailyBoost(state)) persist();
     multiplier = boostRemaining(state) ? 2 : 1;
   }
-  const session = storySession(content);
-  if (options.skill && practice) {
-    session.cards = session.cards.filter(card => [0, 5, 6].includes(card.section));
-  }
+  const session = storySession(content, { mode, questions: options.questions });
+  if (options.at) session.position = Math.min(options.at, session.cards.length - 1);
   let finished = false;
   function show() {
     const node = mount('<section class="screen lesson-story" aria-label="Lesson"></section>');
@@ -508,7 +510,6 @@ function lesson(sid, options = {}) {
         persist();
         return on;
       },
-      hint: ['introduction', 'micro'].includes(content.kind) ? content.concept[0].tutorLine : skill?.hints[tutor().id] ?? TUTOR_HELP[sid][tutor().id][0],
       playground: (host, item, onSolved, start) => mountNumberBalance(host, { challenges: [item.challenge], compact: true, tutor: tutor().id, onSolved, start,
         solved: new Set(start ? [item.challenge.id] : []) }),
       exit: fromOffer ? welcome : () => home(returnTab),
@@ -527,16 +528,40 @@ function lesson(sid, options = {}) {
       finish(correct, questionCount) {
         if (finished) return;
         finished = true;
+        const season = roadmapBands(subject).find(band => band.nodes.some(node => node.id === content.id))?.scene;
+        if (mode === 'class') {
+          const result = completeClass(state, content.id, correct, questionCount, localDay(), { multiplier });
+          persist();
+          results({ ...result, questionCount, returnTab, season, title: content.title, kind: 'class' });
+          return;
+        }
         const result = completeLesson(state, sid, correct, welcomeReward, localDay(), {
           lessonId: content.id, multiplier, practice, questionCount,
         });
         persist();
-        const season = roadmapBands(subject).find(band => band.nodes.some(node => node.id === content.id))?.scene;
-        results({ ...result, questionCount, returnTab, season, title: content.title });
+        // After playing a lesson on Learn, its class in Practise is the natural next step.
+        const next = mode === 'play' && !practice && byId.has(content.id) ? () => openClass(subject, content) : null;
+        results({ ...result, questionCount, returnTab, season, title: content.title, kind: practice ? 'practice' : 'lesson', next });
       },
     });
   }
   show();
+}
+
+function openClass(subject, content, options = {}) {
+  lesson(subject.id, { content, mode: 'class', returnTab: 'practise', ...options });
+}
+
+// A class whose lesson hasn't been played yet suggests playing it first, without locking anything.
+function classIntro(subject, content) {
+  const node = screen(content.title, `<p class="muted">${subject.name} · Class</p>
+    ${tutorDialogue(tutor(), 'pointing-down', tutor().name, `<p>This class makes more sense once you have played the lesson. Want to play it first?</p>`)}
+    <div class="footer-cta">
+      <button type="button" class="btn banana block" data-play-first>Play it on Learn first</button>
+      <button type="button" class="btn secondary block" data-class-anyway>Start the class anyway</button>
+    </div>`, { back: () => home('practise'), backLabel: 'Back to Practise' });
+  click(node, '[data-play-first]', () => lesson(subject.id, { content, returnTab: 'practise' }));
+  click(node, '[data-class-anyway]', () => openClass(subject, content));
 }
 
 // Hands-on playgrounds. Solved challenges are remembered on this device.
@@ -578,7 +603,7 @@ function ranksTable(xp) {
 }
 
 // Minimal and celebratory: what you finished, your stars, one line of numbers. Then your streak.
-function results({ correct, gain, firstEver, claimed, questionCount, returnTab, season, title }) {
+function results({ correct, gain, firstEver, claimed, questionCount, returnTab, season, title, kind = 'lesson', next }) {
   const earned = 1 + Math.floor(correct * 2 / questionCount);
   const stars = [1, 2, 3].map(index => spr('star', 7, index <= earned ? '' : 'off')).join('');
   const streak = currentStreak(state);
@@ -590,7 +615,7 @@ function results({ correct, gain, firstEver, claimed, questionCount, returnTab, 
   };
   story([
     { duration: 6000, onShow: celebrate, html: `<div class="results-hero">
-        <p class="results-kicker">${gain ? 'Lesson complete' : 'Practice complete'} <span aria-hidden="true">✓</span></p>
+        <p class="results-kicker">${{ class: 'Class complete', practice: 'Practice complete', lesson: 'Lesson complete' }[kind]} <span aria-hidden="true">✓</span></p>
         <h2 class="results-title">${escapeHTML(title ?? cheer)}</h2>
         <div class="stars results-stars" style="--earned:${earned}" role="img" aria-label="${earned} of 3 stars">${stars}</div>
         <p class="results-cheer">${cheer}</p>
@@ -603,6 +628,7 @@ function results({ correct, gain, firstEver, claimed, questionCount, returnTab, 
     label: 'Your results',
     season,
     className: 'results-story',
+    alt: next ? { label: 'Your class is ready →', action: next } : undefined,
     onDone: () => {
       if (firstEver && !state.commit) chooseGoal(true);
       else home(returnTab);
@@ -959,7 +985,7 @@ function startPractice(skill, returnTab = 'practise') {
   const quiz = session.questions.map(q => ({
     type: 'mcq', id: q.id, skillId: skill.id, q: q.q, options: q.o, answer: q.a, why: q.why,
   }));
-  lesson('physics', { content: { ...session, quiz }, skill, practice: true, returnTab });
+  lesson('physics', { content: { ...session, quiz }, mode: 'review', returnTab });
 }
 
 function persistSessions(session) {
@@ -994,43 +1020,56 @@ function practiseSession(subject, { text, resume } = {}) {
   });
 }
 
+// Practise is the classroom: every lesson's class in roadmap order, the next one on top.
+function classroom(subject) {
+  const bands = roadmapBands(subject).map(band => ({
+    id: band.id, name: band.name, level: band.level.name,
+    classes: band.nodes.filter(node => node.type === 'lesson').map(node => {
+      const taken = state.classResults[node.id];
+      return { id: node.id, number: node.number, title: node.title, content: node.content, band: band.name,
+        status: taken ? 'done' : state.lessonResults[node.id] ? 'ready' : 'new', best: taken?.best, of: taken?.of };
+    }),
+  })).filter(band => band.classes.length);
+  const all = bands.flatMap(band => band.classes);
+  const playing = nextLesson(subject);
+  const next = all.find(item => item.status === 'ready') ?? all.find(item => item.id === playing?.id)
+    ?? all.find(item => item.status === 'new') ?? null;
+  return { bands, all, next };
+}
+
 function practiseTab(body) {
   const subject = selectedSubject();
-  const physics = subject.id === 'physics';
+  const { bands, all, next } = classroom(subject);
   const mistakes = weakSkills(state, subject.id).map(({ id, misses }) => ({
     id, misses, title: MOTION_SKILLS.find(skill => skill.id === id)?.title ?? topicById(subject, id)?.name,
   })).filter(item => item.title);
-  const guided = physics
-    ? `<div class="practice-choices">${MOTION_SKILLS.map(skill =>
-        `<button class="choice" type="button" data-skill="${skill.id}"><b>${skill.title}</b></button>`).join('')}</div>`
-    : `<button class="choice" type="button" data-review><b>${LESSONS[subject.id].title}</b></button>`;
   body.innerHTML = practiseHomeMarkup({
-    subject, tutor: tutor(), mistakes, sessions: practiseSessions,
-    suggestions: suggestionsFor(subject), guided,
-    guidedNote: physics ? 'Short refreshers with three questions each. They work offline.'
-      : `Revisit the ${subject.name} starter with ${tutor().name}. It works offline.`,
+    subject, tutor: tutor(), bands, next, mistakes, sessions: practiseSessions,
+    suggestions: suggestionsFor(subject),
+    reviews: subject.id === 'physics' ? MOTION_SKILLS.map(skill => ({ id: skill.id, title: skill.title })) : [],
   });
   bindPractiseHome(body, {
     onAsk: text => practiseSession(subject, { text }),
     onResume: id => practiseSession(subject, { resume: id }),
+    onClass: id => {
+      const item = all.find(entry => entry.id === id);
+      if (item.status === 'new') classIntro(subject, item.content);
+      else openClass(subject, item.content);
+    },
+    onReview: id => startPractice(MOTION_SKILLS.find(skill => skill.id === id)),
     onMistake: id => {
       const skill = MOTION_SKILLS.find(item => item.id === id);
-      if (skill) startPractice(skill);
-      else if (id === subject.starterTopic) lesson(subject.id, { practice: true, returnTab: 'practise' });
-      else {
-        const intro = roadmapBands(subject).find(band => band.id === id)?.nodes[0].content;
-        if (intro) lesson(subject.id, { content: intro, practice: true, returnTab: 'practise' });
-        else practiseSession(subject, { text: `I keep getting ${topicById(subject, id)?.name ?? 'this'} wrong. Can we practise it?` });
-      }
+      if (skill) return startPractice(skill);
+      // Review the questions missed on this skill, in the class they come from.
+      const missed = new Set(state.answerHistory.filter(entry => entry.subject === subject.id && entry.subtopicId === id && !entry.right)
+        .map(entry => entry.questionId));
+      const owner = all.find(item => item.content.quiz.some(q => missed.has(q.id))) ?? all.find(item => item.content.quiz.some(q => q.skillId === id));
+      if (owner) {
+        const questions = owner.content.quiz.filter(q => missed.has(q.id) || q.skillId === id).map(q => q.id);
+        lesson(subject.id, { content: owner.content, mode: 'review', questions });
+      } else practiseSession(subject, { text: `I keep getting ${topicById(subject, id)?.name ?? 'this'} wrong. Can we practise it?` });
     },
   });
-  if (physics) {
-    for (const button of body.querySelectorAll('[data-skill]')) {
-      button.addEventListener('click', () => startPractice(MOTION_SKILLS.find(skill => skill.id === button.dataset.skill)));
-    }
-  } else {
-    click(body, '[data-review]', () => lesson(subject.id, { practice: true, returnTab: 'practise' }));
-  }
 }
 
 function ranksTab(body) {
@@ -1116,6 +1155,27 @@ function watchForUpdates() {
       worker?.addEventListener('statechange', () => { if (worker.state === 'installed') offer(); });
     });
   }).catch(() => {});
+}
+
+// Swarm layout testing (scripts/swarm.mjs) opens screens directly. Only with ?swarm in the address;
+// ?swarm=fresh starts as a brand-new learner. Nothing is exposed without the parameter.
+const swarm = new URLSearchParams(location.search).get('swarm');
+if (swarm !== null) {
+  state = freshProgress();
+  if (swarm !== 'fresh') {
+    Object.assign(state, { onboarded: true, xp: 128, recharges: 2, commit: 30, streak: 3, bestStreak: 4, tutor: 'linda' });
+    Object.assign(state.profile, { name: 'Amani', since: localDay() - 9, league: true });
+    state.days = [1, 2, 3].map(back => localDay() - back);
+    state.lastDay = state.days[0];
+  }
+  window.__lumino = {
+    home, welcome, lesson, results, chooseGoal, launchWorkshop, openPlayground, byId, classIntro,
+    openClass: (id, options) => openClass(subjectById(byId.get(id).subject), byId.get(id), options),
+    subject(id) { state.subject = id; },
+    chat: (id, text) => practiseSession(subjectById(id), { text }),
+    topics: id => chooseTopic(subjectById(id), 'learn'),
+    played(ids) { for (const id of ids) state.lessonResults[id] = { attempts: 1, best: 1 }; },
+  };
 }
 
 applyPreferences();

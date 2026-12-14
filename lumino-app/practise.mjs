@@ -4,6 +4,7 @@
 import { subjectById, topicById } from './curriculum.mjs?v=85';
 import { cleanQuestion } from './tutor-client.mjs?v=85';
 import { optionsArt } from './option-art.mjs?v=91';
+import { obj, OBJECTS } from './objects.mjs?v=90';
 
 export const PRACTISE_KEY = 'lumino.practise.v1';
 export const SESSION_GOAL = 5;
@@ -94,64 +95,97 @@ const PROMPT_ICONS = [
 ];
 const svg = (paths, cls = 'pr-icon') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
 
-/** Practise home: one "ask" panel (tutor, message box, starter prompts), then practice cards in a tidy grid. */
-export function practiseHomeMarkup({ subject, tutor, mistakes, sessions, suggestions, guided, guidedNote }) {
+/** A class card's picture: the objects its play activity uses, so every class has a bright thumbnail. */
+export function classArt(lesson) {
+  const play = lesson.play ?? {};
+  const names = [play.obj, ...(play.items ?? []).map(item => item?.obj), ...(play.bins ?? []).map(bin => bin.obj),
+    ...(play.pieces ?? []).map(piece => piece.obj), play.center, play.container];
+  const picked = [...new Set(names.filter(name => name && OBJECTS.includes(name)))].slice(0, 3);
+  if (!picked.length) picked.push({ math: 'coin', physics: 'cart', chemistry: 'beaker', biology: 'leaf', english: 'book' }[lesson.subject] ?? 'book');
+  return picked.map(name => obj(name)).join('');
+}
+
+const STATUS = { new: 'Play first', ready: 'Ready', done: 'Done' };
+const statusText = item => item.status === 'done' ? `Done, ${item.best} of ${item.of} right` : item.status === 'ready' ? 'Ready: you played this lesson' : 'Not played on Learn yet';
+const chip = item => item.status === 'done' ? `<span class="pr-chip done">★ ${item.best}/${item.of}</span>` : `<span class="pr-chip ${item.status}">${STATUS[item.status]}</span>`;
+
+/**
+ * Practise is the classroom. The next class sits on top, every class follows in roadmap order, and the tutor,
+ * mistakes and quick reviews sit beside them (below them on a phone).
+ */
+export function practiseHomeMarkup({ subject, tutor, bands, next, mistakes, reviews = [], sessions, suggestions }) {
   const recent = sessions.slice(0, 4);
+  const nextPanel = next ? `<section class="pr-panel pr-next" aria-labelledby="pr-next-title">
+      <span class="tag-label">${next.status === 'done' ? 'Take it again' : 'Next class'}</span>
+      <div class="pr-next-body">
+        <span class="pr-next-art" aria-hidden="true">${classArt(next.content)}</span>
+        <div><h2 id="pr-next-title">${escapeText(next.title)}</h2>
+          <p>${escapeText(next.number)} · ${escapeText(next.band)}</p>${chip(next)}</div>
+      </div>
+      <button class="btn banana block" type="button" data-class="${escapeText(next.id)}">${next.status === 'new' ? 'See this class' : 'Start the class'}</button>
+    </section>` : `<section class="pr-panel pr-next" aria-labelledby="pr-next-title">
+      <span class="tag-label">Classroom</span><h2 id="pr-next-title">Every ${escapeText(subject.name)} class is done!</h2>
+      <p class="muted">Take any class again below, or ask ${escapeText(tutor.name)} for a challenge.</p></section>`;
   return `
-  <div class="practise-home">
-    <section class="pr-panel pr-ask" data-tutor="${tutor.id}" aria-labelledby="practice-title">
-      <div class="pr-hero">
-        <div class="pr-portrait" aria-hidden="true"></div>
-        <div>
-          <h2 id="practice-title">What would you like to practise?</h2>
-          <p>${escapeText(tutor.name)} is ready. Ask anything, or try one of these.</p>
-        </div>
-      </div>
-      <form class="pr-composer" data-compose>
-        <label class="sr" for="pr-input">Message ${escapeText(tutor.name)}</label>
-        <input id="pr-input" name="message" type="text" maxlength="500" autocomplete="off" enterkeyhint="send"
-          placeholder="Ask ${escapeText(tutor.name)} anything…">
-        <span class="pr-attach" role="group" aria-label="Attachments, coming soon">
-          <button class="pr-attach-btn" type="button" disabled title="Photo: available soon" aria-label="Add a photo, available soon">
-            ${svg('<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="3.5"/>', 'pr-attach-icon')}</button>
-          <button class="pr-attach-btn" type="button" disabled title="File: available soon" aria-label="Add a file, available soon">
-            ${svg('<path d="M12 15V3m-5 5 5-5 5 5M3 15v5h18v-5"/>', 'pr-attach-icon')}</button>
-        </span>
-        <button class="pr-send" type="submit" aria-label="Send message" disabled>↑</button>
-      </form>
-      <div class="pr-suggest" role="group" aria-label="Suggested prompts">
-        ${suggestions.map((text, i) => `<button class="pr-prompt" type="button" data-prompt="${escapeText(text)}">${svg(PROMPT_ICONS[i % PROMPT_ICONS.length])}<span>${escapeText(text)}</span><i aria-hidden="true">→</i></button>`).join('')}
-      </div>
-    </section>
-    ${recent.length ? `<section class="pr-section" aria-labelledby="pr-jump">
-      <h3 id="pr-jump">Jump back in</h3>
-      <ul class="pr-jump">${recent.map(session => {
-        const { answered, pct } = sessionProgress(session);
-        const owner = subjectById(session.subject);
-        return `<li><button class="choice pr-jump-card" type="button" data-resume="${escapeText(session.id)}"
-          aria-label="Resume ${escapeText(session.title)}, ${answered} of ${SESSION_GOAL} questions answered">
-          <span class="pr-ring" style="--pct:${pct}" aria-hidden="true"><span class="pr-ring-num">${pct}%</span></span>
-          <span><b>${escapeText(session.title)}</b><small>${escapeText(owner?.name ?? '')} · ${answered} answered</small></span></button></li>`;
-      }).join('')}</ul></section>` : ''}
-    <div class="pr-cards">
-      <section class="pr-panel pr-card" aria-labelledby="pr-guided">
-        <header>${svg('<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>', 'pr-card-icon')}
-          <div><h3 id="pr-guided">Guided practice</h3><p>${escapeText(guidedNote)}</p></div></header>
-        ${guided}
+  <div class="practise-home classroom">
+    <div class="pr-main">
+      ${nextPanel}
+      <section class="pr-classes" aria-labelledby="pr-classes-title">
+        <h2 class="pr-heading" id="pr-classes-title">${escapeText(subject.name)} classes</h2>
+        ${bands.map(band => `<section class="pr-band" aria-label="${escapeText(band.name)}">
+          <h3>${escapeText(band.name)} <small>${escapeText(band.level)}</small></h3>
+          <ul class="pr-class-grid">${band.classes.map(item => `<li><button class="pr-class" type="button" data-class="${escapeText(item.id)}" data-status="${item.status}"
+              aria-label="${escapeText(item.number)} ${escapeText(item.title)}. ${statusText(item)}">
+            <span class="pr-class-art" aria-hidden="true">${classArt(item.content)}</span>
+            <span class="pr-class-text"><small>${escapeText(item.number)}</small><b>${escapeText(item.title)}</b>${chip(item)}</span>
+          </button></li>`).join('')}</ul></section>`).join('')}
       </section>
+    </div>
+    <aside class="pr-side" aria-label="Help and review">
+      <section class="pr-panel pr-ask" data-tutor="${tutor.id}" aria-labelledby="practice-title">
+        <div class="pr-hero">
+          <div class="pr-portrait" aria-hidden="true"></div>
+          <div><h3 id="practice-title">Ask ${escapeText(tutor.name)}</h3>
+            <p>Stuck on something? ${escapeText(tutor.name)} will help you think it through.</p></div>
+        </div>
+        <form class="pr-composer" data-compose>
+          <label class="sr" for="pr-input">Message ${escapeText(tutor.name)}</label>
+          <input id="pr-input" name="message" type="text" maxlength="500" autocomplete="off" enterkeyhint="send"
+            placeholder="Ask ${escapeText(tutor.name)} anything…">
+          <button class="pr-send" type="submit" aria-label="Send message" disabled>↑</button>
+        </form>
+        <div class="pr-suggest" role="group" aria-label="Suggested prompts">
+          ${suggestions.map((text, i) => `<button class="pr-prompt" type="button" data-prompt="${escapeText(text)}">${svg(PROMPT_ICONS[i % PROMPT_ICONS.length])}<span>${escapeText(text)}</span><i aria-hidden="true">→</i></button>`).join('')}
+        </div>
+      </section>
+      ${recent.length ? `<section class="pr-section" aria-labelledby="pr-jump">
+        <h3 id="pr-jump">Jump back in</h3>
+        <ul class="pr-jump" data-scroll-x>${recent.map(session => {
+          const { answered, pct } = sessionProgress(session);
+          const owner = subjectById(session.subject);
+          return `<li><button class="choice pr-jump-card" type="button" data-resume="${escapeText(session.id)}"
+            aria-label="Resume ${escapeText(session.title)}, ${answered} of ${SESSION_GOAL} questions answered">
+            <span class="pr-ring" style="--pct:${pct}" aria-hidden="true"><span class="pr-ring-num">${pct}%</span></span>
+            <span><b>${escapeText(session.title)}</b><small>${escapeText(owner?.name ?? '')} · ${answered} answered</small></span></button></li>`;
+        }).join('')}</ul></section>` : ''}
       <section class="pr-panel pr-card" aria-labelledby="pr-mistakes">
         <header>${svg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>', 'pr-card-icon pr-card-icon-coral')}
-          <div><h3 id="pr-mistakes">Practise your mistakes</h3><p>${mistakes.length ? 'Pick one to try those questions again.' : 'Questions you miss will collect here, so you can practise exactly what you need.'}</p></div></header>
+          <div><h3 id="pr-mistakes">Practise your mistakes</h3><p>${mistakes.length ? 'Pick one to try those questions again.' : 'Questions you miss collect here, so you can practise exactly what you need.'}</p></div></header>
         ${mistakes.length
           ? `<div class="practice-choices">${mistakes.map(item => `<button class="choice" type="button" data-mistake="${escapeText(item.id)}">
               <span><b>${escapeText(item.title)}</b><small>${item.misses} different questions missed</small></span></button>`).join('')}</div>`
           : '<p class="pr-empty">Nothing yet. Nice work!</p>'}
       </section>
-    </div>
+      ${reviews.length ? `<section class="pr-panel pr-card" aria-labelledby="pr-reviews">
+        <header>${svg('<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>', 'pr-card-icon')}
+          <div><h3 id="pr-reviews">Quick reviews</h3><p>Three fresh questions each time. They work offline.</p></div></header>
+        <div class="practice-choices">${reviews.map(item => `<button class="choice" type="button" data-review="${escapeText(item.id)}"><b>${escapeText(item.title)}</b></button>`).join('')}</div>
+      </section>` : ''}
+    </aside>
   </div>`;
 }
 
-export function bindPractiseHome(body, { onAsk, onResume, onMistake }) {
+export function bindPractiseHome(body, { onAsk, onResume, onMistake, onClass, onReview }) {
   const form = body.querySelector('[data-compose]');
   const input = form.querySelector('input');
   const send = form.querySelector('.pr-send');
@@ -164,6 +198,8 @@ export function bindPractiseHome(body, { onAsk, onResume, onMistake }) {
   for (const button of body.querySelectorAll('[data-prompt]')) button.addEventListener('click', () => onAsk(button.dataset.prompt));
   for (const button of body.querySelectorAll('[data-resume]')) button.addEventListener('click', () => onResume(button.dataset.resume));
   for (const button of body.querySelectorAll('[data-mistake]')) button.addEventListener('click', () => onMistake(button.dataset.mistake));
+  for (const button of body.querySelectorAll('[data-class]')) button.addEventListener('click', () => onClass(button.dataset.class));
+  for (const button of body.querySelectorAll('[data-review]')) button.addEventListener('click', () => onReview(button.dataset.review));
 }
 
 /* ---------- session ---------- */

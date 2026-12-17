@@ -70,8 +70,9 @@ const speaker = on => `<svg viewBox="0 0 24 24" aria-hidden="true">${SPEAKER}${o
  *   save(saved)           a page or a step was finished
  *   answer(page, text, right)   the first result of a page, for the review history
  *   finish(correct, of)   the book is complete
+ *   endless               { levels, level, pick(level), fresh() } for a book that never runs out: choose a level, ask for new pages
  */
-export function mountBook(node, lesson, session, { person, dialogue, profile, answer, save, exit, finish, playground, toggleSound }) {
+export function mountBook(node, lesson, session, { person, dialogue, profile, answer, save, exit, finish, playground, toggleSound, endless }) {
   const { book } = session, micro = lesson.kind === 'micro', speech = profile.read && globalThis.speechSynthesis;
   node.classList.toggle('kid', micro);
   node.innerHTML = `<header class="topline"><button type="button" class="textbtn" data-action="exit"></button><span data-position></span>${
@@ -115,7 +116,8 @@ export function mountBook(node, lesson, session, { person, dialogue, profile, an
     $('[data-position]').textContent = `${correct} of ${questionCount} ⭐`;
     $('.bars').innerHTML = '';
     page.innerHTML = `<div class="bk-head"><h2 tabindex="-1">${esc(lesson.title)}</h2>${strip.length ? `<ol class="bk-code" aria-label="Secret word: ${strip.map(s => s.by ? s.letter : 'hidden').join(', ')}">${
-        strip.map(({ letter, by }, i) => `<li class="${by ? 'up by-' + by : ''}" style="--i:${i}" aria-hidden="true">${by ? letter : '?'}</li>`).join('')}</ol>` : ''}</div>
+        strip.map(({ letter, by }, i) => `<li class="${by ? 'up by-' + by : ''}" style="--i:${i}" aria-hidden="true">${by ? letter : '?'}</li>`).join('')}</ol>` : ''}${endless ? `<div class="bk-levels" role="group" aria-label="Level">${
+        endless.levels.map((name, i) => `<button type="button" data-level="${i}" aria-pressed="${i === endless.level}">${esc(name)}</button>`).join('')}</div>` : ''}</div>
       <ol class="bk-pages" style="--n:${book.pages.length}">${book.pages.map((entry, i) => {
         const how = session.pages[entry.id];
         return `<li><button type="button" class="bk-page${how ? ' ' + how : ''}" data-open="${entry.id}" data-scene="${entry.scene ?? book.scene ?? ''}" aria-label="Page ${i + 1}: ${esc(entry.title)}${how === 'solved' ? ', solved' : how ? ', shown' : ''}">
@@ -126,11 +128,14 @@ export function mountBook(node, lesson, session, { person, dialogue, profile, an
         <em>${session.final ? 'Solved! Play again' : open ? 'Open it!' : `Solve ${left} more page${left === 1 ? '' : 's'}`}</em></button>` : ''}`;
     for (const card of page.querySelectorAll('[data-scene]')) { card.classList.add('play-scene'); setScene(card, card.dataset.scene); }
     const none = !turned(session);
-    guide(done ? (correct === questionCount ? 'Every page is solved. What a star!' : 'The book is done! Any pages left are yours to play.')
+    const harder = endless?.levels[endless.level + 1];
+    guide(endless && done ? `The whole book is done! ${harder ? `Get fresh pages, or try ${harder}.` : 'Ready for fresh pages?'}`
+      : done ? (correct === questionCount ? 'Every page is solved. What a star!' : 'The book is done! Any pages left are yours to play.')
       : open ? `I filled in the rest: ${book.word}! The final challenge is open.` : none ? (micro ? 'Pick any page you like!' : 'Start with any page.') : 'Which page next?',
     done || open ? 'celebrating' : none ? 'greeting' : 'pointing-down');
     const next = nextPage(session);
-    nav.innerHTML = done && !book.final ? '<button type="button" class="btn banana" data-action="finish">Finish</button>'
+    nav.innerHTML = endless ? `${next ? `<button type="button" class="btn" data-open="${next.id}">${none ? 'Start page 1' : 'Next puzzle'}</button>` : ''}<button type="button" class="btn ${done ? 'banana ready' : 'secondary'}" data-action="fresh">Fresh pages</button>`
+      : done && !book.final ? '<button type="button" class="btn banana" data-action="finish">Finish</button>'
       : open && !session.final ? '<button type="button" class="btn banana ready" data-open="final">Open the final challenge</button>'
       : next ? `<button type="button" class="btn" data-open="${next.id}">${none ? 'Start page 1' : 'Next puzzle'}</button>` : '';
   }
@@ -203,7 +208,7 @@ export function mountBook(node, lesson, session, { person, dialogue, profile, an
     if (final) { nav.innerHTML = `<button type="button" class="btn banana ready" data-action="${lastStep() ? 'finish' : 'step'}">${lastStep() ? 'Finish' : 'Next step'}</button>`; return; }
     const open = finalOpen(session) && !session.final, next = nextPage(session, book.pages.indexOf(book.pages.find(entry => entry.id === it.id)));
     const finished = bookDone(session) && !book.final;
-    nav.innerHTML = `<button type="button" class="btn secondary" data-action="book">Book</button>${finished ? '<button type="button" class="btn banana ready" data-action="finish">Finish</button>'
+    nav.innerHTML = `<button type="button" class="btn secondary" data-action="book">Book</button>${finished ? `<button type="button" class="btn banana ready" data-action="${endless ? 'fresh' : 'finish'}">${endless ? 'Fresh pages' : 'Finish'}</button>`
       : open ? '<button type="button" class="btn banana ready" data-action="book-final">See the code</button>'
       : next ? `<button type="button" class="btn ready" data-open="${next.id}">Next puzzle</button>` : ''}`;
   }
@@ -247,7 +252,8 @@ export function mountBook(node, lesson, session, { person, dialogue, profile, an
   node.onclick = event => {
     const target = event.target.closest('button');
     if (!target || target.closest('[data-play], [data-playground], [data-balance-workshop]')) return;
-    const { open, action } = target.dataset;
+    const { open, action, level } = target.dataset;
+    if (level) { sfx('swish'); endless.pick(Number(level)); return; }
     if (open) {
       if (open === 'final') {
         if (!finalOpen(session)) { $('.story-status').textContent = `Solve ${Math.min(NEEDED, book.pages.length) - turned(session)} more to open the final challenge.`; sfx('wrong'); return; }
@@ -264,6 +270,7 @@ export function mountBook(node, lesson, session, { person, dialogue, profile, an
       case 'hint': help(); break;
       case 'show': showMe(); break;
       case 'step': session.step++; save(savedBook(session)); sfx('swish'); show('final'); break;
+      case 'fresh': sfx('swish'); endless.fresh(); break;
       case 'finish': { const { correct, questionCount } = bookScore(session); finish(correct, questionCount); break; }
       case 'sound': { const on = toggleSound(); target.setAttribute('aria-pressed', String(on)); target.innerHTML = speaker(on); if (on) sfx('unlock'); break; }
     }

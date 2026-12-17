@@ -18,7 +18,7 @@ test('every roadmap topic begins with exactly one playable X.00 and numbers only
     const bands = roadmapBands(subject);
     assert.doesNotMatch(mapMarkup(subject, bands, freshProgress()), /map-divider/);
     if (subject.id === 'math') {
-      // Maths chapters are short micro lessons numbered from X.01, ending in a sandbox or playground.
+      // Maths chapters are short micro lessons numbered from X.01, ending in a puzzle book or playground.
       bands.forEach((band, i) => {
         const items = band.nodes.filter(n => n.type === 'lesson');
         items.forEach((item, n) => {
@@ -28,7 +28,7 @@ test('every roadmap topic begins with exactly one playable X.00 and numbers only
           assert.equal(item.content.level, band.level.id);
           lessons.push(item.id);
         });
-        assert.match(band.nodes.filter(n => n.type !== 'end').at(-1).type, /^(sandbox|playground)$/);
+        assert.match(band.nodes.filter(n => n.type !== 'end').at(-1).type, /^(puzzles|playground)$/);
         band.nodes.filter(n => n.type === 'game').forEach(n => games.add(n.id));
       });
       assert.equal(bands[0].level.name, 'Year 3');

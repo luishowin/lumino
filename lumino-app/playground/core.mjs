@@ -10,7 +10,8 @@ const SLOP = 6;
  * Make `root` host draggable items. Items match `itemSelector`; zones match `zoneSelector`.
  * onDrop(item, zone, at) is called when an item is dropped on a zone (zone may be null for "nowhere").
  * `at` says where in the item it was held: { x, y } as fractions of its size.
- * onPick(item) is called for a tap without movement (tap-to-select fallback).
+ * onPick(item) is called for a tap without movement (tap-to-select fallback), and onPick(null, zone) for a tap on a zone.
+ * Enter and Space do the same on a zone that has the focus.
  */
 export function dragArea(root, { itemSelector, zoneSelector, onDrop, onPick, onStart, canDrag = () => true }) {
   let drag = null;
@@ -64,15 +65,24 @@ export function dragArea(root, { itemSelector, zoneSelector, onDrop, onPick, onS
     const item = e.target.closest(itemSelector);
     if (suppressClick) { suppressClick = false; e.preventDefault(); e.stopPropagation(); return; }
     if (item && root.contains(item) && canDrag(item)) { onPick?.(item); return; }
-    const zone = e.target.closest(zoneSelector);
-    if (zone && root.contains(zone)) onPick?.(null, zone);
+    // Another button inside a zone does its own job.
+    const zone = e.target.closest(zoneSelector), button = e.target.closest('button');
+    if (zone && root.contains(zone) && (!button || button === zone)) onPick?.(null, zone);
   }
+  function key(e) {
+    if (!['Enter', ' '].includes(e.key) || e.target.matches('button') || !e.target.matches(zoneSelector)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    onPick?.(null, e.target);
+  }
+  root.addEventListener('keydown', key);
   root.addEventListener('pointerdown', down);
   root.addEventListener('pointermove', move, { passive: false });
   root.addEventListener('pointerup', up);
   root.addEventListener('pointercancel', up);
   root.addEventListener('click', click, true);
   return () => {
+    root.removeEventListener('keydown', key);
     root.removeEventListener('pointerdown', down);
     root.removeEventListener('pointermove', move);
     root.removeEventListener('pointerup', up);
@@ -80,6 +90,28 @@ export function dragArea(root, { itemSelector, zoneSelector, onDrop, onPick, onS
     root.removeEventListener('click', click, true);
     drag?.ghost?.remove();
   };
+}
+
+/** While a piece is picked up, the places it can go can be reached with Tab too. */
+export function openZones(root, on, selector = '[data-zone]') {
+  for (const zone of root.querySelectorAll(selector)) { if (on) zone.tabIndex = 0; else zone.removeAttribute('tabindex'); }
+}
+
+const nameOf = el => el.dataset.k ?? ['token', 'block', 'play', 'goal', 'zone'].filter(key => el.dataset[key] !== undefined).map(key => key + el.dataset[key])[0];
+/**
+ * Redraw `root` without losing a keyboard player's place. The focus stays on the same piece, moves to the next one when
+ * that piece is used up, and goes back to the tray after something was put down.
+ */
+export function keepFocus(root, draw) {
+  const stops = () => [...root.querySelectorAll('button:not(:disabled), [tabindex="0"]')];
+  const held = root.contains(document.activeElement) && document.activeElement !== root ? document.activeElement : null;
+  const at = held ? stops().indexOf(held) : -1, name = held && nameOf(held), dropped = held?.matches('[data-zone]:not(button)');
+  draw();
+  // A control that was not redrawn still has the focus.
+  if (!held || (held.isConnected && !held.disabled && !dropped)) return;
+  const next = stops(), same = name && next.find(el => nameOf(el) === name);
+  const tray = dropped ? next.find(el => el.matches('button') && el.closest('[data-zone=tray], [data-tray]')) : null;
+  (tray ?? same ?? next[Math.min(Math.max(at, 0), next.length - 1)])?.focus({ preventScroll: true });
 }
 
 export const buzz = pattern => { try { navigator.vibrate?.(pattern); } catch {} };

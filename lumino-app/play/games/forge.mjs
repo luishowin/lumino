@@ -60,19 +60,19 @@ export function mount(table) {
   }
   function change(next, note, sound) {
     picked = null;
-    if (!next) { paint(); table.miss(note); return; }
+    if (!next) { table.redraw(); table.miss(note); return; }
     table.set({ ...table.state, ...next }, sound);
   }
   function moveBlock(from, zone) {
     const [where, s] = from.split('-'), size = Number(s), { have, out } = table.state;
-    if (!zone) { picked = null; paint(); return; }
+    if (!zone) { picked = null; table.redraw(); return; }
     if (zone === 'out' && where === 'in') { change({ have: have.map((n, i) => n - (i === size)), out: out.map((n, i) => n + (i === size)) }, '', ['count', pieces(out)]); return; }
     if (zone.startsWith('in') && where === 'out') { change({ have: have.map((n, i) => n + (i === size)), out: out.map((n, i) => n - (i === size)) }, '', 'drop'); return; }
     const to = Number(zone.split('-')[1]);
     if (where === 'in' && to === size - 1) { const next = fuse(have, size); change(next && { have: next }, `You need 10 ${NAMES[size]} to fuse into 1 ${ONE[to]}.`, 'right'); return; }
     if (where === 'in' && to === size + 1) { const next = split(have, size); change(next && { have: next }, '', 'swish'); return; }
     picked = null;
-    paint();
+    table.redraw();
   }
   const stop = table.locked ? () => {} : dragArea(root, {
     itemSelector: '[data-token]', zoneSelector: '[data-zone]',
@@ -84,11 +84,14 @@ export function mount(table) {
         if (spec.take) { moveBlock(token, token.startsWith('in') ? 'out' : 'in-0'); return; }
         picked = picked === token ? null : token;
         if (picked) sfx('pick');
-        paint();
+        table.redraw();
         if (picked) table.say('Now tap a column: fuse ten into the next size.');
         return;
       }
-      if (zone && picked) moveBlock(picked, zone.dataset.zone);
+      if (zone && picked) { moveBlock(picked, zone.dataset.zone); return; }
+      // Little cubes are hard to hit, so a tap anywhere in a column takes one block from it.
+      const size = Number(zone?.dataset.zone.split('-')[1]);
+      if (spec.take && table.state.have[size]) moveBlock(`in-${size}`, 'out');
     },
   });
   const click = e => {

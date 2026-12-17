@@ -90,6 +90,19 @@ export function validateGame(spec, check, where) {
 const COUNT_WORDS = 20;
 const wordCount = value => value.trim().split(/\s+/).length;
 /** An activity book: six puzzle pages that spell a word, and a final challenge of two or three joined games. */
+/** Every puzzle, written by hand or generated: a short instruction, three question hints that keep the answer secret, and a puzzle that works. */
+export function validatePages(items, check) {
+  for (const item of items) {
+    const where = item.at ?? item.id;
+    check(text(item.prompt) && wordCount(item.prompt) <= COUNT_WORDS, `${where} needs an instruction of at most ${COUNT_WORDS} words`);
+    check(range(item.hints, RUNGS, RUNGS) && item.hints.every(asks), `${where} needs ${RUNGS} hints, each a question`);
+    validatePlay(item.play, check, where);
+    if (['suspects', 'dials', 'machine'].includes(item.play.kind)) {
+      const answer = describe(item.play, solution(item.play));
+      if (/^\d{2,}$/.test(answer)) check(!item.hints.some(hint => givesAway({ type: 'number', answer: Number(answer) }, hint)), `a hint on ${where} gives the answer away`);
+    }
+  }
+}
 export function validateBook(lesson, check, pageIds = new Set()) {
   const { book } = lesson;
   check(/^[A-Z]{6}$/.test(book.word ?? ''), 'the book needs a six-letter word');
@@ -100,16 +113,7 @@ export function validateBook(lesson, check, pageIds = new Set()) {
     pageIds.add(page.id);
     check(text(page.title) && text(page.why) && OBJECTS.includes(page.art), `title, why or picture on ${page.id}`);
   }
-  for (const [i, item] of [...book.pages, ...book.final.steps].entries()) {
-    const where = item.id ?? `final step ${i - book.pages.length + 1}`;
-    check(text(item.prompt) && wordCount(item.prompt) <= COUNT_WORDS, `${where} needs an instruction of at most ${COUNT_WORDS} words`);
-    check(range(item.hints, RUNGS, RUNGS) && item.hints.every(asks), `${where} needs ${RUNGS} hints, each a question`);
-    validatePlay(item.play, check, where);
-    if (['suspects', 'dials', 'machine'].includes(item.play.kind)) {
-      const answer = describe(item.play, solution(item.play));
-      if (/^\d{2,}$/.test(answer)) check(!item.hints.some(hint => givesAway({ type: 'number', answer: Number(answer) }, hint)), `a hint on ${where} gives the answer away`);
-    }
-  }
+  validatePages([...book.pages, ...book.final.steps.map((step, i) => ({ ...step, at: `final step ${i + 1}` }))], check);
 }
 
 const asks = value => text(value) && value.trim().endsWith('?');

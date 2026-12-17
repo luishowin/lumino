@@ -5,6 +5,7 @@ import { MOTION_SKILLS } from './physics-motion.mjs?v=106';
 export const CART_ID = 'cart-workshop';
 const game = (id, title) => ({ type: 'game', id, title });
 const sandbox = (id, title) => ({ type: 'sandbox', id, title });
+const puzzles = (id, title) => ({ type: 'puzzles', id, title });
 const playground = (id, title) => ({ type: 'playground', id, title });
 export const PLAYGROUNDS = new Set(['number-balance']);
 const cart = game(CART_ID, 'Cart Workshop');
@@ -29,16 +30,16 @@ const routes = {
     // Cambridge Primary Stage 3 (Year 3) first. Each topic is a chapter of short lessons that ends in a playground.
     topics: [
       { id: 'place-value', level: 'beginner', subtitle: 'Hundreds, tens and ones',
-        lessons: ['math-place-value-hundreds', 'math-place-value-compare'], sandbox: sandbox('place-value-builder', 'Place value builder') },
+        lessons: ['math-place-value-hundreds', 'math-place-value-compare'], sandbox: puzzles('place-value-builder', 'Place value builder') },
       { id: 'add-and-subtract', level: 'beginner', subtitle: 'Jumping on the number line',
-        lessons: ['math-add-tens', 'math-subtract-count-back'], sandbox: sandbox('number-line-hopper', 'Number line hopper') },
+        lessons: ['math-add-tens', 'math-subtract-count-back'], sandbox: puzzles('number-line-hopper', 'Number line hopper') },
       { id: 'equal-groups', level: 'beginner', subtitle: 'Groups, times and =',
         lessons: ['math-equal-groups', 'math-balance-equals'], activities: [game('trail-rice', 'Rice Fields crossing')],
         sandbox: playground('number-balance', 'Number Balance') },
       { id: 'halves-and-quarters', level: 'beginner', subtitle: 'Fair shares',
-        lessons: ['math-halves', 'math-quarters'], sandbox: sandbox('fraction-builder', 'Fraction builder') },
+        lessons: ['math-halves', 'math-quarters'], sandbox: puzzles('fraction-builder', 'Fraction builder') },
       { id: 'missing-numbers', level: 'advanced', subtitle: 'Find the mystery number',
-        lessons: ['math-mystery-crate'], sandbox: sandbox('mystery-number-lab', 'Mystery number lab') },
+        lessons: ['math-mystery-crate'], sandbox: puzzles('mystery-number-lab', 'Mystery number lab') },
     ],
   },
   chemistry: {
@@ -121,7 +122,8 @@ function nodeMarkup(item, side, state, current, subjectName) {
   const done = item.type === 'lesson' ? state.lessonResults[item.id] : state.gameResults[item.id] === 'completed';
   const active = item.id === current?.id;
   const status = active ? 'Current lesson' : done ? 'Completed' : 'Upcoming';
-  const detail = { lesson: status, game: done ? 'Game · Completed' : 'Game', sandbox: 'Sandbox · Coming soon', playground: done ? 'Playground · Played' : 'Playground' }[item.type];
+  const solved = state.puzzles?.[item.id]?.solved;
+  const detail = { lesson: status, puzzles: 'Puzzle book' + (solved ? ` · ${solved} solved` : ''), game: done ? 'Game · Completed' : 'Game', sandbox: 'Sandbox · Coming soon', playground: done ? 'Playground · Played' : 'Playground' }[item.type];
   const label = [item.number, item.title, detail].filter(Boolean).join(' · ');
   const shown = done && !active ? TICKS + detail : detail;
   return `<li class="map-stop" data-side="${side}"><button type="button" class="map-node" data-node-state="${active ? 'current' : done ? 'completed' : item.type}"

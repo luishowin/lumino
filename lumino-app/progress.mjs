@@ -85,7 +85,7 @@ export function freshProgress() {
     tutor: null, subject: null, plans: {}, completed: [], previous: [],
     onboarded: false, xp: 0, streak: 0, bestStreak: 0, lastDay: null,
     days: [], recharges: 0, rechargeGiven: false, commit: null,
-    roadmapStarts: {}, lessonResults: {}, books: {}, classResults: {}, gameResults: {}, playgrounds: {}, answerHistory: [], practiceSerial: 0,
+    roadmapStarts: {}, lessonResults: {}, books: {}, classResults: {}, gameResults: {}, playgrounds: {}, puzzles: {}, answerHistory: [], practiceSerial: 0,
     boostDay: null, boostUntil: 0,
     profile: normalizeProfile(),
   };
@@ -169,6 +169,13 @@ function normalize(saved, readPlan = validPlan) {
   }
   for (const [playground, solved] of Object.entries(saved.playgrounds ?? {})) {
     if (id(playground) && Array.isArray(solved)) state.playgrounds[playground] = [...new Set(solved.filter(id))].slice(0, 100);
+  }
+  for (const [bookId, book] of Object.entries(saved.puzzles ?? {})) {
+    if (!id(bookId) || !book || typeof book !== 'object') continue;
+    state.puzzles[bookId] = {
+      level: Math.min(2, count(book.level)), numbers: [0, 1, 2].map(i => Math.max(1, count(book.numbers?.[i]))), solved: count(book.solved),
+      pages: Object.fromEntries(Object.entries(book.pages ?? {}).filter(([page, how]) => id(page) && ['solved', 'shown'].includes(how)).slice(0, 18)),
+    };
   }
   if (Array.isArray(saved.answerHistory)) {
     state.answerHistory = saved.answerHistory.filter(item => item &&
@@ -360,6 +367,24 @@ export function saveBook(state, lessonId, { pages, step, final }, { correct, que
   if (final && result && (result.best == null || correct / questionCount > result.best / result.bestOf)) {
     Object.assign(result, { best: correct, bestOf: questionCount });
   }
+}
+
+/** An endless puzzle book: the level in use, which book is open at each level, its pages, and how many were solved in all. */
+export function puzzleState(state, bookId) {
+  return state.puzzles[bookId] ??= { level: 0, numbers: [1, 1, 1], pages: {}, solved: 0 };
+}
+export function savePuzzles(state, bookId, pages) {
+  const book = puzzleState(state, bookId);
+  book.solved += Object.entries(pages).filter(([page, how]) => how === 'solved' && book.pages[page] !== 'solved').length;
+  Object.assign(book.pages, pages);
+  // The map ticks the stop after one book's worth of puzzles.
+  if (book.solved >= 6) state.gameResults[bookId] = 'completed';
+}
+/** Put away the open book and take the next one. The other levels keep theirs. */
+export function nextPuzzles(state, bookId) {
+  const book = puzzleState(state, bookId), open = `${bookId}-${book.level}-`;
+  book.pages = Object.fromEntries(Object.entries(book.pages).filter(([page]) => !page.startsWith(open)));
+  book.numbers[book.level]++;
 }
 
 // A day with any finished lesson or class keeps the streak going.

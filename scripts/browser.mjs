@@ -99,9 +99,19 @@ export async function open(tab, url, viewport) {
     tab.viewport = viewport.key;
   }
   tab.errors = [];
+  // A late signal from the page before must not count as this one being ready.
+  await evaluate(tab, 'window.__stale = true');
   const loaded = new Promise(done => { tab.loaded = done; });
   await tab.send('Page.navigate', { url });
   await Promise.race([loaded, sleep(8000)]);
-  for (let i = 0; i < 100 && !(await evaluate(tab, 'Boolean(window.__luminoMounted)')); i++) await sleep(50);
-  await evaluate(tab, 'document.fonts.ready.then(() => true)').catch(() => {});
+  const began = Date.now();
+  while (!(await evaluate(tab, 'Boolean(window.__luminoMounted && !window.__stale)'))) {
+    if (Date.now() - began > 15000) {
+      const seen = await evaluate(tab, `JSON.stringify({ at: location.href, ready: document.readyState, text: document.body?.innerText.slice(0, 120),
+        unfinished: performance.getEntriesByType('resource').filter(r => !r.responseEnd || r.responseStatus >= 400).map(r => r.name).slice(0, 5) })`);
+      throw new Error(`The app did not start within 15 seconds: ${seen}`);
+    }
+    await sleep(50);
+  }
+  await Promise.race([evaluate(tab, 'document.fonts.ready.then(() => true)').catch(() => {}), sleep(5000)]);
 }

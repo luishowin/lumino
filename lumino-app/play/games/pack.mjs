@@ -66,8 +66,8 @@ export function mount(table) {
   function drop(b, at) {
     picked = null;
     const placed = { ...table.state.placed };
-    if (!at) { if (b in placed) { delete placed[b]; table.set({ placed }, 'drop'); } else paint(); return; }
-    if (!free(spec, placed, b, at)) { paint(); table.miss(at[0] + spec.blocks[b].w > spec.cols || at[1] + spec.blocks[b].h > spec.height || Math.min(...at) < 0 ? 'It pokes over the edge. Try another spot.' : 'Something is already there.'); return; }
+    if (!at) { if (b in placed) { delete placed[b]; table.set({ placed }, 'drop'); } else table.redraw(); return; }
+    if (!free(spec, placed, b, at)) { table.redraw(); table.miss(at[0] + spec.blocks[b].w > spec.cols || at[1] + spec.blocks[b].h > spec.height || Math.min(...at) < 0 ? 'It pokes over the edge. Try another spot.' : 'Something is already there.'); return; }
     fresh = b;
     placed[b] = at;
     table.set({ placed }, 'snap');
@@ -90,14 +90,12 @@ export function mount(table) {
         if (b in table.state.placed) { drop(b, null); return; }
         picked = picked === b ? null : b;
         if (picked !== null) sfx('pick');
-        paint();
+        table.redraw();
         if (picked !== null) table.say('Now tap the square for its top left corner.');
         return;
       }
       if (zone && picked !== null) drop(picked, cell(zone));
     },
   });
-  const key = e => { if (['Enter', ' '].includes(e.key) && e.target.matches('[data-zone]') && picked !== null) { e.preventDefault(); e.stopPropagation(); drop(picked, cell(e.target)); } };
-  root.addEventListener('keydown', key);
   return { paint, destroy: stop, reset() { picked = null; } };
 }

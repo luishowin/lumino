@@ -1,7 +1,7 @@
 # LUTOS Learn — project state
 
-**Last updated:** 14 December 2026  
-**Phase:** Play-first Learn, a Practise classroom, Socratic hints and process scenes  
+**Last updated:** 17 December 2026  
+**Phase:** Learn is an activity book, Practise holds all the teaching  
 **Canonical requirements:** [PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md)
 
 ## Confirmed repository baseline
@@ -11,6 +11,21 @@
 - The root HTML/CSS/JS, `lumino-app/`, `adventure/`, `tutor/`, assets, manifest, service worker and tests formed the starting point for this branch.
 - Previous documentation records 32 playable story lessons, five subject roadmaps, local progress, scripted tutors, Cart Workshop, landscape trails and offline capability. Historical tests and educational review gaps are preserved in the [previous project state](https://github.com/luishowin/lumino/blob/archive/legacy-prototype-2026-12-04/PROJECT_STATE.md).
 - The existing curriculum workbook is described in previous docs but is private and was not inspected. Curriculum research for the new international framework is not complete.
+
+## Learn is an activity book · 17 December 2026
+
+This replaces the 14 December version of Learn. The classes, hints, scenes and layouts described in that section still apply.
+
+- **A lesson in Learn is a book of puzzles.** There are no concept, key-word, example or written-question cards. Each page has one instruction of at most 20 words, three question-style hints and one line that says why it worked. Pages open in any order and progress is saved. Code: `lumino-app/book/`.
+- **The nine maths lessons have full books:** six pages and a final challenge of two or three joined steps. Each finished page turns a letter of a six-letter word. Four finished pages open the final, and the tutor fills in the other letters. Stars count the pages the learner solved. After three hints or six misses, **Show me** plays the answer; that page turns its letter but earns no star.
+- **The 27 lessons in other subjects** use the same screen with the two hands-on pages they already had. They have no word or final yet.
+- **14 new games** join the eight older ones: trail, dots, paint, match, grid, machine, suspects, cut, pack, forge, weigh, spot, chain and dials. Each is one file in `lumino-app/play/games/`, with its rules kept apart from its drawing, and is listed in `registry.mjs`. All of them work by drag, tap and keyboard.
+- **Four endless puzzle books** replace the maths stops that said "coming soon": Place value builder, Number line hopper, Fraction builder and Mystery number lab. `lumino-app/play/generate.mjs` makes six fresh pages at a time at three levels. The same book, level and number always make the same pages, and every puzzle is solved by the code before it is shown. They do not count towards lessons, stars or the streak.
+- **Practise holds all the structured material.** Maths classes also get the second drag question from each lesson.
+- **Art is ready to swap in.** `obj()` uses an image from `lumino-app/art-manifest.mjs` when there is one, and the drawing when there is not. No sheets have been added yet, so every object is still a drawing. Prompts for the sheets are in [docs/art-prompts.md](docs/art-prompts.md). Put a finished sheet in `art/sheets/` and run `python3 scripts/cut-sheets.py`.
+- **`npm run playthrough`** plays every book from start to finish in headless Chrome three times: with touch on a phone, a mouse on a laptop, and only the keyboard. It also plays one generated book at each level of each puzzle stop. Run it after changing a game.
+
+When adding a module, do not reuse the file name of another one. `scripts/bump.mjs` matches by file name, so two files with the same name get each other's version.
 
 ## Learn plays, Practise teaches · 14 December 2026
 
@@ -51,6 +66,6 @@
 
 ## Verification and next steps
 
-`npm run check` validates 36 story entries, their offline declarations, hints and scenes. `npm run swarm` checks layout on 24 viewports. `npm test` covers the balance model and lesson flow alongside progress, roadmap, practice and installation behaviour. Verify the dropdown, seasonal seams, touch controls and offline reload on devices before release.
+`npm run check` validates 36 story entries, their puzzles, hints and scenes, and that every module the app imports is in the offline list at one version. `npm run swarm` checks layout on 24 viewports. `npm run playthrough` solves every puzzle page by touch, mouse and keyboard. `npm test` covers the balance model and lesson flow alongside progress, roadmap, practice and installation behaviour. Verify the dropdown, seasonal seams, touch controls and offline reload on devices before release.
 
-Review the maths lesson with learners, then build the Physics, Chemistry, Biology and English playgrounds. Curriculum mapping, accessibility testing and the learning pilot remain open. See the [product specification](docs/PRODUCT_SPEC.md) for the release criteria.
+Review the maths books with learners, then give Physics, Chemistry, Biology and English full books. Dragging, sound and rotating mid-puzzle still need a check on a real phone and tablet. Curriculum mapping, accessibility testing and the learning pilot remain open. See the [product specification](docs/PRODUCT_SPEC.md) for the release criteria.

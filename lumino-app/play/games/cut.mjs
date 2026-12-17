@@ -117,7 +117,7 @@ export function mount(table) {
     const cutButton = (e, name, style) => `<button type="button" class="ct-edge ${e.dir ?? 'r'}${cuts.includes(e.id) ? ' on' : ''}" data-edge="${e.id}" data-k="${e.id}" aria-pressed="${cuts.includes(e.id)}" ${table.locked ? 'disabled' : ''} aria-label="${name}" style="${style}"></button>`;
     if (spec.round) {
       const turn = 360 / spec.round;
-      root.innerHTML = `<div class="ct-round">${obj(spec.look ?? 'chapati')}${all.map((e, i) => cutButton(e, `Cut ${i + 1} of ${spec.round}`, `--a:${i * turn}deg`)).join('')}</div>`;
+      root.innerHTML = `<div class="ct-round" style="--gap:${(80 * Math.tan(Math.PI / spec.round)).toFixed(1)}%">${obj(spec.look ?? 'chapati')}${all.map((e, i) => cutButton(e, `Cut ${i + 1} of ${spec.round}`, `--a:${i * turn}deg`)).join('')}</div>`;
       return;
     }
     const owner = new Map(pieces.flatMap((group, i) => group.map(c => [c, i])));
@@ -126,8 +126,14 @@ export function mount(table) {
       ${all.map(e => cutButton(e, `Cut ${e.dir === 'v' ? 'right of' : 'below'} row ${e.y + 1}, square ${e.x + 1}`, `--x:${e.x};--y:${e.y}`)).join('')}</div>`;
   }
   let slide = null;
-  // On a cake any touch finds the nearest line, so small fingers need not hit it exactly.
+  // Any touch finds the nearest line, so fingers need not hit it exactly.
   const edgeAt = e => {
+    const plate = root.querySelector('.ct-round')?.getBoundingClientRect();
+    if (plate) {
+      const x = e.clientX - plate.left - plate.width / 2, y = e.clientY - plate.top - plate.height / 2, far = Math.hypot(x, y) / plate.width;
+      const slice = Math.round(Math.atan2(x, -y) / (2 * Math.PI) * spec.round);
+      return far > .08 && far < .56 ? root.querySelector(`[data-edge="r${(slice + spec.round) % spec.round}"]`) : null;
+    }
     const cake = root.querySelector('.ct-cake');
     if (!cake) return document.elementFromPoint(e.clientX, e.clientY)?.closest?.('[data-edge]');
     const distance = el => { const r = el.getBoundingClientRect(); return Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)); };

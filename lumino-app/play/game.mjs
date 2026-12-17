@@ -1,6 +1,6 @@
 // The table every puzzle game is played on. It keeps the state, the status line, start again, the sounds,
 // "find it several ways" and the celebration; each file in games/ only brings its rules and its drawing.
-import { buzz } from '../playground/core.mjs?v=106';
+import { buzz, keepFocus } from '../playground/core.mjs?v=106';
 import { jingle, sfx } from '../sound.mjs?v=89';
 import { GAMES, checkGame } from './games/registry.mjs?v=106';
 
@@ -18,10 +18,7 @@ export function mountGame(host, spec, { locked = false, graded = false, start, o
 
   const say = text => { status.textContent = text ?? ''; };
   function paint() {
-    // Redrawing must not lose a keyboard player's place.
-    const focused = root.contains(document.activeElement) ? document.activeElement.dataset.k : null;
-    view.paint();
-    if (focused) root.querySelector(`[data-k="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
+    keepFocus(root, () => view.paint());
     if (ways) {
       const n = state.found?.length ?? 0;
       ways.innerHTML = Array.from({ length: spec.ways }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('');
@@ -41,6 +38,8 @@ export function mountGame(host, spec, { locked = false, graded = false, start, o
       paint();
       settle();
     },
+    /** Draw again when only the look changed, such as which piece is picked up. */
+    redraw: () => paint(),
     /** A wrong move: nothing changes, but it counts as a try. */
     miss(text) {
       if (solved) return;

@@ -1,6 +1,6 @@
 // Weigh-in: put a mystery thing on one pan and weights on the other, then say what it weighs.
 //   { unknowns: [{ obj: 'melon', name: 'melon', is: 7 }], weights: [1, 2, 5, 10], max: 20, unit: 'kg' }
-import { dragArea } from '../../playground/core.mjs?v=106';
+import { dragArea, openZones } from '../../playground/core.mjs?v=106';
 import { obj } from '../../objects.mjs?v=106';
 import { sfx } from '../../sound.mjs?v=89';
 import { esc, sum } from '../kit.mjs?v=106';
@@ -38,6 +38,7 @@ export function mount(table) {
         <button type="button" data-less="${i}" data-k="less${i}" ${table.locked || said[i] <= 0 ? 'disabled' : ''} aria-label="Less">−</button><output aria-label="${esc(u.name)} weighs">${said[i]}</output>
         <button type="button" data-more="${i}" data-k="more${i}" ${table.locked || said[i] >= max ? 'disabled' : ''} aria-label="More">+</button></div>`).join('')}
         ${table.locked ? '' : `<button type="button" class="btn banana" data-say data-k="say" ${said.every(Boolean) ? '' : 'disabled'}>Check</button>`}</div>`;
+    openZones(root, picked !== null, '[data-zone=tray]');
     fresh = null;
   }
   function moveItem(i, to) {
@@ -52,7 +53,7 @@ export function mount(table) {
     itemSelector: '[data-token]', zoneSelector: '[data-zone]',
     onDrop: (el, zone) => moveItem(Number(el.dataset.token), zone?.dataset.zone ?? 'tray'),
     onPick(el, zone) {
-      if (el) { const i = Number(el.dataset.token); picked = picked === i ? null : i; if (picked !== null) sfx('pick'); paint(); if (picked !== null) table.say('Now tap a pan.'); return; }
+      if (el) { const i = Number(el.dataset.token); picked = picked === i ? null : i; if (picked !== null) sfx('pick'); table.redraw(); if (picked !== null) table.say('Now tap a pan.'); return; }
       if (zone && picked !== null) moveItem(picked, zone.dataset.zone);
     },
   });
@@ -64,8 +65,6 @@ export function mount(table) {
     if (rules.check(spec, next).solved) table.set(next, null);
     else table.miss(spec.unknowns.length > 1 ? 'Not quite. Weigh them again, one at a time.' : 'Not quite. Can you make the pans level?');
   };
-  const key = e => { if (['Enter', ' '].includes(e.key) && e.target.matches('[data-zone]') && picked !== null) { e.preventDefault(); e.stopPropagation(); moveItem(picked, e.target.dataset.zone); } };
   root.addEventListener('click', click);
-  root.addEventListener('keydown', key);
   return { paint, destroy: stop, reset() { picked = null; } };
 }

@@ -62,7 +62,7 @@ export function mount(table) {
     const next = { ...table.state, tried: true };
     if (rules.check(spec, next).solved) { table.set(next, null); return; }
     table.state.tried = true;
-    paint();
+    table.redraw();
     table.miss(rules.check(spec, next).message);
   };
   for (const [type, fn] of [['pointerdown', down], ['pointermove', move], ['pointerup', up], ['pointercancel', up], ['keydown', key], ['click', click]]) root.addEventListener(type, fn);

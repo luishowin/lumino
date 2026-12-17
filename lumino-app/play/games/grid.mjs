@@ -6,7 +6,7 @@
 //   cross     { look: 'cross', entries: [{ at: [0, 0], dir: 'across', answer: '508', clue: '…' }, …], extra: [1] }
 //   sudoku    { look: 'sudoku', rows: [[1, null, …] × 4], symbols: ['mango', …] }
 //   mobile    { look: 'mobile', mobile: [[null, 6], [4, null]], tiles: […] }                    every arm must hang level
-import { dragArea } from '../../playground/core.mjs?v=106';
+import { dragArea, openZones } from '../../playground/core.mjs?v=106';
 import { obj } from '../../objects.mjs?v=106';
 import { sfx } from '../../sound.mjs?v=89';
 import { esc, piece, put, range, shuffle, sum } from '../kit.mjs?v=106';
@@ -155,11 +155,12 @@ export function mount(table) {
     const cell = (id, extra = '') => {
       const [token] = zones['c' + id] ?? [], fixed = plan.cells[id] !== null;
       const tone = bad.has(id) && spec.look !== 'mobile' ? ' bad' : good.has(id) ? ' good' : '';
-      return `<span class="gr-cell${fixed ? ' fixed' : ''}${tone}${fixed ? '' : ' drop-zone'}" ${fixed ? '' : `data-zone="c${id}" data-k="z${id}" role="button" tabindex="${table.locked ? -1 : 0}" aria-label="Empty cell"`} ${extra}>${
+      return `<span class="gr-cell${fixed ? ' fixed' : ''}${tone}${fixed ? '' : ' drop-zone'}" ${fixed ? '' : `data-zone="c${id}" data-k="z${id}" role="button" tabindex="${table.locked ? -1 : 0}" aria-label="${token === undefined ? 'Empty cell' : 'Filled cell'}"`} ${extra}>${
         fixed ? show(plan.cells[id]) : token === undefined ? '' : piece(token, words(tiles[token]), show(tiles[token]), { cls: fresh === token ? 'fresh' : '', locked: table.locked, picked: picked === token })}</span>`;
     };
     root.innerHTML = `<div class="gr-board">${draw(cell, lines)}</div>${table.locked ? '' : `<div class="gm-tray drop-zone" data-zone="tray" aria-label="Tiles">${
       tiles.map((value, i) => Object.values(zones).some(z => z.includes(i)) ? '' : piece(i, words(value), show(value), { picked: picked === i })).join('') || '<span class="pl-empty">All used!</span>'}</div>`}`;
+    openZones(root, picked !== null, '[data-zone=tray]');
     fresh = null;
   }
   function draw(cell, lines) {
@@ -198,11 +199,9 @@ export function mount(table) {
     itemSelector: '[data-token]', zoneSelector: '[data-zone]',
     onDrop: (item, zone) => drop(Number(item.dataset.token), zone?.dataset.zone ?? 'tray'),
     onPick(item, zone) {
-      if (item) { const id = Number(item.dataset.token); picked = picked === id ? null : id; if (picked !== null) sfx('pick'); paint(); if (picked !== null) table.say('Now tap where it goes.'); return; }
+      if (item) { const id = Number(item.dataset.token); picked = picked === id ? null : id; if (picked !== null) sfx('pick'); table.redraw(); if (picked !== null) table.say('Now tap where it goes.'); return; }
       if (zone && picked !== null) drop(picked, zone.dataset.zone);
     },
   });
-  const key = e => { if (['Enter', ' '].includes(e.key) && e.target.matches('[data-zone]') && picked !== null) { e.preventDefault(); e.stopPropagation(); drop(picked, e.target.dataset.zone); } };
-  root.addEventListener('keydown', key);
   return { paint, destroy: stop, reset() { picked = null; } };
 }

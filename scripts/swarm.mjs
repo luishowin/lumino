@@ -4,6 +4,7 @@
 //   npm run swarm                                   everything (24 viewports × every screen)
 //   npm run swarm -- --only=book,page,learn         screens whose id starts with one of these
 //   npm run swarm -- --device=ipad --orient=landscape
+//   npm run swarm -- --only=puzzle                  every kind of generated page at the hardest level
 //   npm run swarm -- --full                         every page of every book, and every card of the sampled classes
 //   npm run swarm -- --concurrency=4 --no-shots
 //
@@ -16,6 +17,7 @@ import { ROOT, evaluate, launchChrome, open, openTab, serve, sleep } from './bro
 import { stories } from '../lumino-app/lessons/index.mjs';
 import { storySession } from '../lumino-app/story-lesson.mjs';
 import { bookOf } from '../lumino-app/book/book.mjs';
+import { PUZZLE_BOOKS, puzzleBook } from '../lumino-app/play/generate.mjs';
 
 const OUT = join(ROOT, 'test-results', 'swarm');
 const args = Object.fromEntries(process.argv.slice(2).map(arg => {
@@ -87,6 +89,19 @@ function lessonScreens() {
   screens.push({ id: 'book-open', run: `__lumino.book('${full}', { saved: ${saved(4)} })`, wait: 1000 });
   screens.push({ id: 'book-done', run: `__lumino.book('${full}', { saved: ${saved(6, true)} })`, wait: 1000 });
   screens.push({ id: 'book-small', run: `__lumino.book('chemistry-physical-and-chemical-change-intro')` });
+
+  // Endless puzzle books. Their pages use the same games, so each kind of generated page is drawn only when asked for.
+  const endless = Object.keys(PUZZLE_BOOKS), done = JSON.stringify(Object.fromEntries(puzzleBook(endless[0], 1, 1).book.pages.map(page => [page.id, 'solved'])));
+  screens.push({ id: 'puzzles-new', run: `__lumino.puzzles('${endless[1]}')` });
+  screens.push({ id: 'puzzles-done', run: `__lumino.puzzles('${endless[0]}', { level: 1, solved: ${done} })`, wait: 1000 });
+  if (args.full || args.only?.includes('puzzle')) for (const id of endless) {
+    const drawn = new Set(), all = Object.keys(PUZZLE_BOOKS[id].makers).length;
+    for (let number = 1; number < 60 && drawn.size < all; number++) for (const page of puzzleBook(id, 2, number).book.pages) {
+      if (drawn.has(page.title)) continue;
+      drawn.add(page.title);
+      screens.push({ id: `puzzle-${id}-${page.title.toLowerCase().replace(/[^a-z]+/g, '-')}`, run: `__lumino.puzzles('${id}', { level: 2, number: ${number}, view: '${page.id}' })` });
+    }
+  }
 
   const seen = new Set();
   for (const lesson of stories) {

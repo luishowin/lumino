@@ -41,20 +41,20 @@ export function mount(table) {
   }
   function join(a, b) {
     picked = null;
-    if (!b || a[0] === b[0]) { picked = b && a !== b ? b : null; paint(); return; }
+    if (!b || a[0] === b[0]) { picked = b && a !== b ? b : null; table.redraw(); return; }
     const [l, r] = a[0] === 'l' ? [a, b] : [b, a], pair = Number(l.slice(1));
     if (right[Number(r.slice(1))] === pair) table.set({ found: [...table.state.found, pair] }, ['count', table.state.found.length + 2]);
-    else { paint(); table.miss(spec.nope ?? `${faceLabel(spec.pairs[pair][0])} and ${faceLabel(spec.pairs[right[Number(r.slice(1))]][1])} are not partners.`); }
+    else { table.redraw(); table.miss(spec.nope ?? `${faceLabel(spec.pairs[pair][0])} and ${faceLabel(spec.pairs[right[Number(r.slice(1))]][1])} are not partners.`); }
   }
   const stop = table.locked ? () => {} : dragArea(root, {
     itemSelector: '[data-card]:not(:disabled)', zoneSelector: '[data-card]:not(:disabled)',
-    onDrop: (item, zone) => { if (zone && zone !== item) join(item.dataset.card, zone.dataset.card); else { picked = null; paint(); } },
+    onDrop: (item, zone) => { if (zone && zone !== item) join(item.dataset.card, zone.dataset.card); else { picked = null; table.redraw(); } },
     onPick(item) {
       if (!item) return;
       if (picked) { join(picked, item.dataset.card === picked ? null : item.dataset.card); return; }
       picked = item.dataset.card;
       sfx('pick');
-      paint();
+      table.redraw();
       table.say('Now tap its partner.');
     },
   });
@@ -80,10 +80,9 @@ function memory(table) {
     sfx('tap');
     const same = open.every(c => cards[c].pair === cards[open[0]].pair);
     if (same && open.length === size) { const pair = cards[i].pair; open = []; table.set({ found: [...table.state.found, pair] }, ['count', table.state.found.length + 2]); return; }
-    paint();
-    root.querySelector(`[data-flip="${i}"]`)?.focus({ preventScroll: true });
+    table.redraw();
     // Turning over a pair that does not match is part of the game, not a mistake.
-    if (!same) { table.say('Not a match. Remember where they are!'); timer = setTimeout(() => { timer = 0; open = []; paint(); }, 1300); }
+    if (!same) { table.say('Not a match. Remember where they are!'); timer = setTimeout(() => { timer = 0; open = []; table.redraw(); }, 1300); }
     else table.say(size - open.length === 1 ? 'Find its partner.' : `Find ${size - open.length} more that match.`);
   };
   root.addEventListener('click', click);

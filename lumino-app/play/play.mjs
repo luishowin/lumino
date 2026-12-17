@@ -1,7 +1,7 @@
 // Hands-on play activities: drag fruit into baskets, share sweets onto plates, sort cards into bins,
 // put pieces into a leaf or a circuit, hop a frog along a number line, roll a bike along a track.
 // Rules live in rules.mjs; this file draws them and handles the moving.
-import { dragArea, buzz, esc } from '../playground/core.mjs?v=106';
+import { dragArea, buzz, esc, keepFocus, openZones } from '../playground/core.mjs?v=106';
 import { obj } from '../objects.mjs?v=106';
 import { sfx, jingle } from '../sound.mjs?v=89';
 import { BACKDROPS } from '../art-manifest.mjs?v=106';
@@ -252,7 +252,8 @@ export function mountPlay(host, spec, { graded = false, locked = false, start, s
     }
   }
 
-  function render() {
+  const render = () => keepFocus(host, draw);
+  function draw() {
     if (isSlider(spec)) {
       host.innerHTML = `${spec.info ? `<p class="pl-info">${esc(spec.info)}</p>` : ''}${sliderMarkup()}<p class="pl-status" role="status" aria-live="polite"></p>`;
       stopSlide();
@@ -265,6 +266,7 @@ export function mountPlay(host, spec, { graded = false, locked = false, start, s
     // A long tray scrolls under a sideways swipe. Keep its place, and once everything fits let pieces be dragged any way.
     const tray = host.querySelector('.pl-tray');
     if (tray) { tray.scrollLeft = scrolled; tray.classList.toggle('fits', tray.scrollWidth <= tray.clientWidth + 1); }
+    openZones(host, picked !== null);
     fresh = null;
     nope = null;
   }
@@ -305,6 +307,7 @@ export function mountPlay(host, spec, { graded = false, locked = false, start, s
           picked = picked === id ? null : id;
           if (picked !== null) sfx('pick');
           host.querySelectorAll('[data-token]').forEach(t => t.classList.toggle('picked', Number(t.dataset.token) === picked));
+          openZones(host, picked !== null);
           const status = host.querySelector('.pl-status');
           if (status && picked !== null) status.textContent = 'Now tap where it goes.';
           return;

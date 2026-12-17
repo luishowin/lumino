@@ -32,7 +32,7 @@ export function mount(table) {
     const { row } = table.state;
     if (i === row.length) { table.set({ row: [...row, i] }, ['count', row.length]); return; }
     nope = i;
-    paint();
+    table.redraw();
     table.miss(`${faceLabel(spec.tiles[i][0])} isn’t worth the same as ${faceLabel(spec.tiles[row.at(-1)][1])}.`);
   }
   const stop = table.locked ? () => {} : dragArea(root, {

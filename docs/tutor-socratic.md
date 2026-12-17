@@ -6,8 +6,8 @@ Lumino's tutor asks before it tells. A learner who is stuck gets a question that
 
 | Place | What the learner sees |
 | --- | --- |
-| Lesson and class questions (`story-lesson.mjs`) | **Need a hint?** shows the question's `hints`, one rung at a time, in the tutor's speech bubble. A first wrong answer gets a nudge and one more try. The answer appears only after a second wrong answer. |
-| Play openers | The same hint button uses the opener's `hints`. After two misses, the first hint shows by itself. |
+| Class questions in Practise (`story-lesson.mjs`) | **Need a hint?** shows the question's `hints`, one rung at a time, in the tutor's speech bubble. A first wrong answer gets a nudge and one more try. The answer appears only after a second wrong answer. |
+| Puzzle pages in Learn (`book/book.mjs`) | The same hint button uses the page's `hints`. After two misses, the first hint shows by itself. After three hints or six misses, **Show me** plays the answer. A shown page counts as finished but earns no star. |
 | Practise chat (`practise.mjs`) | **Explain …** starts with a guiding question and the chips **I'm not sure** and **Show me**. A first wrong pick on a chat question is struck out, the tutor asks its nudge, and the learner can try again. |
 
 Only the first attempt is recorded (`recordAnswer`, `onAnswer`). A first miss still lands in **Practise your mistakes**.
@@ -24,7 +24,7 @@ Each graded question has three hints, and each one is a question:
 
 `scripts/check-lessons.mjs` enforces these rules for every lesson:
 - Every `mcq`, `number`, `order`, `play` and `explain` question has exactly three `hints`, and each ends with "?".
-- Every play opener has three `hints`.
+- Every puzzle page and every step of a final challenge has three `hints`. Generated pages (`play/generate.mjs`) are tested against the same rule.
 - `nudges` appear only on multiple-choice questions, and only for wrong options.
 - No hint or nudge contains the answer: the option text, the number or the play solution. This uses `givesAway()` in `socratic.mjs`.
 

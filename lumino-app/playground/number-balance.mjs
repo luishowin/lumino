@@ -1,4 +1,4 @@
-import { dragArea, buzz, esc } from './core.mjs?v=106';
+import { dragArea, buzz, esc, keepFocus, openZones } from './core.mjs?v=106';
 import { tutorPose } from '../tutor-poses.mjs?v=69';
 
 // Number Balance: drag number blocks onto a pan balance until both sides are equal.
@@ -77,7 +77,8 @@ export function mountNumberBalance(host, { challenges = CHALLENGES, tutor = 'cha
   const blockHTML = (b, fixed = false) => `<button type="button" class="nb-block${fixed ? ' fixed' : ''}${picked === b.id && !fixed ? ' picked' : ''}"
     ${fixed ? 'disabled' : `data-block="${b.id}"`} style="--w:${Math.min(5.5, 2.6 + String(b.label).length * .35)}rem" aria-label="Block ${esc(b.label)}${fixed ? ', fixed' : ''}">${esc(b.label)}</button>`;
 
-  function render() {
+  const render = () => keepFocus(host, draw);
+  function draw() {
     const c = challenge();
     const fixedLeft = c.left.map(block), fixedRight = (c.right ?? []).map(block);
     const L = total(fixedLeft) + total(placed.left), R = total(fixedRight) + total(placed.right);
@@ -111,6 +112,7 @@ export function mountNumberBalance(host, { challenges = CHALLENGES, tutor = 'cha
     const nextIndex = challenges.findIndex(g => !solved.has(g.id));
     if (balanced && !compact && nextIndex >= 0) $('[data-sentence]').insertAdjacentHTML('beforeend', `<br><button type="button" class="btn" data-next="${nextIndex}">Next challenge →</button>`);
     if (balanced && !compact && nextIndex < 0) $('[data-sentence]').insertAdjacentHTML('beforeend', '<br><b class="pg-all">All challenges done! ⭐</b>');
+    openZones(host, picked !== null);
   }
 
   function moveBlock(id, to) {

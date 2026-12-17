@@ -5,7 +5,7 @@ import { bookSession, mountBook } from './lumino-app/book/book.mjs?v=106';
 import { LESSONS, RIVALS, TROPHIES, TUTORS } from './lumino-app/content.mjs?v=106';
 import { SUBJECTS, levelsFor, subjectById, topicById } from './lumino-app/curriculum.mjs?v=85';
 import { hydrate, spr, uiIcon } from './lumino-app/pixel-art.mjs?v=81';
-import { AVATARS, NAME_LIMIT, boostRemaining, clearProgress, completeClass, completeLesson, currentStreak, freshProgress, loadProgress, localDay, recordAnswer, saveBook, saveProgress, startDailyBoost, weakSkills } from './lumino-app/progress.mjs?v=106';
+import { AVATARS, NAME_LIMIT, boostRemaining, clearProgress, completeClass, completeLesson, currentStreak, freshProgress, loadProgress, localDay, nextPuzzles, puzzleState, recordAnswer, saveBook, saveProgress, savePuzzles, startDailyBoost, weakSkills } from './lumino-app/progress.mjs?v=106';
 import { displayName, escapeHTML, mountProfile } from './lumino-app/profile.mjs?v=106';
 import { bindWorkshop, workshopMarkup } from './lumino-app/cart-workshop.mjs?v=34';
 import { drawDistanceGraph, getPracticeSession, MOTION_SKILLS } from './lumino-app/physics-motion.mjs?v=106';
@@ -14,6 +14,7 @@ import { bindPractiseHome, bindSession, clearSessions, loadSessions, newSession,
 import { createMockTutor } from './lumino-app/tutor-client.mjs?v=106';
 import { tutorPose } from './lumino-app/tutor-poses.mjs?v=69';
 import { mountNumberBalance } from './lumino-app/playground/number-balance.mjs?v=106';
+import { LEVELS, puzzleBook } from './lumino-app/play/generate.mjs?v=106';
 import { jingle, setSound, sfx } from './lumino-app/sound.mjs?v=89';
 import { confetti } from './lumino-app/play/play.mjs?v=106';
 import { byId } from './lumino-app/lessons/index.mjs';
@@ -510,13 +511,7 @@ function lesson(sid, options = {}) {
     const node = mount(`<section class="screen lesson-story${book ? ' book-screen' : ''}" aria-label="${book ? 'Activity book' : 'Class'}"></section>`);
     dispose = (book ? mountBook : mountStory)(node, content, session, {
       person: tutor(), dialogue: tutorDialogue, profile: state.profile, drawGraph: drawDistanceGraph,
-      toggleSound() {
-        const on = !state.profile.sfx;
-        state.profile.sfx = state.profile.music = on;
-        applyPreferences();
-        persist();
-        return on;
-      },
+      toggleSound,
       playground: (host, item, onSolved, start) => mountNumberBalance(host, { challenges: [item.challenge], compact: true, tutor: tutor().id, onSolved, start,
         solved: new Set(start ? [item.challenge.id] : []) }),
       exit: fromOffer ? welcome : () => home(returnTab),
@@ -564,6 +559,28 @@ function lesson(sid, options = {}) {
 
 function openClass(subject, content, options = {}) {
   lesson(subject.id, { content, mode: 'class', returnTab: 'practise', ...options });
+}
+
+function toggleSound() {
+  const on = !state.profile.sfx;
+  state.profile.sfx = state.profile.music = on;
+  applyPreferences();
+  persist();
+  return on;
+}
+
+// Endless puzzle books: fresh pages at three levels, solved as often as you like.
+function openPuzzles(id, { view } = {}) {
+  const puzzles = puzzleState(state, id), { level } = puzzles, content = puzzleBook(id, level, puzzles.numbers[level]);
+  const session = bookSession(content, { pages: puzzles.pages });
+  if (view) session.view = view;
+  const reopen = () => { persist(); openPuzzles(id); };
+  const node = mount('<section class="screen lesson-story book-screen" aria-label="Puzzle book"></section>');
+  dispose = mountBook(node, content, session, {
+    person: tutor(), dialogue: tutorDialogue, profile: state.profile, toggleSound, exit: () => home('learn'),
+    save({ pages }) { savePuzzles(state, id, pages); persist(); },
+    endless: { levels: LEVELS, level, pick(next) { puzzles.level = next; reopen(); }, fresh() { nextPuzzles(state, id); reopen(); } },
+  });
 }
 
 // A class whose lesson hasn't been played yet suggests playing it first, without locking anything.
@@ -987,6 +1004,7 @@ function learnTab(body) {
     if (item.type === 'lesson') lesson(subject.id, { content: item.content });
     else if (item.id === CART_ID) launchWorkshop();
     else if (item.type === 'playground') openPlayground(item.id);
+    else if (item.type === 'puzzles') openPuzzles(item.id);
     else if (item.type === 'game') openTrail(item.id.slice('trail-'.length));
     else {
       clearTimeout(timer);
@@ -1195,6 +1213,7 @@ if (swarm !== null) {
     openClass: (id, options) => openClass(subjectById(byId.get(id).subject), byId.get(id), options),
     // `saved` sets what the learner has already done in the book.
     book(id, { saved, ...options } = {}) { if (saved) state.books[id] = saved; lesson(byId.get(id).subject, { content: byId.get(id), ...options }); },
+    puzzles(id, { level = 0, number = 1, solved = {}, ...options } = {}) { state.puzzles[id] = { level, numbers: [1, 1, 1].fill(number, level, level + 1), pages: solved, solved: 0 }; openPuzzles(id, options); },
     subject(id) { state.subject = id; },
     chat: (id, text) => practiseSession(subjectById(id), { text }),
     topics: id => chooseTopic(subjectById(id), 'learn'),

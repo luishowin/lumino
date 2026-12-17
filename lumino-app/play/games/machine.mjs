@@ -99,15 +99,15 @@ export function mount(table) {
       timers = [];
       if (works(spec, zones)) { table.set({ zones, ran: true }, null); return; }
       const bad = list.findIndex((n, i) => i && !fine(spec, [n])), out = list.at(-1);
-      paint();
+      table.redraw();
       table.miss(bad > 0 && (spec.avoid ?? []).includes(list[bad]) ? `Snap! ${list[bad]} is the crocodile’s spot.` : spec.pairs ? 'That rule doesn’t work for every number.'
         : `It came out as ${Number.isInteger(out) ? out : out.toFixed(1)}, not ${spec.to}.`);
-      timers = [setTimeout(() => { stopRun(); paint(); }, 1900)];
+      timers = [setTimeout(() => { stopRun(); table.redraw(); }, 1900)];
     };
     shown = { at: 0 };
-    list.slice(1).forEach((n, i) => timers.push(setTimeout(() => { shown = { at: i + 1 }; sfx('count', i + 1); paint(); }, wait * (i + 1))));
+    list.slice(1).forEach((n, i) => timers.push(setTimeout(() => { shown = { at: i + 1 }; sfx('count', i + 1); table.redraw(); }, wait * (i + 1))));
     timers.push(setTimeout(finish, wait * list.length));
-    paint();
+    table.redraw();
   }
   function drop(token, zone) { stopRun(); picked = null; fresh = token; table.set({ zones: put(table.state.zones, token, zone), ran: false }, zone === 'tray' ? 'drop' : 'snap'); }
   const stop = table.locked ? () => {} : dragArea(root, {

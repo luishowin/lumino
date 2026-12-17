@@ -9,3 +9,7 @@ education_platform_*.pdf
 /igcse curriculums lumino ref/
 
 /test-results/
+
+# ChatGPT art sheets: the originals stay on this machine, the cut pieces in assets/objects are committed.
+/art/sheets/
+__pycache__/

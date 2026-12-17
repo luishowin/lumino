@@ -1,59 +1,36 @@
-import { balanceMarkup, bindBalanceWorkshop, challengeComplete, createTrial } from './balance-workshop.mjs?v=78';
-import { escapeHTML as esc } from './profile.mjs?v=89';
+import { escapeHTML as esc } from './profile.mjs?v=106';
 import { createDictation, recognitionSupported, say, hush } from './speech.mjs?v=1';
-import { renderVisual } from './visuals.mjs?v=105';
-import { optionsHTML } from './option-art.mjs?v=91';
-import { dragArea, buzz } from './playground/core.mjs?v=89';
-import { mountPlay } from './play/play.mjs?v=105';
+import { renderVisual } from './visuals.mjs?v=106';
+import { optionsHTML } from './option-art.mjs?v=106';
+import { dragArea, buzz } from './playground/core.mjs?v=106';
+import { mountPlay } from './play/play.mjs?v=106';
 import { accepts as playAccepts, check as checkPlay, describe as describePlay, initial as initialPlay,
-  solution as playSolution, tokens as playTokens } from './play/rules.mjs?v=105';
+  solution as playSolution, tokens as playTokens } from './play/rules.mjs?v=106';
 import { sfx } from './sound.mjs?v=89';
 import { RUNGS, canRetry, hintLadder, nudgeFor } from './socratic.mjs?v=105';
 
-// One lesson file, three ways through it:
-//   play   (Learn)    hands-on first: the opener, one big idea, the drag questions, one quick check, stars
-//   class  (Practise) the formal class: goals, key words, concepts, worked examples, questions, summary
-//   review (Practise) questions and summary only, for refreshers and mistakes
+// Practise's side of a lesson file. Learn's side is the activity book, in the book folder.
+//   class  the formal class: goals, key words, concepts, worked examples, questions, summary
+//   review questions and summary only, for refreshers and mistakes
 // Each section has a name for older learners and one for the Stage 3–6 micro lessons ('' hides it).
 export const SECTIONS = {
-  play: ['Play first', 'Let’s play'], idea: ['Big idea', 'Big idea'], goal: ['Goals', ''], words: ['Key words', ''],
+  goal: ['Goals', ''], words: ['Key words', ''],
   concept: ['Concept', 'Learn'], examples: ['Examples', 'Watch me'], test: ['Questions', 'Your turn'],
-  summary: ['Summary', 'Stars'], sandbox: ['Sandbox', 'Play'],
+  summary: ['Summary', 'Stars'],
 };
-export const MODES = ['play', 'class', 'review'];
+export const MODES = ['class', 'review'];
 export const GRADED = new Set(['mcq', 'number', 'order', 'play']);
 const HANDS_ON = new Set(['play', 'playground']);
 
-/** The one picture question Learn keeps as a quick check. The class leaves it out so nobody meets it twice. */
-export function quickCheck(lesson) {
-  const choices = lesson.quiz.filter(q => q.type === 'mcq');
-  return choices.find(q => q.visual) ?? choices[0] ?? null;
-}
-
-/** The questions a class asks: everything that isn't hands-on, minus Learn's quick check when enough remain. */
+/** The questions a class asks. Hands-on ones belong to Learn, unless the lesson has its own book of puzzles there. */
 export function classQuestions(lesson) {
-  const quick = quickCheck(lesson);
-  const formal = lesson.quiz.filter(q => !HANDS_ON.has(q.type));
-  const rest = formal.filter(q => q !== quick);
-  return rest.some(q => GRADED.has(q.type)) ? rest : formal;
+  return lesson.book ? lesson.quiz : lesson.quiz.filter(q => !HANDS_ON.has(q.type));
 }
 
-export function storySession(lesson, { mode = 'play', questions } = {}) {
+export function storySession(lesson, { mode = 'class', questions } = {}) {
   const micro = lesson.kind === 'micro';
-  const hasBalance = lesson.intro.activityId === 'balance-workshop';
   let groups;
-  if (mode === 'play') {
-    const opener = hasBalance ? [{ balanceMode: 'play' }, { balanceMode: 'challenge' }]
-      : lesson.play ? [{ id: lesson.id + '-play', opener: lesson.play, hook: lesson.intro.hook, tutorLine: lesson.intro.tutorLine }] : [lesson.intro];
-    const quick = quickCheck(lesson);
-    groups = [
-      ['play', opener],
-      ['idea', lesson.concept.slice(0, 1).map(card => ({ ...card, id: lesson.id + '-idea', idea: true }))],
-      ['test', [...lesson.quiz.filter(q => HANDS_ON.has(q.type)), ...(quick ? [quick] : [])]],
-      ['summary', [lesson.summary]],
-      ['sandbox', micro && lesson.playground ? [lesson.playground] : []],
-    ];
-  } else if (mode === 'class') {
+  if (mode === 'class') {
     groups = [
       ['goal', micro || !lesson.goal ? [] : [lesson.goal]],
       ['words', micro || !lesson.definitions ? [] : [lesson.definitions]],
@@ -69,19 +46,15 @@ export function storySession(lesson, { mode = 'play', questions } = {}) {
   }
   const cards = groups.flatMap(([section, items]) => items.map((item, index) => ({ item, section, index, count: items.length })));
   const used = groups.filter(([, items]) => items.length).map(([section]) => section);
-  const balance = hasBalance ? { play: createTrial(), challenge: createTrial() } : null;
   return {
-    mode, cards, used, position: 0, answers: new Map(), drafts: new Map(), alternate: new Set(), balance,
-    played: new Map(), plays: new Map(),
+    mode, cards, used, position: 0, answers: new Map(), drafts: new Map(), alternate: new Set(),
     // Socratic help: hint rungs shown per question, the first wrong answer per question, options struck out.
     hints: new Map(), missed: new Map(), ruled: new Map(), nudgedAt: new Map(),
   };
 }
 
 function forwardLocked(session, card) {
-  return (card.section === 'test' && !session.answers.has(card.item.id))
-    || (card.item.opener && !session.played?.has(card.item.id))
-    || (card.item.balanceMode === 'challenge' && !challengeComplete(session.balance.challenge));
+  return card.section === 'test' && !session.answers.has(card.item.id);
 }
 
 /** How full each section's progress bar is. */
@@ -155,14 +128,13 @@ const keypad = () => `<div class="keypad" role="group" aria-label="Number pad">$
 
 export function mountStory(node, lesson, session, { person, dialogue, profile, answer, activity, exit, finish, drawGraph, playground, toggleSound }) {
   const micro = lesson.kind === 'micro';
-  const mode = session.mode ?? 'play';
+  const mode = session.mode ?? 'class';
   const used = session.used;
   const label = section => SECTIONS[section][micro ? 1 : 0];
   node.classList.toggle('kid', micro);
   node.dataset.mode = mode;
   const soundButton = on => `<button type="button" class="sound-toggle" data-action="sound" aria-pressed="${on}" aria-label="Sound">${on ? SPEAKER_ON : SPEAKER_OFF}</button>`;
-  const exitLabel = mode === 'play' ? (micro ? '× Exit' : '× Exit lesson') : '× Leave class';
-  node.innerHTML = `<header class="topline">${button('exit', exitLabel)}<span data-position></span>${toggleSound ? soundButton(profile.sfx !== false) : ''}</header>
+  node.innerHTML = `<header class="topline">${button('exit', '× Leave class')}<span data-position></span>${toggleSound ? soundButton(profile.sfx !== false) : ''}</header>
     <div class="bars" aria-hidden="true">${used.map(() => '<i><b></b></i>').join('')}</div>
     <article class="lesson-card story-page" data-page></article><div class="story-guide" data-guide></div>
     <div class="story-nav"><button class="btn secondary" data-action="back">Back</button><button class="btn" data-action="next">Next</button></div>
@@ -200,8 +172,8 @@ export function mountStory(node, lesson, session, { person, dialogue, profile, a
   }) : null;
   const stopMic = () => dictation?.abort();
 
-  // The help that belongs to the card on screen: a test question, or a play opener's activity.
-  const helpTarget = item => item.opener ? { ...item.opener, id: item.id } : GRADED.has(item.type) || item.type === 'explain' ? item : null;
+  // The help that belongs to the card on screen.
+  const helpTarget = item => GRADED.has(item.type) || item.type === 'explain' ? item : null;
   const rungs = item => session.hints.get(item.id) ?? 0;
   function hintButton(item) {
     const target = helpTarget(item);
@@ -211,12 +183,6 @@ export function mountStory(node, lesson, session, { person, dialogue, profile, a
     return `<button type="button" class="hint-btn" data-action="hint">${BULB}<span>${shown ? `Another hint <small>${shown + 1} of ${RUNGS}</small>` : 'Need a hint?'}</span></button>`;
   }
 
-  function ideaArt(item) {
-    if (item.scene) return renderVisual({ kind: 'scene', name: item.scene });
-    if (typeof item.visual === 'object') return renderVisual(item.visual);
-    if (item.visual === 'distance-graph') return graphCanvas();
-    return lesson.intro.visual ? renderVisual(lesson.intro.visual) : '';
-  }
   const graphCanvas = () => '<canvas class="distance-graph" width="400" height="220" role="img" aria-label="Distance rises from zero to 6 metres at 2 seconds, to 18 metres at 5 seconds, then stays there until 7 seconds."></canvas>';
 
   function feedback(item, value, right) {
@@ -275,23 +241,8 @@ export function mountStory(node, lesson, session, { person, dialogue, profile, a
     const right = done && isCorrect(item, value);
     // Learners who asked for hints before answering see the first one straight away.
     if (profile.hints && !done && helpTarget(item) && !rungs(item)) session.hints.set(item.id, 1);
-    const balanceMode = item.balanceMode;
     let title, body;
-    if (balanceMode) {
-      title = balanceMode === 'challenge' ? 'Keep the balance level' : 'Balance Workshop';
-      const prompt = balanceMode === 'challenge'
-        ? 'Predict what happens if you take one unit off the left pan. Then isolate the crate.'
-        : 'Add or remove a unit. What happens to the balance?';
-      body = `<p>${prompt}</p>${balanceMarkup(balanceMode === 'challenge')}`;
-    } else if (item.opener) {
-      const played = session.played.get(item.id);
-      title = lesson.title;
-      body = `<p class="play-prompt">${esc(item.opener.prompt ?? item.hook)}</p>${item.opener.kind === 'balance' ? '<div class="pg-embed no-tapnav" data-playground></div>' : '<div class="no-tapnav" data-play></div>'}`;
-      if (played) body += `<p class="story-feedback${played === 'solved' ? ' yes' : ''}">${played === 'solved' ? (micro ? 'You did it! ⭐ ' : 'Solved. ') + esc(item.opener.why ?? '') : 'No problem. Let’s learn how it works.'}</p>`;
-      else body += `<div class="play-help">${hintButton(item)}<button type="button" class="textbtn play-skip" data-action="skip-opener" hidden>Skip for now</button></div>`;
-    } else switch (section) {
-      case 'play': title = lesson.title; body = `<p>${esc(item.hook)}</p>${renderVisual(item.visual)}`; break;
-      case 'idea': title = item.title; body = `<div class="idea-art">${ideaArt(item)}</div>`; break;
+    switch (section) {
       case 'goal': title = 'By the end you can…'; body = list(item) + `<p class="muted">About ${lesson.estimatedMinutes} minutes</p>`; break;
       case 'words': title = 'Key words'; body = `<dl>${item.map(d => `<dt>${esc(d.term)}</dt><dd>${esc(d.meaning)}</dd>`).join('')}</dl>`; break;
       case 'concept':
@@ -306,38 +257,24 @@ export function mountStory(node, lesson, session, { person, dialogue, profile, a
       case 'test': title = item.q; body = questionBody(item, done, value); break;
       case 'summary':
         title = micro ? `You got ${score()} of ${graded.length} stars!` : `You scored ${score()} / ${graded.length}`;
-        body = (micro || mode === 'play' ? `<div class="star-row" aria-hidden="true">${graded.map((_, i) => `<i class="${i < score() ? 'on' : ''}" style="--i:${i}"></i>`).join('')}</div>` : '')
-          + (mode === 'play' ? '' : list(item.takeaways)) + formula(item.formula)
-          + (mode === 'play' ? `<p class="muted class-next">${micro ? 'Want to know more? Your class is waiting in Practise.' : 'The full class for this lesson is ready in Practise.'}</p>` : '');
-        break;
-      case 'sandbox':
-        title = micro ? `Play: ${item.title}` : 'Sandbox';
-        body = micro ? `<p>${esc(item.body ?? 'Try it yourself in the playground.')}</p><button class="btn" data-action="open-playground">Open ${esc(item.title)}</button>` : '<button class="btn" disabled>Coming soon</button>';
+        body = (micro ? `<div class="star-row" aria-hidden="true">${graded.map((_, i) => `<i class="${i < score() ? 'on' : ''}" style="--i:${i}"></i>`).join('')}</div>` : '')
+          + list(item.takeaways) + formula(item.formula);
         break;
     }
-    const tag = item.opener ? label('play') || 'Play first' : balanceMode ? (balanceMode === 'challenge' ? 'Challenge' : 'Playground')
-      : section === 'examples' && !micro ? ({ problem: 'Worked problem', 'real-world': 'Real world', activity: 'Optional activity' })[item.kind] ?? label(section)
+    const tag = section === 'examples' && !micro ? ({ problem: 'Worked problem', 'real-world': 'Real world', activity: 'Optional activity' })[item.kind] ?? label(section)
       : label(section);
     page.innerHTML = `<span class="tag-label">${tag}${count > 1 ? ' · ' + (index + 1) + ' of ' + count : ''}</span><h2 tabindex="-1">${esc(title)}</h2>${body}`;
     page.dataset.section = section;
     const graph = page.querySelector('canvas');
     if (graph) drawGraph(graph);
     guide();
-    node.querySelector('[data-position]').textContent = micro ? `${session.position + 1} of ${session.cards.length}` : `${balanceMode ? tag : label(section)} · ${session.position + 1} of ${session.cards.length}`;
+    node.querySelector('[data-position]').textContent = micro ? `${session.position + 1} of ${session.cards.length}` : `${label(section)} · ${session.position + 1} of ${session.cards.length}`;
     const widths = fills(current(), used);
     node.querySelectorAll('.bars b').forEach((b, i) => { b.style.transform = `scaleX(${widths[i]})`; });
     node.querySelector('[data-action=back]').disabled = session.position === 0;
     next.textContent = session.position === session.cards.length - 1 ? 'Finish' : 'Next';
-    const updateNext = () => next.setAttribute('aria-disabled', String(forwardLocked(session, current())));
-    updateNext();
-    if (balanceMode) {
-      bindBalanceWorkshop(page.querySelector('[data-balance-workshop]'), session.balance[balanceMode], {
-        challenge: balanceMode === 'challenge',
-        onProgress: updateNext,
-      });
-    }
+    next.setAttribute('aria-disabled', String(forwardLocked(session, current())));
     if (section === 'test' && !done && item.type === 'order') bindOrder(item);
-    if (item.opener) bindOpener(item);
     if (section === 'test' && item.type === 'play') {
       const control = mountPlay(page.querySelector('[data-play]'), item.play, {
         graded: true, locked: done, start: done ? value : session.drafts.get(item.id),
@@ -385,30 +322,22 @@ export function mountStory(node, lesson, session, { person, dialogue, profile, a
     const shown = rungs(item);
     // The newest help wins: a hint asked for after a miss replaces the guiding question about that miss.
     const missed = !done && session.missed.has(item.id) && shown <= (session.nudgedAt.get(item.id) ?? 0);
-    const played = item.opener && session.played.get(item.id);
     let line, pose;
-    if (target && !done && !played && missed) {
+    if (target && !done && missed) {
       line = nudgeFor(item, session.missed.get(item.id), { misplaced: misplaced(item, session.missed.get(item.id)) });
       pose = 'thinking';
-    } else if (target && !done && !played && shown) {
+    } else if (target && !done && shown) {
       line = hintLadder(target)[shown - 1];
       pose = 'thinking';
     } else {
       const lines = micro
-        ? { play: 'Let’s go!', idea: 'Here’s the big idea.', concept: 'Here’s the big idea.', examples: 'Watch how I do it.',
-          test: done ? 'Nice work. On to the next one!' : 'You can do this!', summary: 'Look at all those stars!', sandbox: 'Let’s play!' }
-        : { play: 'Let’s start with a puzzle.', idea: 'Hold on to this one idea.', goal: 'Keep these targets in mind.', words: 'Try saying each term out loud.',
+        ? { concept: 'Here’s the big idea.', examples: 'Watch how I do it.', test: done ? 'Nice work. On to the next one!' : 'You can do this!', summary: 'Look at all those stars!' }
+        : { goal: 'Keep these targets in mind.', words: 'Try saying each term out loud.',
           concept: 'Picture what happens at each step.', examples: 'Follow the example one step at a time.',
-          test: done ? 'Compare your reasoning with the explanation.' : 'Take a moment to think it through.',
-          summary: mode === 'play' ? 'Ready for the full class?' : 'Which idea will you remember tomorrow?', sandbox: 'Finish here to save your result.' };
-      line = item.balanceMode === 'challenge' ? 'Try a move on both sides once the beam is level.'
-        : item.balanceMode === 'play' ? 'Try changing one pan first. What do you notice?'
-        : item.opener ? (played === 'solved' ? item.opener.bridge ?? 'You did it! Now let’s see why it works.' : item.opener.tutorLine ?? item.tutorLine ?? 'Drag the pieces to solve it!')
-        : section === 'test' && done && micro ? (right || value === 'solved' ? 'Brilliant!' : 'That’s OK. Mistakes help us learn.')
-        : item.tutorLine ?? lines[section];
-      pose = item.opener ? (played === 'solved' ? 'celebrating' : 'pointing-down')
-        : section === 'test' ? (done ? (right || value === 'solved' || item.type === 'explain' ? 'celebrating' : 'oops') : 'thinking')
-        : section === 'play' ? 'greeting' : ['summary', 'sandbox'].includes(section) ? 'celebrating' : section === 'examples' ? 'pointing-down' : 'explaining';
+          test: done ? 'Compare your reasoning with the explanation.' : 'Take a moment to think it through.', summary: 'Which idea will you remember tomorrow?' };
+      line = section === 'test' && done && micro ? (right || value === 'solved' ? 'Brilliant!' : 'That’s OK. Mistakes help us learn.') : item.tutorLine ?? lines[section];
+      pose = section === 'test' ? (done ? (right || value === 'solved' || item.type === 'explain' ? 'celebrating' : 'oops') : 'thinking')
+        : section === 'summary' ? 'celebrating' : section === 'examples' ? 'pointing-down' : 'explaining';
     }
     node.querySelector('[data-guide]').innerHTML = dialogue(person, pose, person.name, `<p>${esc(line)}</p>`);
   }
@@ -428,46 +357,6 @@ export function mountStory(node, lesson, session, { person, dialogue, profile, a
     announcement.textContent = `${person.name}: ${line}`;
     sfx('pick');
     page.querySelector('[data-action=hint]')?.focus({ preventScroll: true });
-  }
-
-  function bindOpener(item) {
-    const id = item.id;
-    const solvedNow = () => {
-      if (session.played.has(id)) return;
-      session.played.set(id, 'solved');
-      next.setAttribute('aria-disabled', 'false');
-      next.classList.add('ready');
-      // Let the confetti and jingle play, then show the explanation.
-      setTimeout(() => { if (current().item === item) { render(false); next.classList.add('ready'); } }, 1200);
-    };
-    let misses = 0, timer = 0;
-    const skip = page.querySelector('[data-action=skip-opener]');
-    const offerSkip = () => { if (skip) skip.hidden = false; };
-    if (item.opener.kind === 'balance') {
-      cleanupCard = playground?.(page.querySelector('[data-playground]'), { challenge: item.opener.challenge }, (_, layout) => {
-        layouts.set(id, layout);
-        solvedNow();
-      }, layouts.get(id));
-    } else {
-      const done = session.played.has(id);
-      const control = mountPlay(page.querySelector('[data-play]'), item.opener, {
-        locked: done, start: session.plays.get(id),
-        onChange: state => session.plays.set(id, state),
-        onSolved: solvedNow,
-        // Stuck? The tutor asks a guiding question first; Skip appears after a few more tries.
-        onMiss: () => {
-          misses++;
-          if (misses === 2 && !rungs(item)) showHint();
-          if (misses >= 4) offerSkip();
-        },
-      });
-      cleanupCard = () => control.destroy();
-    }
-    if (!session.played.has(id)) {
-      timer = setTimeout(offerSkip, 30000);
-      const stop = cleanupCard;
-      cleanupCard = () => { clearTimeout(timer); stop?.(); };
-    }
   }
 
   function submitAnswer(item, value) {
@@ -528,9 +417,7 @@ export function mountStory(node, lesson, session, { person, dialogue, profile, a
     const result = move(session, direction);
     if (result === 'locked') {
       const { item } = current();
-      status.textContent = item.balanceMode === 'challenge' ? 'Isolate the crate while keeping the beam level.'
-        : item.opener ? 'Finish the activity first. Stuck? Tap Need a hint?'
-        : { mcq: 'Pick an answer to continue.', number: 'Type your answer and tap ✓.', order: 'Put them in order, then tap Check.', play: 'Move the pieces, then tap Check.', playground: 'Solve it, or tap Skip for now.' }[item.type] ?? 'Submit your explanation to continue.';
+      status.textContent = { mcq: 'Pick an answer to continue.', number: 'Type your answer and tap ✓.', order: 'Put them in order, then tap Check.', play: 'Move the pieces, then tap Check.', playground: 'Solve it, or tap Skip for now.' }[item.type] ?? 'Submit your explanation to continue.';
       return;
     }
     stopMic();
@@ -550,7 +437,6 @@ export function mountStory(node, lesson, session, { person, dialogue, profile, a
     session.drafts.set(current().item.id, e.target.value);
   };
   node.onclick = e => {
-    if (e.target.closest('[data-balance-workshop]')) return;
     const target = e.target.closest('button');
     const item = current().item;
     if (!target) {
@@ -580,7 +466,6 @@ export function mountStory(node, lesson, session, { person, dialogue, profile, a
         if (!checkPlay(item.play, state).progress && !(item.play.kind === 'hop' || item.play.kind === 'track')) { status.textContent = 'Drag the pieces first, then tap Check.'; break; }
         submitAnswer(item, state); break;
       }
-      case 'skip-opener': session.played.set(item.id, 'skipped'); render(false); break;
       case 'sound': {
         const on = toggleSound?.();
         target.setAttribute('aria-pressed', String(on));
@@ -589,7 +474,6 @@ export function mountStory(node, lesson, session, { person, dialogue, profile, a
         break;
       }
       case 'skip-play': session.answers.set(item.id, 'skipped'); render(false); break;
-      case 'open-playground': activity(item.id); break;
       case 'speak': listen(); break;
       case 'submit': {
         const send = async () => {
@@ -605,7 +489,7 @@ export function mountStory(node, lesson, session, { person, dialogue, profile, a
     }
   };
   function key(e) {
-    if (e.target.closest('textarea,input,select,[contenteditable=true],[data-balance-workshop]') || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target.closest('textarea,input,select,[contenteditable=true],[data-play] [role=spinbutton]') || e.altKey || e.ctrlKey || e.metaKey) return;
     if (['ArrowLeft', 'ArrowRight'].includes(e.key)) { e.preventDefault(); go(e.key === 'ArrowRight' ? 1 : -1); return; }
     if (current().item.type === 'number') {
       if (/^\d$/.test(e.key)) { e.preventDefault(); typeDigit(e.key); }

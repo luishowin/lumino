@@ -1,20 +1,21 @@
 import { mountOnboarding } from './lumino-app/onboarding.mjs?v=86';
-import { adventureMarkup, mountAdventure } from './adventure/game.mjs?v=81';
-import { mountStory, storySession } from './lumino-app/story-lesson.mjs?v=105';
-import { LESSONS, RIVALS, TROPHIES, TUTORS } from './lumino-app/content.mjs?v=78';
+import { adventureMarkup, mountAdventure } from './adventure/game.mjs?v=106';
+import { mountStory, storySession } from './lumino-app/story-lesson.mjs?v=106';
+import { bookSession, mountBook } from './lumino-app/book/book.mjs?v=106';
+import { LESSONS, RIVALS, TROPHIES, TUTORS } from './lumino-app/content.mjs?v=106';
 import { SUBJECTS, levelsFor, subjectById, topicById } from './lumino-app/curriculum.mjs?v=85';
 import { hydrate, spr, uiIcon } from './lumino-app/pixel-art.mjs?v=81';
-import { AVATARS, NAME_LIMIT, boostRemaining, clearProgress, completeClass, completeLesson, currentStreak, freshProgress, loadProgress, localDay, recordAnswer, saveProgress, startDailyBoost, weakSkills } from './lumino-app/progress.mjs?v=105';
-import { displayName, escapeHTML, mountProfile } from './lumino-app/profile.mjs?v=89';
+import { AVATARS, NAME_LIMIT, boostRemaining, clearProgress, completeClass, completeLesson, currentStreak, freshProgress, loadProgress, localDay, recordAnswer, saveBook, saveProgress, startDailyBoost, weakSkills } from './lumino-app/progress.mjs?v=106';
+import { displayName, escapeHTML, mountProfile } from './lumino-app/profile.mjs?v=106';
 import { bindWorkshop, workshopMarkup } from './lumino-app/cart-workshop.mjs?v=34';
-import { drawDistanceGraph, getPracticeSession, MOTION_SKILLS } from './lumino-app/physics-motion.mjs?v=59';
-import { CART_ID, PLAYGROUNDS, centerCurrentLesson, currentLesson, drawRoadmap, mapMarkup, roadmapBands } from './lumino-app/roadmap.mjs?v=102';
-import { bindPractiseHome, bindSession, clearSessions, loadSessions, newSession, practiseHomeMarkup, saveSessions, sessionMarkup, sessionTitle, suggestionsFor } from './lumino-app/practise.mjs?v=105';
-import { createMockTutor } from './lumino-app/tutor-client.mjs?v=105';
+import { drawDistanceGraph, getPracticeSession, MOTION_SKILLS } from './lumino-app/physics-motion.mjs?v=106';
+import { CART_ID, PLAYGROUNDS, centerCurrentLesson, currentLesson, drawRoadmap, mapMarkup, roadmapBands } from './lumino-app/roadmap.mjs?v=106';
+import { bindPractiseHome, bindSession, clearSessions, loadSessions, newSession, practiseHomeMarkup, saveSessions, sessionMarkup, sessionTitle, suggestionsFor } from './lumino-app/practise.mjs?v=106';
+import { createMockTutor } from './lumino-app/tutor-client.mjs?v=106';
 import { tutorPose } from './lumino-app/tutor-poses.mjs?v=69';
-import { mountNumberBalance } from './lumino-app/playground/number-balance.mjs?v=89';
+import { mountNumberBalance } from './lumino-app/playground/number-balance.mjs?v=106';
 import { jingle, setSound, sfx } from './lumino-app/sound.mjs?v=89';
-import { confetti } from './lumino-app/play/play.mjs?v=105';
+import { confetti } from './lumino-app/play/play.mjs?v=106';
 import { byId } from './lumino-app/lessons/index.mjs';
 
 const stage = document.querySelector('#stage');
@@ -488,7 +489,7 @@ function openTrail(id, { onBack = () => home('learn'), onWorkshop } = {}) {
   dispose = mountAdventure(page, id, { onBack, onWorkshop, reducedMotion: reduceMotion() });
 }
 
-// Learn plays a lesson ('play'); Practise teaches its class ('class') or reviews its questions ('review').
+// Learn opens a lesson's activity book ('play'); Practise teaches its class ('class') or reviews its questions ('review').
 function lesson(sid, options = {}) {
   const { fromOffer, welcomeReward, mode = 'play', returnTab = mode === 'play' ? 'learn' : 'practise' } = options;
   const practice = options.practice ?? mode === 'review';
@@ -500,12 +501,14 @@ function lesson(sid, options = {}) {
     if (startDailyBoost(state)) persist();
     multiplier = boostRemaining(state) ? 2 : 1;
   }
-  const session = storySession(content, { mode, questions: options.questions });
-  if (options.at) session.position = Math.min(options.at, session.cards.length - 1);
+  const book = mode === 'play';
+  const session = book ? bookSession(content, state.books[content.id]) : storySession(content, { mode, questions: options.questions });
+  if (book && options.view) Object.assign(session, { view: options.view, step: options.step ?? session.step });
+  if (!book && options.at) session.position = Math.min(options.at, session.cards.length - 1);
   let finished = false;
   function show() {
-    const node = mount('<section class="screen lesson-story" aria-label="Lesson"></section>');
-    dispose = mountStory(node, content, session, {
+    const node = mount(`<section class="screen lesson-story${book ? ' book-screen' : ''}" aria-label="${book ? 'Activity book' : 'Class'}"></section>`);
+    dispose = (book ? mountBook : mountStory)(node, content, session, {
       person: tutor(), dialogue: tutorDialogue, profile: state.profile, drawGraph: drawDistanceGraph,
       toggleSound() {
         const on = !state.profile.sfx;
@@ -523,10 +526,17 @@ function lesson(sid, options = {}) {
         else openTrail(id, { onBack: show, onWorkshop: show });
       },
       answer(question, givenAnswer, right) {
+        // Book pages practise the skill their lesson teaches.
+        const skill = question.skillId ?? content.quiz[0]?.skillId ?? content.topicId;
         recordAnswer(state, {
           questionId: question.id, subject: sid, topicId: content.topicId ?? subject.starterTopic,
-          subtopicId: question.skillId, skillTag: question.skillId, givenAnswer, right,
+          subtopicId: skill, skillTag: skill, givenAnswer, right,
         });
+        persist();
+      },
+      save(saved) {
+        const pages = Object.values(saved.pages).filter(how => how === 'solved').length;
+        saveBook(state, content.id, saved, { correct: pages + (saved.final ? 1 : 0), questionCount: session.book.pages.length + (session.book.final ? 1 : 0) });
         persist();
       },
       finish(correct, questionCount) {
@@ -545,7 +555,7 @@ function lesson(sid, options = {}) {
         persist();
         // After playing a lesson on Learn, its class in Practise is the natural next step.
         const next = mode === 'play' && !practice && byId.has(content.id) ? () => openClass(subject, content) : null;
-        results({ ...result, questionCount, returnTab, season, title: content.title, kind: practice ? 'practice' : 'lesson', next });
+        results({ ...result, questionCount, returnTab, season, title: content.title, kind: practice ? 'practice' : book ? 'book' : 'lesson', next });
       },
     });
   }
@@ -619,11 +629,11 @@ function results({ correct, gain, firstEver, claimed, questionCount, returnTab, 
   };
   story([
     { duration: 6000, onShow: celebrate, html: `<div class="results-hero">
-        <p class="results-kicker">${{ class: 'Class complete', practice: 'Practice complete', lesson: 'Lesson complete' }[kind]} <span aria-hidden="true">✓</span></p>
+        <p class="results-kicker">${{ class: 'Class complete', practice: 'Practice complete', lesson: 'Lesson complete', book: 'Book complete' }[kind]} <span aria-hidden="true">✓</span></p>
         <h2 class="results-title">${escapeHTML(title ?? cheer)}</h2>
         <div class="stars results-stars" style="--earned:${earned}" role="img" aria-label="${earned} of 3 stars">${stars}</div>
         <p class="results-cheer">${cheer}</p>
-        <p class="results-line"><b data-count="${gain}" data-prefix="+">+${gain}</b> stars <span aria-hidden="true">·</span> ${correct} of ${questionCount} right</p>
+        <p class="results-line"><b data-count="${gain}" data-prefix="+">+${gain}</b> stars <span aria-hidden="true">·</span> ${correct} of ${questionCount} ${kind === 'book' ? 'puzzles' : 'right'}</p>
         ${claimed ? '<p class="results-note">+ a streak shield!</p>' : ''}</div>` },
     { duration: 5000, onShow: () => sfx('node'), html: `<div class="results-hero">${spr('flame', 9, '', 'results-flame')}
         <h2 class="results-title"><span data-count="${streak}">${streak}</span>-day streak</h2>${weekRow()}</div>` },
@@ -1183,6 +1193,8 @@ if (swarm !== null) {
   window.__lumino = {
     home, welcome, lesson, results, chooseGoal, launchWorkshop, openPlayground, byId, classIntro,
     openClass: (id, options) => openClass(subjectById(byId.get(id).subject), byId.get(id), options),
+    // `saved` sets what the learner has already done in the book.
+    book(id, { saved, ...options } = {}) { if (saved) state.books[id] = saved; lesson(byId.get(id).subject, { content: byId.get(id), ...options }); },
     subject(id) { state.subject = id; },
     chat: (id, text) => practiseSession(subjectById(id), { text }),
     topics: id => chooseTopic(subjectById(id), 'learn'),

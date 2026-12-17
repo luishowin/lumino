@@ -1,6 +1,6 @@
 import { levelsFor, topicById } from './curriculum.mjs?v=85';
 import { byId, starters } from './lessons/index.mjs';
-import { MOTION_SKILLS } from './physics-motion.mjs?v=59';
+import { MOTION_SKILLS } from './physics-motion.mjs?v=106';
 
 export const CART_ID = 'cart-workshop';
 const game = (id, title) => ({ type: 'game', id, title });

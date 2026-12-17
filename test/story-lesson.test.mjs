@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { checkCatalogue, validateLessons } from '../scripts/check-lessons.mjs';
 import { starters, stories } from '../lumino-app/lessons/index.mjs';
-import { GRADED, classQuestions, fills, isCorrect, move, quickCheck, storySession, submit } from '../lumino-app/story-lesson.mjs';
+import { GRADED, classQuestions, fills, isCorrect, move, storySession, submit } from '../lumino-app/story-lesson.mjs';
+import { bookOf } from '../lumino-app/book/book.mjs';
 import { completeLesson, freshProgress, loadProgress, PROGRESS_KEY, recordAnswer, weakSkills } from '../lumino-app/progress.mjs';
 
 test('all story files, sections and offline entries agree', checkCatalogue);
@@ -30,32 +31,18 @@ test('invalid micro lessons fail validation', () => {
     assert.throws(() => validateLessons([lesson]));
   }
 });
-test('Learn plays a lesson hands-on; its class in Practise holds the structured material', () => {
+test('a class in Practise holds all the structured material', () => {
   for (const l of stories) {
-    const play = storySession(l);
-    const lesson = storySession(l, { mode: 'class' });
-    assert.deepEqual(play.used.filter(id => ['goal', 'words', 'concept', 'examples'].includes(id)), [], l.id + ' Learn has no formal sections');
-    assert.ok(play.cards.filter(card => card.section === 'idea').length <= 1, l.id + ' one big idea at most');
-    assert.ok(play.cards.filter(card => card.section === 'test').every(card => ['play', 'playground'].includes(card.item.type) || card.item === quickCheck(l)),
-      l.id + ' Learn asks only hands-on questions and one quick check');
-    assert.ok(!lesson.cards.some(card => card.item.opener || card.item.balanceMode), l.id + ' the class has no play opener');
-    assert.ok(lesson.cards.filter(card => card.section === 'concept').length === l.concept.length, l.id + ' the class teaches every concept');
+    const lesson = storySession(l);
+    assert.equal(lesson.mode, 'class');
+    assert.equal(lesson.cards.filter(card => card.section === 'concept').length, l.concept.length, l.id + ' the class teaches every concept');
+    assert.equal(lesson.cards.filter(card => card.section === 'examples').length, l.examples?.length ?? 0, l.id + ' the class shows every example');
     assert.ok(lesson.cards.some(card => card.section === 'test' && GRADED.has(card.item.type)), l.id + ' the class asks graded questions');
     if (l.kind === 'micro') assert.ok(!lesson.used.includes('goal') && !lesson.used.includes('words'), l.id + ' micro classes skip goals and key words');
     else assert.deepEqual(lesson.used.slice(0, 2), ['goal', 'words']);
-    // Nobody meets the same question twice when there are enough to go round.
-    const learnIds = new Set(play.cards.map(card => card.item.id));
-    const shared = lesson.cards.filter(card => card.section === 'test' && learnIds.has(card.item.id));
-    if (classQuestions(l).length < l.quiz.filter(q => !['play', 'playground'].includes(q.type)).length) assert.equal(shared.length, 0, l.id);
-  }
-});
-test('Learn shows at most a quarter of a lesson’s teaching text', () => {
-  const words = value => JSON.stringify(value ?? '').split(/\s+/).filter(Boolean).length;
-  for (const l of stories) {
-    const teaching = words([l.goal, l.definitions, l.concept, l.examples, l.summary]);
-    const idea = l.concept[0];
-    const shown = words([idea.title, idea.tutorLine, l.summary.formula]);
-    assert.ok(shown <= teaching * .25, `${l.id}: ${shown} of ${teaching} words on Learn`);
+    // Every question is asked somewhere: in the class, or as a page of the lesson's book in Learn.
+    const asked = new Set([...classQuestions(l).map(q => q.id), ...bookOf(l).pages.map(page => page.id)]);
+    assert.ok(l.quiz.every(q => asked.has(q.id)), l.id + ' no question is lost');
   }
 });
 test('review mode asks the chosen questions, then the summary', () => {
@@ -79,30 +66,19 @@ test('number, order and choice answers are marked correctly', () => {
   assert.equal(isCorrect(share, { zones: { g0: [0, 1, 2], g1: [3] } }), false);
   assert.equal(isCorrect(share, undefined), false);
 });
-test('every lesson opens with play before the teaching', () => {
-  for (const l of stories) {
-    const first = storySession(l).cards[0].item;
-    assert.ok(first.opener || first.balanceMode, l.id + ' starts with a play activity');
-  }
-});
 test('section bars and quiz locks follow the card; revisits retain answers', () => {
-  for (const mode of ['play', 'class']) {
+  for (const mode of ['class', 'review']) {
     const session = storySession(starters.chemistry, { mode });
     for (const [i, card] of session.cards.entries()) {
       assert.equal(session.position, i);
       const at = session.used.indexOf(card.section);
       assert.deepEqual(fills(card, session.used), session.used.map((_, j) => j < at ? 1 : j > at ? 0 : (card.index + 1) / card.count));
-      if (card.item.opener) {
-        assert.equal(i, 0, 'the play activity comes first');
-        assert.equal(move(session, 1), 'locked');
-        session.played.set(card.item.id, 'solved');
-      }
       if (card.section === 'test') {
         assert.equal(move(session, 1), 'locked');
         const value = card.item.type === 'explain' ? 'My explanation' : 0;
         session.answers.set(card.item.id, value);
-        move(session, -1);
-        move(session, 1);
+        // The first card has nothing before it to go back to.
+        if (i) { move(session, -1); move(session, 1); }
         assert.equal(session.answers.get(card.item.id), value);
       }
       assert.equal(move(session, 1), i === session.cards.length - 1 ? 'finished' : 'moved');

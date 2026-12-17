@@ -1,7 +1,7 @@
-import { TROPHIES } from './content.mjs?v=78';
+import { TROPHIES } from './content.mjs?v=106';
 import { LEVELS, SUBJECTS, subjectById, topicById } from './curriculum.mjs?v=85';
 import { byId, starters, stories } from './lessons/index.mjs';
-import { MOTION_LESSONS, PHYSICS_STARTER } from './physics-motion.mjs?v=59';
+import { MOTION_LESSONS, PHYSICS_STARTER } from './physics-motion.mjs?v=106';
 
 export const PROGRESS_KEY = 'lumino.app.v4';
 const ROADMAP_KEY = 'lumino.app.v3';
@@ -85,7 +85,7 @@ export function freshProgress() {
     tutor: null, subject: null, plans: {}, completed: [], previous: [],
     onboarded: false, xp: 0, streak: 0, bestStreak: 0, lastDay: null,
     days: [], recharges: 0, rechargeGiven: false, commit: null,
-    roadmapStarts: {}, lessonResults: {}, classResults: {}, gameResults: {}, playgrounds: {}, answerHistory: [], practiceSerial: 0,
+    roadmapStarts: {}, lessonResults: {}, books: {}, classResults: {}, gameResults: {}, playgrounds: {}, answerHistory: [], practiceSerial: 0,
     boostDay: null, boostUntil: 0,
     profile: normalizeProfile(),
   };
@@ -152,6 +152,13 @@ function normalize(saved, readPlan = validPlan) {
     if (result.best != null) {
       state.lessonResults[lessonId].bestOf = count(result.bestOf) || (lessonId.startsWith('physics-') ? 6 : 2);
     }
+  }
+  for (const [lessonId, book] of Object.entries(saved.books ?? {})) {
+    if (!id(lessonId) || !book || typeof book !== 'object') continue;
+    state.books[lessonId] = {
+      pages: Object.fromEntries(Object.entries(book.pages ?? {}).filter(([page, how]) => id(page) && ['solved', 'shown'].includes(how))),
+      step: count(book.step), final: book.final === true,
+    };
   }
   for (const [lessonId, result] of Object.entries(saved.classResults ?? {})) {
     if (!id(lessonId) || !count(result?.of) || count(result.best) > count(result.of)) continue;
@@ -341,6 +348,18 @@ export function completeLesson(state, sid, correct, welcomeOffer, today = localD
   if (!state.onboarded) state.profile.since ??= today;
   state.onboarded = true;
   return { firstEver, before, gain, correct, claimed };
+}
+
+/**
+ * An activity book's pages, saved after every solved one. Pages solved after the lesson was finished
+ * still raise its best score; they never take stars away.
+ */
+export function saveBook(state, lessonId, { pages, step, final }, { correct, questionCount }) {
+  state.books[lessonId] = { pages: { ...pages }, step, final };
+  const result = state.lessonResults[lessonId];
+  if (final && result && (result.best == null || correct / questionCount > result.best / result.bestOf)) {
+    Object.assign(result, { best: correct, bestOf: questionCount });
+  }
 }
 
 // A day with any finished lesson or class keeps the streak going.

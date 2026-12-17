@@ -1,7 +1,7 @@
 // Small, declarative maths pictures for lessons. Each returns accessible HTML/SVG.
 // Lessons describe a picture as data, e.g. { kind: 'blocks', hundreds: 2, tens: 4, ones: 3 }.
 
-import { obj, OBJECTS } from './objects.mjs?v=105';
+import { obj, objIn, OBJECTS } from './objects.mjs?v=106';
 import { renderScene } from './scenes.mjs?v=105';
 
 // Older lesson data says icon: 'star'; everyday fruit reads better for counting, so unknown names become oranges.
@@ -43,9 +43,9 @@ function numberline({ from = 0, to = 10, step = 1, jumps = [], mark, labelEvery 
       `<text class="jump-label" x="${mid}" y="${46 - h * .75 - 4}">${b > a ? '+' : '−'}${+Math.abs(b - a).toFixed(2)}</text>`;
   }).join('');
   // A frog sits on the start, with lily pads where each jump lands.
-  const pads = jumps.map(([, b]) => `<use href="#o-lilypad" class="pad" x="${x(b) - 11}" y="35" width="22" height="22"/>`).join('');
+  const pads = jumps.map(([, b]) => objIn('lilypad', x(b) - 11, 35, 22, 22, 'pad')).join('');
   const start = mark ?? jumps[0]?.[0];
-  const dot = start === undefined ? '' : `<use href="#o-lilypad" class="pad" x="${x(start) - 11}" y="35" width="22" height="22"/><use href="#o-frog" class="frog" x="${x(start) - 12}" y="18" width="24" height="24"/>`;
+  const dot = start === undefined ? '' : objIn('lilypad', x(start) - 11, 35, 22, 22, 'pad') + objIn('frog', x(start) - 12, 18, 24, 24, 'frog');
   const label = `Number line from ${from} to ${to}${jumps.length ? ', jumps ' + jumps.map(([a, b]) => `from ${a} to ${b}`).join(', ') : ''}`;
   return `<svg class="vis vis-numberline" viewBox="0 -6 ${width} 86" role="img" aria-label="${label}">
     <line class="axis" x1="${pad - 6}" y1="46" x2="${width - pad + 6}" y2="46"/>${ticks.join('')}${pads}${arcs}${dot}</svg>`;

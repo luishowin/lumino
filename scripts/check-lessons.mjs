@@ -7,7 +7,8 @@ import { VISUAL_KINDS } from '../lumino-app/visuals.mjs';
 import { PLAYGROUNDS } from '../lumino-app/roadmap.mjs';
 import { MOTION_SKILLS } from '../lumino-app/physics-motion.mjs';
 import { trails } from '../adventure/levels.mjs';
-import { PLAY_KINDS, check as checkPlay, isSlider, snap, solution, tokens } from '../lumino-app/play/rules.mjs';
+import { PLAY_KINDS, check as checkPlay, describe, initial, isGame, isSlider, snap, solution, tokens } from '../lumino-app/play/rules.mjs';
+import { GAMES } from '../lumino-app/play/games/registry.mjs';
 import { OBJECTS } from '../lumino-app/objects.mjs';
 import { RUNGS, givesAway } from '../lumino-app/socratic.mjs';
 import { SCENES } from '../lumino-app/scenes.mjs';
@@ -27,8 +28,10 @@ export function validatePlay(spec, check, where, opener = false) {
     check(stable(spec.challenge?.id) && Array.isArray(spec.challenge.left) && Array.isArray(spec.challenge.tray), 'balance challenge on ' + where);
     return;
   }
+  if (spec.kind === 'workshop') return;
+  if (isGame(spec)) { validateGame(spec, check, where); return; }
   const names = [spec.obj, spec.container, ...(spec.result ?? []), spec.center, spec.centerDone,
-    ...(spec.items ?? []).map(i => i?.obj), ...(spec.fixed ?? []).map(f => f.obj), ...(spec.bins ?? []).map(b => b.obj), ...(spec.pieces ?? []).map(p => p.obj)];
+    ...(spec.items ?? []).map(i => i?.obj), ...(spec.fixed ?? []).map(f => f.obj), ...(spec.bins ?? []).map(b => b.obj), ...(Array.isArray(spec.pieces) ? spec.pieces : []).map(p => p.obj)];
   check(names.every(objOk), 'unknown object on ' + where);
   if (isSlider(spec)) {
     const lo = spec.from ?? 0, hi = spec.to ?? spec.length;
@@ -49,6 +52,64 @@ export function validatePlay(spec, check, where, opener = false) {
   }
   if (spec.kind === 'share') check(spec.groups >= 2 && spec.count % spec.groups === 0, 'share must divide evenly on ' + where);
   check(checkPlay(spec, solution(spec)).solved, 'play cannot be solved on ' + where);
+}
+
+// ---------- games ----------
+/** The value of a label such as “36 + 20”, “3 × 5”, “½ of 8” or “56”; null when it is not a sum. */
+export function worth(label) {
+  if (typeof label === 'number') return label;
+  if (typeof label !== 'string') return Array.isArray(label?.groups) ? label.groups.reduce((a, b) => a + b, 0) : null;
+  const fraction = label.match(/^([½¼¾]) of (\d+)$/);
+  if (fraction) return { '½': .5, '¼': .25, '¾': .75 }[fraction[1]] * fraction[2];
+  if (!/^\d+( [+−×÷] \d+)*$/.test(label)) return null;
+  const [first, ...rest] = label.split(' ');
+  let total = Number(first);
+  for (let i = 0; i < rest.length; i += 2) {
+    const n = Number(rest[i + 1]);
+    total = { '+': total + n, '−': total - n, '×': total * n, '÷': total / n }[rest[i]];
+  }
+  return total;
+}
+const picturesIn = value => [...JSON.stringify(value).matchAll(/"(?:obj|art|container|rider)":"([^"]+)"/g)].map(match => match[1]);
+
+/** A game must be well formed, not start solved, have a working solution, and every sum on it must be true. */
+export function validateGame(spec, check, where) {
+  check(picturesIn(spec).every(objOk), 'unknown object on ' + where);
+  GAMES[spec.kind].rules.validate(spec, (ok, message) => check(ok, `${message} on ${where}`));
+  check(!checkPlay(spec, initial(spec)).solved, 'puzzle starts solved on ' + where);
+  check(checkPlay(spec, solution(spec)).solved, 'puzzle cannot be solved on ' + where);
+  const same = (a, b) => worth(a) === null || worth(b) === null || worth(a) === worth(b);
+  if (spec.kind === 'match') check(spec.pairs.every(pair => pair.every(side => same(side, pair.at(-1)))), 'a pair that is not equal on ' + where);
+  if (spec.kind === 'chain') check(spec.tiles.slice(1).every((tile, i) => same(spec.tiles[i][1], tile[0])), 'dominoes that do not match on ' + where);
+  if (spec.kind === 'spot') for (const item of spec.items) {
+    const truth = side => { const [a, b] = side.split(' = ').map(worth); return a === b; };
+    if (typeof item.show === 'string' && item.show.includes(' = ')) check(truth(item.show) === !item.fix && (!item.fixShow || truth(item.fixShow)), `“${item.show}” is marked wrongly on ${where}`);
+  }
+}
+
+const COUNT_WORDS = 20;
+const wordCount = value => value.trim().split(/\s+/).length;
+/** An activity book: six puzzle pages that spell a word, and a final challenge of two or three joined games. */
+export function validateBook(lesson, check, pageIds = new Set()) {
+  const { book } = lesson;
+  check(/^[A-Z]{6}$/.test(book.word ?? ''), 'the book needs a six-letter word');
+  check(range(book.pages, 6, 6) && new Set(book.pages.map(page => page.play?.kind)).size >= 4, 'the book needs six pages with at least four kinds of puzzle');
+  check(range(book.final?.steps, 2, 3) && text(book.final.title) && text(book.final.why) && OBJECTS.includes(book.final.art), 'the book needs a final challenge of two or three steps');
+  for (const page of book.pages) {
+    check(stable(page.id) && !pageIds.has(page.id), 'invalid or duplicate page id ' + page.id);
+    pageIds.add(page.id);
+    check(text(page.title) && text(page.why) && OBJECTS.includes(page.art), `title, why or picture on ${page.id}`);
+  }
+  for (const [i, item] of [...book.pages, ...book.final.steps].entries()) {
+    const where = item.id ?? `final step ${i - book.pages.length + 1}`;
+    check(text(item.prompt) && wordCount(item.prompt) <= COUNT_WORDS, `${where} needs an instruction of at most ${COUNT_WORDS} words`);
+    check(range(item.hints, RUNGS, RUNGS) && item.hints.every(asks), `${where} needs ${RUNGS} hints, each a question`);
+    validatePlay(item.play, check, where);
+    if (['suspects', 'dials', 'machine'].includes(item.play.kind)) {
+      const answer = describe(item.play, solution(item.play));
+      if (/^\d{2,}$/.test(answer)) check(!item.hints.some(hint => givesAway({ type: 'number', answer: Number(answer) }, hint)), `a hint on ${where} gives the answer away`);
+    }
+  }
 }
 
 const asks = value => text(value) && value.trim().endsWith('?');
@@ -82,6 +143,7 @@ export function validateHelp(l, check) {
 export function validateLessons(lessons) {
   const lessonIds = new Set();
   const questionIds = new Set();
+  const pageIds = new Set();
   for (const l of lessons) {
     const check = (ok, message) => assert.ok(ok, l.id + ': ' + message);
     const subject = subjectById(l.subject);
@@ -89,6 +151,9 @@ export function validateLessons(lessons) {
     lessonIds.add(l.id);
     validateHelp(l, check);
     validateScenes(l, check);
+    // Maths lessons open a full activity book in Learn; the others build one from their hands-on questions.
+    check(Boolean(l.book) === (l.subject === 'math') && !(l.book && l.play), 'maths lessons need a book instead of an opener');
+    if (l.book) validateBook(l, check, pageIds);
     if (l.kind === 'micro') { validateMicro(l, subject, check, questionIds); continue; }
     const intro = l.kind === 'introduction';
     if (intro) check(topicById(subject, l.topicId) && l.estimatedMinutes >= 3 && l.estimatedMinutes <= 5, 'intro topic and length');
@@ -144,7 +209,7 @@ function validateMicro(l, subject, check, questionIds) {
   check(text(l.title) && LEVELS.some(level => level.id === l.level) && l.estimatedMinutes >= 2 && l.estimatedMinutes <= 4, 'micro metadata');
   check(text(l.intro?.hook) && text(l.intro.tutorLine) && visualOk(l.intro.visual), 'intro');
   check(l.intro.activityId == null || (l.intro.activityId === 'balance-workshop' && l.subject === 'math'), 'unknown intro activity');
-  if (l.intro.activityId == null) validatePlay(l.play, check, 'opener', true);
+  if (!l.book) validatePlay(l.play, check, 'opener', true);
   check(l.goal === undefined && l.definitions === undefined, 'micro lessons have no goal or key-word cards');
   check(range(l.concept, 1, 2) && l.concept.every(c => [c.title, c.body, c.alt, c.tutorLine].every(text) && c.alt !== c.body && visualOk(c.visual)), 'concept');
   check(range(l.examples ?? [], 0, 1) && (l.examples ?? []).every(e => text(e.title) && text(e.tutorLine) && range(e.steps, 2, 5) && visualOk(e.visual)), 'watch-me example');
@@ -176,8 +241,34 @@ function validateMicro(l, subject, check, questionIds) {
   check(l.playground === null || (PLAYGROUNDS.has(l.playground?.id) && text(l.playground.title)), 'playground');
 }
 
+/** Every module the app can load, and every stylesheet it links, must be stored for offline use at the same version. */
+export async function checkOffline() {
+  const root = new URL('../', import.meta.url);
+  const worker = await readFile(new URL('sw.js', root), 'utf8');
+  const page = await readFile(new URL('lumino-app/index.html', root), 'utf8');
+  const seen = new Set();
+  const visit = async url => {
+    const path = url.href.slice(root.href.length);
+    if (seen.has(path)) return;
+    seen.add(path);
+    assert.ok(worker.includes(`"./${path}"`), 'Missing offline file ' + path);
+    if (url.pathname.endsWith('.css')) return;
+    const code = await readFile(new URL(url.pathname, root), 'utf8');
+    for (const [, spec] of code.matchAll(/(?:from|import)\s*\(?\s*['"](\.{1,2}\/[^'"]+\.mjs(?:\?v=\d+)?)['"]/g)) await visit(new URL(spec, url));
+  };
+  for (const [, href] of page.matchAll(/(?:href|src)="([^"]+\.(?:css|js)\?v=\d+)"/g)) await visit(new URL(href, new URL('lumino-app/', root)));
+  const names = new Map();
+  for (const path of seen) {
+    const [file, version] = path.split('?v=');
+    assert.ok(!names.has(file) || names.get(file) === version, `${file} is loaded at two versions`);
+    names.set(file, version);
+  }
+  return seen.size;
+}
+
 export async function checkCatalogue() {
   validateLessons(stories);
+  await checkOffline();
   const folder = new URL('../lumino-app/lessons/', import.meta.url);
   const worker = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
   const paths = [];

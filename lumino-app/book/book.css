@@ -1,0 +1,73 @@
+/* Learn's activity book: the spread of pages, the secret word and the final challenge. Puzzles reuse the lesson card. */
+.book-screen .bars:empty{display:none}
+.book-screen[data-view=spread] .story-page{padding:clamp(.8rem,3cqi,1.4rem);color:var(--pl-ink);background:
+  linear-gradient(90deg,transparent calc(50% - 1.4rem),rgb(90 60 20 / .2) 50%,transparent calc(50% + 1.4rem)),linear-gradient(rgb(59 156 255 / .13) 1px,transparent 1px) 0 0/100% 1.7rem,#fdf6e3}
+.bk-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem}
+.book-screen .bk-head h2{color:var(--pl-ink);font-size:clamp(1.35rem,5cqi,2rem);line-height:1.1;outline:none}
+.bk-code{display:flex;gap:.3rem;list-style:none;margin:0;padding:0!important}
+.bk-code li{display:grid;place-items:center;width:2.1rem;height:2.5rem;margin:0!important;border-radius:.45rem;background:repeating-linear-gradient(45deg,#6a4bd8 0 .35rem,#7b5ce8 .35rem .7rem);color:#fff;box-shadow:0 0 0 2px var(--pl-ink),0 3px 0 2px #2c1a66;font:800 1.25rem/1 var(--sans)}
+.bk-code li.up{background:#fffdf5;color:var(--pl-ink);box-shadow:0 0 0 2px var(--pl-ink),0 3px 0 2px #7a4a1f;animation:mt-turn .35s ease-out calc(var(--i) * .07s) backwards}
+.bk-code li.by-tutor{background:#b6ffdf}
+.bk-pages{list-style:none;margin:.9rem 0 0;padding:0!important;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+.bk-pages li{margin:0!important;display:grid}
+.bk-page{position:relative;display:grid;grid-template-rows:1fr auto;justify-items:center;gap:.35rem;min-height:7.4rem;padding:.55rem .4rem .5rem;border:0;border-radius:.9rem;overflow:hidden;cursor:pointer;touch-action:manipulation;
+  background:var(--pl-photo,var(--pl-bg)) center / cover;box-shadow:0 0 0 2.5px var(--pl-ink),0 5px 0 2.5px #7a4a1f;transition:transform .18s var(--pl-spring,ease)}
+.bk-page b{position:relative;max-width:100%;padding:.15rem .6rem;border-radius:999px;background:#fffdf5;color:var(--pl-ink);box-shadow:0 0 0 2px var(--pl-ink);font:800 .92rem/1.25 var(--sans);text-align:center;text-wrap:balance}
+.bk-art{display:grid;place-items:center}.bk-art .obj{display:block;width:clamp(3.4rem,min(16cqi,12dvh),7rem);height:clamp(3.4rem,min(16cqi,12dvh),7rem);overflow:visible;filter:drop-shadow(0 4px 3px rgb(16 34 44 / .35))}
+.bk-n{position:absolute;left:.45rem;top:.45rem;display:grid;place-items:center;width:1.7rem;height:1.7rem;border-radius:50%;background:var(--pl-ink);color:#fff;font:800 .95rem/1 var(--sans)}
+.bk-stamp{position:absolute;right:.3rem;top:.25rem;display:grid;place-items:center;width:2.4rem;height:2.4rem;rotate:12deg;font:800 1.3rem/1 var(--sans);color:#0f7a4c}.bk-stamp .obj{width:100%;height:100%;filter:drop-shadow(0 2px 1px rgb(16 34 44 / .4))}
+.bk-page.shown .bk-stamp{width:1.9rem;height:1.9rem;border-radius:50%;background:#fffdf5;box-shadow:0 0 0 2px var(--pl-ink)}
+.bk-page.solved{box-shadow:0 0 0 2.5px var(--pl-ink),0 0 0 5px #2fb88a,0 7px 0 5px #1d7d5c}
+@media (hover:hover){.bk-page:hover,.bk-final.open:hover{transform:translateY(-3px) rotate(-.6deg)}}
+.bk-final{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.8rem;width:100%;min-height:4.6rem;padding:.5rem .9rem;border:0;border-radius:1rem;background:linear-gradient(#5d6a86,#414b66);color:#fff;box-shadow:0 0 0 2.5px var(--pl-ink),0 5px 0 2.5px #262e42;text-align:left;font-family:var(--sans);transition:transform .18s}
+.bk-final .bk-art .obj{width:3.2rem;height:3.2rem}.bk-final small{display:block;font:700 .82rem/1.2 var(--sans);opacity:.9}.bk-final b{font:800 1.15rem/1.15 var(--sans)}.bk-final em{font:800 .92rem/1.2 var(--sans);font-style:normal;text-align:right;text-wrap:balance}
+.bk-final.open{cursor:pointer;background:linear-gradient(#ffe98a,#ffc928);color:var(--pl-ink);box-shadow:0 0 0 2.5px var(--pl-ink),0 5px 0 2.5px #a86a00}
+.bk-final.open:not(.solved) .obj{animation:pl-pop 1.6s var(--pl-spring) infinite}
+/* Puzzle pages: the stage fills whatever room the card has. */
+.book-screen .story-page h2{outline:none;margin-bottom:0}.book-screen[data-view=page] .story-page h2 + .play-prompt{margin-top:.25rem}
+.book-screen[data-view=page] .story-page{display:flex;flex-direction:column}
+.book-screen[data-view=page] .story-page > * + *{margin-top:.6rem}
+.book-screen .story-page > [data-play]{flex:1 0 auto;grid-template-rows:1fr auto auto;min-width:0}
+.book-screen .pl-line{height:auto;min-height:9.5rem}
+.book-screen .pg-tutor{display:none}
+/* The workshop draws its own balance, so its long text line is only for screen readers here. */
+.book-screen .balance-workshop{gap:.5rem}.book-screen .balance-workshop .ex + .muted{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.book-screen .balance-workshop .choices{gap:.45rem}
+.book-screen .story-page > .is-game{grid-template-rows:1fr auto}
+.book-screen .pl-stage,.book-screen .pl-groups{align-content:end}
+.book-screen .pl-stage{grid-template-rows:1fr}
+.book-screen .play-prompt{font-size:1.1rem;text-wrap:pretty}
+.book-screen .story-nav{flex-wrap:wrap;align-items:center}
+.book-screen .story-nav .hint-btn{flex:1;justify-content:center;min-height:3rem}
+.book-screen .story-nav:empty{display:none}
+.book-screen .story-page [data-after]:empty{display:none}
+@container lesson (max-width:27rem){.bk-final{grid-template-columns:auto minmax(0,1fr);gap:.1rem .8rem}.bk-final .bk-art{grid-row:1 / span 2}.bk-final em{grid-column:2;text-align:left}}
+@container lesson (min-width:32rem){.book-screen .story-page > .play:has(> .pl-box){grid-template-rows:1fr auto}.book-screen .story-page > .play:has(> .pl-box) > :first-child{grid-row:1;align-self:stretch}.book-screen .story-page > .play > .pl-box{align-self:start}}
+@container lesson (min-width:34rem){.bk-pages{grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}.bk-pages[style*="--n:2"]{grid-template-columns:repeat(2,minmax(0,1fr))}.bk-page{min-height:clamp(8rem,27dvh,17rem)}.bk-code li{width:2.6rem;height:3rem}}
+@media (orientation:landscape) and (max-height:30rem){.bk-page{min-height:5.6rem}.bk-art .obj{width:2.7rem;height:2.7rem}.bk-code li{width:1.7rem;height:2rem;font-size:1rem}.bk-final{min-height:3.4rem}.bk-final .bk-art .obj{width:2.3rem;height:2.3rem}}
+/* Tall screens: the pages grow to fill the paper. */
+@media (min-height:44rem){
+  .book-screen[data-view=spread] .story-page{display:flex;flex-direction:column}.bk-pages{flex:0 1 46rem;grid-auto-rows:minmax(min-content,1fr);margin-bottom:.9rem}.bk-pages[style*="--n:2"]{flex-basis:18rem}.bk-final{flex:none}
+  .bk-art .obj{width:clamp(3.4rem,min(20cqi,11dvh),9rem);height:clamp(3.4rem,min(20cqi,11dvh),9rem)}
+}
+/* Short phones: the topline already says where you are, so the title makes way for the puzzle. */
+@media (orientation:portrait) and (max-height:44rem){.book-screen[data-view=page] .story-page{padding:.7rem .8rem}.book-screen[data-view=page] .story-page h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.book-screen[data-view=page] .story-page h2 + .play-prompt{margin:0}.book-screen .play-prompt{font-size:1.02rem;line-height:1.35}.book-screen .gm{padding-block:.5rem .7rem}}
+/* Landscape phones: the stage gets all the height there is, with the pieces and controls on its right. */
+@media (orientation:landscape) and (max-height:30rem) and (min-width:34rem){
+  .book-screen[data-view=page] .story-page{padding:.5rem .7rem}
+  .book-screen[data-view=page] .story-page h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .book-screen[data-view=page] .story-page h2 + .play-prompt{margin:0}.book-screen .play-prompt{font-size:1rem;line-height:1.3}
+  .book-screen[data-view=page] .story-page > * + *{margin-top:.4rem}
+  .book-screen .story-page > .play{gap:.35rem;margin-top:.4rem}
+  .book-screen .play-order .pl-slots{padding-block:.5rem .9rem}
+  .book-screen .pl-status{min-height:1.2rem;font-size:.95rem}
+  .book-screen .pl-line{min-height:7.5rem}.book-screen .pl-line + .pl-count{position:absolute;right:.6rem;top:.6rem;padding:.2rem .6rem}
+  .book-screen .pg-compact{display:grid;grid-template-columns:minmax(0,1fr) 11.5rem;gap:.6rem}.book-screen .pg-compact .nb-balance{height:8.2rem}.book-screen .pg-compact .pg-stage{padding:.6rem .6rem 1.5rem}.book-screen .pg-compact .pg-stage::after{height:1.2rem}.book-screen .pg-compact .pg-tray{align-content:center;flex-wrap:wrap;justify-content:center}.book-screen .pg-compact .pg-tray-items{flex:1 0 100%;justify-content:center}
+  .book-screen .balance-workshop{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:.35rem .7rem}.book-screen .balance-workshop .balance-scene{height:5.6rem}.book-screen .balance-workshop .choice{min-height:2.75rem;padding-block:.3rem}.book-screen .balance-workshop .choices{grid-column:2;grid-row:1 / span 4}
+}
+@media (orientation:landscape) and (max-height:30rem){@container lesson (min-width:32rem){
+  .book-screen .story-page > .play:has(> .pl-box){grid-template-columns:minmax(0,1fr) minmax(9rem,15.8rem)}
+  .book-screen .story-page > .play:has(.pl-tray > .pl-token:nth-child(17)){grid-template-columns:minmax(0,1fr) minmax(9rem,18.9rem)}
+  .book-screen .story-page > .play > .pl-box{flex-direction:row;align-items:flex-end;padding:.5rem}
+}}
+:root.reduce-motion .book-screen *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.book-screen *{animation:none!important;transition:none!important}}

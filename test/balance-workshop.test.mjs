@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import lesson from '../lumino-app/lessons/math/math-mystery-crate.mjs';
-import { move, storySession } from '../lumino-app/story-lesson.mjs';
-import { bindBalanceWorkshop, MAX_UNITS, moveWeights, readBalance, startBalance } from '../lumino-app/balance-workshop.mjs';
+import { balanceMarkup, bindBalanceWorkshop, challengeComplete, createTrial, MAX_UNITS, moveWeights, readBalance, startBalance } from '../lumino-app/balance-workshop.mjs';
 
 test('a one-sided change preserves the unknown while showing an inequality', () => {
   const seed = startBalance();
@@ -34,40 +33,29 @@ test('empty or full pans reject an invalid move without changing either side', (
   assert.deepEqual(limit, { left: MAX_UNITS, right: 0 });
 });
 
-test('The Stage 6 mystery crate lesson opens on the Balance Workshop, then advances into the lesson cards', () => {
-  const session = storySession(lesson);
-  assert.equal(session.cards[0].item.balanceMode, 'play');
-  assert.equal(move(session, 1), 'moved');
-  assert.equal(session.cards[session.position].item.balanceMode, 'challenge');
-  assert.equal(move(session, 1), 'locked');
-
+test('the mystery crate page is solved by predicting, undoing and taking the same from both pans', () => {
+  assert.equal(lesson.book.pages[0].play.kind, 'workshop');
   const elements = new Map();
   const get = key => {
     if (!elements.has(key)) elements.set(key, { style: { setProperty() {} }, focus() {} });
     return elements.get(key);
   };
   get('.balance-beam').querySelector = get;
-  const root = { querySelector: get };
-  const trial = session.balance.challenge;
-  const click = key => root.onclick({
-    target: { closest: () => ({ dataset: { balance: key } }) },
-  });
-  bindBalanceWorkshop(root, trial, { challenge: true, onProgress() {} });
+  const root = { querySelector: get }, trial = createTrial();
+  let seen = 0;
+  const click = key => root.onclick({ target: { closest: () => ({ dataset: { balance: key } }) } });
+  bindBalanceWorkshop(root, trial, { challenge: true, onProgress() { seen++; } });
   click('heavier-right');
   assert.equal(get('[data-equation]').textContent, 'x + 2 < 9');
   assert.equal(trial.phase, 'restore');
   click('undo');
+  assert.equal(challengeComplete(trial), false);
   for (let i = 0; i < 3; i += 1) click('pair');
   assert.equal(get('[data-equation]').textContent, 'x = 6');
-  assert.equal(move(session, 1), 'moved');
-  assert.equal(session.cards[session.position].section, 'idea', 'after the workshop comes the big idea');
-  assert.equal(move(session, -1), 'moved');
-  assert.equal(readBalance(trial.state).solved, true);
+  assert.equal(challengeComplete(trial), true);
+  assert.ok(seen > 5, 'every move reports progress');
   click('reset');
-  assert.equal(move(session, 1), 'locked');
+  assert.equal(challengeComplete(trial), false);
   assert.deepEqual(trial.state, startBalance());
-  assert.deepEqual(session.balance.play.state, startBalance());
-  const asked = [...storySession(lesson).cards, ...storySession(lesson, { mode: 'class' }).cards]
-    .filter(card => card.section === 'test').map(card => card.item.id);
-  assert.deepEqual([...new Set(asked)].sort(), lesson.quiz.map(item => item.id).sort(), 'between Learn and the class, every question is asked');
+  assert.match(balanceMarkup(true), /You take 1 off the left pan\. What happens\?/);
 });

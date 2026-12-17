@@ -4,8 +4,11 @@
 //   { kind: 'collect', prompt, start: 24, target: 54, items: [{ obj: 'bag', value: 10, label: '10', count: 5 }] }
 // Its state is either { zones: { zoneId: [tokenId, …] } } for drag-into-place kinds,
 // or { value: number } for the slider kinds (hop, track). Tokens not in a zone are in the tray.
+// The puzzle games in games/ keep their own rules; the functions here hand over to them.
+import { GAMES, checkGame, solveGame } from './games/registry.mjs?v=106';
 
-export const PLAY_KINDS = ['collect', 'share', 'sort', 'order', 'slots', 'hop', 'track', 'balance'];
+export const PLAY_KINDS = ['collect', 'share', 'sort', 'order', 'slots', 'hop', 'track', 'balance', 'workshop', ...Object.keys(GAMES)];
+export const isGame = spec => Object.hasOwn(GAMES, spec.kind);
 const SLIDERS = new Set(['hop', 'track']);
 export const isSlider = spec => SLIDERS.has(spec.kind);
 
@@ -34,6 +37,7 @@ export function zones(spec) {
 }
 
 export function initial(spec) {
+  if (isGame(spec)) return GAMES[spec.kind].rules.initial(spec);
   if (isSlider(spec)) return { value: spec.start ?? spec.from ?? 0 };
   return { zones: Object.fromEntries(zones(spec).map(z => [z.id, []])) };
 }
@@ -79,13 +83,16 @@ export function total(spec, state) {
 
 /** { solved, progress 0–1, message } for the current arrangement. */
 export function check(spec, state) {
+  if (isGame(spec)) return checkGame(spec, state);
   const all = tokens(spec);
   switch (spec.kind) {
     case 'collect': {
       const sum = total(spec, state), unit = spec.unit ?? '';
-      const diff = spec.target - sum;
-      return { solved: diff === 0, progress: Math.min(1, sum / spec.target), value: sum,
-        message: diff === 0 ? `${sum}${unit ? ' ' + unit : ''}. Just right!` : diff > 0 ? `${sum} so far.` : `${sum} is too many. Take ${-diff} out.` };
+      const diff = spec.target - sum, used = state.zones?.target?.length ?? 0;
+      // `pieces` asks for an exact number of pieces, usually the fewest that work.
+      const spare = spec.pieces && !diff ? used - spec.pieces : 0;
+      return { solved: diff === 0 && !spare, progress: Math.min(1, sum / spec.target), value: sum,
+        message: spare ? `${sum}, in ${used} pieces. Can you do it with ${spec.pieces}?` : diff === 0 ? `${sum}${unit ? ' ' + unit : ''}. Just right!` : diff > 0 ? `${sum} so far.` : spec.secret ? `${sum} is too many.` : `${sum} is too many. Take ${-diff} out.` };
     }
     case 'share': {
       const sizes = zones(spec).map(z => state.zones[z.id].length);
@@ -115,13 +122,25 @@ export function check(spec, state) {
 
 /** A solved arrangement, used by the validator to prove every activity can be finished. */
 export function solution(spec) {
+  if (isGame(spec)) return solveGame(spec);
   if (isSlider(spec)) return { value: spec.target };
   let state = initial(spec);
   const all = tokens(spec);
   if (spec.kind === 'collect') {
-    // Greedy from the largest pieces works for the coin-style sets lessons use.
+    // Greedy from the largest pieces works for the coin-style sets lessons use; an exact number of pieces needs a search.
     let need = spec.target - (spec.start ?? 0);
-    for (const t of [...all].sort((a, b) => b.value - a.value)) if (t.value <= need) { state = place(spec, state, t.id, 'target'); need -= t.value; }
+    if (spec.pieces) {
+      const walk = (from, left, n, used) => {
+        if (!left && !n) return used;
+        for (let i = from; i < all.length && n; i++) {
+          if (all[i].value > left || (i > from && all[i].value === all[i - 1].value)) continue;
+          const found = walk(i + 1, left - all[i].value, n - 1, [...used, i]);
+          if (found) return found;
+        }
+        return null;
+      };
+      for (const id of walk(0, need, spec.pieces, []) ?? []) state = place(spec, state, id, 'target');
+    } else for (const t of [...all].sort((a, b) => b.value - a.value)) if (t.value <= need) { state = place(spec, state, t.id, 'target'); need -= t.value; }
   } else if (spec.kind === 'share') {
     all.forEach((t, i) => { state = place(spec, state, t.id, 'g' + (i % spec.groups)); });
   } else {
@@ -138,6 +157,7 @@ export function solution(spec) {
 
 /** Plain words for the learner's answer, for history and feedback. */
 export function describe(spec, state) {
+  if (isGame(spec)) return GAMES[spec.kind].rules.describe(spec, state);
   const all = tokens(spec);
   if (isSlider(spec)) return String(state.value);
   if (spec.kind === 'collect') return String(total(spec, state));

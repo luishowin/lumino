@@ -2,24 +2,21 @@
 // No dependencies: a tiny static server, Chrome's DevTools Protocol and Node's built-in WebSocket.
 //
 //   npm run swarm                                   everything (24 viewports × every screen)
-//   npm run swarm -- --only=lesson,learn            screens whose id starts with one of these
+//   npm run swarm -- --only=book,page,learn         screens whose id starts with one of these
 //   npm run swarm -- --device=ipad --orient=landscape
-//   npm run swarm -- --full                         every card of every sampled lesson
+//   npm run swarm -- --full                         every page of every book, and every card of the sampled classes
 //   npm run swarm -- --concurrency=4 --no-shots
 //
 // Writes test-results/swarm/index.html (a contact sheet), report.json and screenshots.
 // Exits 1 when any screen has an error: a tap target that cannot be reached, clipped or overflowing
 // content, controls or text drawn over each other, or a console error. Small touch targets are warnings.
-import { createServer } from 'node:http';
-import { readFile, mkdir, rm, writeFile, mkdtemp } from 'node:fs/promises';
-import { existsSync, readFileSync } from 'node:fs';
-import { spawn } from 'node:child_process';
-import { join, extname, resolve, sep } from 'node:path';
-import { tmpdir } from 'node:os';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { ROOT, evaluate, launchChrome, open, openTab, serve, sleep } from './browser.mjs';
 import { stories } from '../lumino-app/lessons/index.mjs';
 import { storySession } from '../lumino-app/story-lesson.mjs';
+import { bookOf } from '../lumino-app/book/book.mjs';
 
-const ROOT = resolve(import.meta.dirname, '..');
 const OUT = join(ROOT, 'test-results', 'swarm');
 const args = Object.fromEntries(process.argv.slice(2).map(arg => {
   const [key, value = 'true'] = arg.replace(/^--/, '').split('=');
@@ -80,53 +77,68 @@ const SCREENS = [
   ...lessonScreens(),
 ].filter(screen => !args.only || args.only.split(',').some(prefix => screen.id.startsWith(prefix)));
 
-/** Lesson cards: every play opener kind, then one card of each kind of page from a few sample lessons,
- *  as Learn plays them and as their class in Practise teaches them. */
+/** Learn's activity books (the spread in each state, one page of every kind of puzzle, help and answers),
+ *  then one card of each kind from a few classes in Practise. */
 function lessonScreens() {
   const screens = [];
-  const seenOpeners = new Set();
+  const full = 'math-place-value-hundreds', pages = bookOf(stories.find(item => item.id === full)).pages;
+  const saved = (n, final = false) => JSON.stringify({ pages: Object.fromEntries(pages.slice(0, n).map((page, i) => [page.id, i === 1 ? 'shown' : 'solved'])), step: 0, final });
+  screens.push({ id: 'book-new', run: `__lumino.book('${full}')` });
+  screens.push({ id: 'book-open', run: `__lumino.book('${full}', { saved: ${saved(4)} })`, wait: 1000 });
+  screens.push({ id: 'book-done', run: `__lumino.book('${full}', { saved: ${saved(6, true)} })`, wait: 1000 });
+  screens.push({ id: 'book-small', run: `__lumino.book('chemistry-physical-and-chemical-change-intro')` });
+
+  const seen = new Set();
   for (const lesson of stories) {
-    const kind = lesson.intro.activityId === 'balance-workshop' ? 'workshop' : lesson.play?.kind;
-    if (!kind || seenOpeners.has(kind)) continue;
-    seenOpeners.add(kind);
-    screens.push({ id: `lesson-open-${kind}`, run: lessonRun(lesson.id, 0) });
+    const book = bookOf(lesson);
+    const puzzles = [...book.pages.map(page => ({ play: page.play, view: page.id })), ...(book.final?.steps ?? []).map((step, i) => ({ play: step.play, view: 'final', step: i }))];
+    for (const { play, view, step } of puzzles) {
+      const key = [play.kind, play.look ?? play.mode ?? (play.round ? 'round' : play.take ? 'take' : play.confirm ? 'done' : play.inputs ? 'back' : ''), play.unknowns?.length > 1 ? 'two' : ''].filter(Boolean).join('-');
+      if (!args.full && seen.has(key)) continue;
+      seen.add(key);
+      screens.push({ id: `page-${key}${args.full ? `-${lesson.id}-${view}${step ?? ''}` : ''}`, run: `__lumino.book('${lesson.id}', { view: '${view}'${step === undefined ? '' : `, step: ${step}`} })` });
+    }
   }
-  screens.push({ id: 'lesson-open-hinted', run: lessonRun('chemistry-physical-and-chemical-change-intro', 0) + `; setTimeout(() => {
-    document.querySelector('[data-action=hint]').click(); document.querySelector('[data-action=hint]').click(); }, 250)`, wait: 900 });
+  // Three hints open, then the tutor shows the answer and why it works.
+  const press = (times, then = '') => `; setTimeout(() => { for (let i = 0; i < ${times}; i++) document.querySelector('[data-action=hint]')?.click(); ${then} }, 250)`;
+  screens.push({ id: 'page-hinted', run: `__lumino.book('${full}', { view: 'math-pv1-forge' })` + press(3), wait: 900 });
+  for (const [id, lesson, view] of [['basket', full, 'math-pv1-basket'], ['cross', full, 'math-pv1-cross'], ['sort', 'chemistry-physical-and-chemical-change-intro', 'chemistry-physical-and-chemical-change-intro-play']]) {
+    screens.push({ id: `page-shown-${id}`, run: `__lumino.book('${lesson}', { view: '${view}' })` + press(3, `document.querySelector('[data-action=show]').click();`), wait: 1100 });
+  }
+
   const samples = ['math-place-value-hundreds', 'math-place-value-compare', 'chemistry-physical-and-chemical-change-intro',
     'biology-photosynthesis-intro', 'physics-speed-on-the-bridge'];
   const seenCards = new Set();
-  for (const mode of ['play', 'class']) for (const id of samples) {
+  for (const id of samples) {
     const lesson = stories.find(item => item.id === id);
     if (!lesson) continue;
-    storySession(lesson, { mode }).cards.forEach((card, at) => {
-      const type = card.item.type ?? (card.item.opener || card.item.balanceMode ? 'opener' : 'page');
-      const key = `${mode}-${card.section}-${type}`;
-      if (type === 'opener' || (!args.full && seenCards.has(key))) return;
+    storySession(lesson, { mode: 'class' }).cards.forEach((card, at) => {
+      const type = card.item.type ?? 'page';
+      const key = `${card.section}-${type}`;
+      if (!args.full && seenCards.has(key)) return;
       seenCards.add(key);
-      const slug = `${mode === 'play' ? 'lesson' : 'class'}-${id.split('-')[0]}-${card.section}-${type}${args.full ? '-' + at : ''}`;
-      screens.push({ id: slug, run: lessonRun(id, at, mode) });
+      const slug = `class-${id.split('-')[0]}-${key}${args.full ? '-' + at : ''}`;
+      screens.push({ id: slug, run: classRun(id, at) });
       // What help and marking look like: a struck-out wrong choice with the tutor's question, a hint, typed digits.
-      if (type === 'mcq') screens.push({ id: slug + '-retry', run: lessonRun(id, at, mode) + `; setTimeout(() => {
+      if (type === 'mcq') screens.push({ id: slug + '-retry', run: classRun(id, at) + `; setTimeout(() => {
         const options = [...document.querySelectorAll('[data-option]')];
         options.find(o => Number(o.dataset.option) !== ${card.item.answer})?.click(); }, 250)`, wait: 1200 });
-      if (type === 'mcq' && mode === 'class') screens.push({ id: slug + '-hinted', run: lessonRun(id, at, mode) + `; setTimeout(() => {
-        for (let i = 0; i < 3; i++) document.querySelector('[data-action=hint]')?.click(); }, 250)`, wait: 900 });
-      if (type === 'number') screens.push({ id: slug + '-typed', run: lessonRun(id, at, mode) + `; setTimeout(() => {
+      if (type === 'mcq') screens.push({ id: slug + '-hinted', run: classRun(id, at) + press(3), wait: 900 });
+      if (type === 'number') screens.push({ id: slug + '-typed', run: classRun(id, at) + `; setTimeout(() => {
         for (const k of ['4', '2']) document.querySelector('[data-key="' + k + '"]').click(); }, 250)`, wait: 900 });
     });
   }
   // Process scenes on the three kinds of card that carry them.
-  const sceneCard = (id, mode, test) => storySession(stories.find(item => item.id === id), { mode }).cards.findIndex(test);
-  screens.push({ id: 'scene-idea', run: lessonRun('chemistry-starter', sceneCard('chemistry-starter', 'play', c => c.section === 'idea')) });
-  screens.push({ id: 'scene-example', run: lessonRun('chemistry-starter', sceneCard('chemistry-starter', 'class', c => c.section === 'examples' && c.item.scene), 'class')
+  const sceneCard = test => storySession(stories.find(item => item.id === 'chemistry-starter'), { mode: 'class' }).cards.findIndex(test);
+  screens.push({ id: 'scene-idea', run: classRun('chemistry-starter', sceneCard(c => c.section === 'concept' && c.item.scene)) });
+  screens.push({ id: 'scene-example', run: classRun('chemistry-starter', sceneCard(c => c.section === 'examples' && c.item.scene))
     + `; setTimeout(() => document.querySelector('.scene + ol > li:nth-child(2)')?.click(), 250)`, wait: 900 });
-  screens.push({ id: 'scene-still', run: lessonRun('chemistry-starter', sceneCard('chemistry-starter', 'class', c => c.item.visual?.kind === 'scene'), 'class') });
+  screens.push({ id: 'scene-still', run: classRun('chemistry-starter', sceneCard(c => c.item.visual?.kind === 'scene')) });
   screens.push({ id: 'class-intro', run: `__lumino.classIntro({ id: 'math', name: 'Mathematics' }, __lumino.byId.get('math-halves'))` });
   return screens;
 }
-function lessonRun(id, at, mode = 'play') {
-  return `__lumino.lesson(__lumino.byId.get('${id}').subject, { content: __lumino.byId.get('${id}'), at: ${at}, mode: '${mode}' })`;
+function classRun(id, at) {
+  return `__lumino.lesson(__lumino.byId.get('${id}').subject, { content: __lumino.byId.get('${id}'), at: ${at}, mode: 'class' })`;
 }
 
 // ---------- the audit, run inside the page ----------
@@ -222,7 +234,9 @@ function audit({ touch }) {
     const points = interactive.includes(el)
       ? [[cx, cy], [r.left + r.width * .2, r.top + r.height * .25], [r.right - r.width * .2, r.top + r.height * .25], [r.left + r.width * .2, r.bottom - r.height * .25], [r.right - r.width * .2, r.bottom - r.height * .25]]
       : [[cx, cy]];
-    const blockers = points.map(([x, y]) => hitOk(el, x, y));
+    // A shaped control (a slice of a pie) does not reach the corners of its box; only its own area counts.
+    const inside = (x, y) => document.elementsFromPoint(x, y).some(e => e === el || el.contains(e));
+    const blockers = points.map(([x, y], i) => i && !inside(x, y) ? null : hitOk(el, x, y));
     if (blockers[0]) add('error', interactive.includes(el) ? 'covered-control' : 'covered-text', el, 'covered in the middle', blockers[0]);
     else if (blockers.filter(Boolean).length >= 2) add('error', 'overlap', el, 'corners covered', blockers.find(Boolean));
   }
@@ -247,100 +261,8 @@ function audit({ touch }) {
   return [...seen.values()];
 }
 
-// ---------- static server ----------
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
-  '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.ico': 'image/x-icon' };
-function serve() {
-  const server = createServer(async (req, res) => {
-    const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-    let file = resolve(ROOT, '.' + path);
-    if (!file.startsWith(ROOT + sep) && file !== ROOT) { res.writeHead(403).end(); return; }
-    if (path.endsWith('/')) file = join(file, 'index.html');
-    try {
-      const body = await readFile(file);
-      res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-store' }).end(body);
-    } catch { res.writeHead(404).end(); }
-  });
-  return new Promise(done => server.listen(0, '127.0.0.1', () => done(server)));
-}
-
-// ---------- Chrome over the DevTools Protocol ----------
-async function launchChrome() {
-  const profile = await mkdtemp(join(tmpdir(), 'lumino-swarm-'));
-  const binary = ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser'].find(name =>
-    process.env.PATH.split(':').some(dir => existsSync(join(dir, name))));
-  if (!binary) throw new Error('Chrome or Chromium is needed for the swarm test.');
-  const chrome = spawn(binary, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run',
-    '--no-default-browser-check', '--mute-audio', '--hide-scrollbars', '--disable-background-networking', '--disable-extensions',
-    '--autoplay-policy=no-user-gesture-required', 'about:blank'], { stdio: 'ignore' });
-  const portFile = join(profile, 'DevToolsActivePort');
-  for (let i = 0; i < 200 && !existsSync(portFile); i++) await new Promise(r => setTimeout(r, 50));
-  const [port, path] = readFileSync(portFile, 'utf8').trim().split('\n');
-  const socket = new WebSocket(`ws://127.0.0.1:${port}${path}`);
-  await new Promise((done, fail) => { socket.onopen = done; socket.onerror = fail; });
-  let next = 0;
-  const waiting = new Map();
-  const listeners = new Set();
-  socket.onmessage = ({ data }) => {
-    const message = JSON.parse(data);
-    if (message.id && waiting.has(message.id)) {
-      const { resolve: ok, reject: fail } = waiting.get(message.id);
-      waiting.delete(message.id);
-      if (message.error) fail(new Error(message.error.message)); else ok(message.result);
-    } else for (const listen of listeners) listen(message);
-  };
-  const send = (method, params = {}, sessionId) => new Promise((ok, fail) => {
-    const id = ++next;
-    waiting.set(id, { resolve: ok, reject: fail });
-    socket.send(JSON.stringify({ id, method, params, sessionId }));
-  });
-  return {
-    send, listeners,
-    async close() { socket.close(); chrome.kill(); await rm(profile, { recursive: true, force: true }).catch(() => {}); },
-  };
-}
-
-async function openTab(browser) {
-  const { targetId } = await browser.send('Target.createTarget', { url: 'about:blank' });
-  const { sessionId } = await browser.send('Target.attachToTarget', { targetId, flatten: true });
-  const send = (method, params) => browser.send(method, params, sessionId);
-  const tab = { send, errors: [], loaded: null };
-  browser.listeners.add(message => {
-    if (message.sessionId !== sessionId) return;
-    if (message.method === 'Runtime.exceptionThrown') tab.errors.push(message.params.exceptionDetails.exception?.description?.split('\n')[0] ?? message.params.exceptionDetails.text);
-    if (message.method === 'Runtime.consoleAPICalled' && message.params.type === 'error') tab.errors.push(message.params.args.map(a => a.value ?? a.description).join(' '));
-    if (message.method === 'Log.entryAdded' && message.params.entry.level === 'error' && message.params.entry.source !== 'intervention' && !/sw\.js|fonts\.g/.test(message.params.entry.url ?? '')) tab.errors.push(message.params.entry.text + ' ' + (message.params.entry.url ?? ''));
-    if (message.method === 'Page.loadEventFired') tab.loaded?.();
-  });
-  await Promise.all([send('Page.enable'), send('Runtime.enable'), send('Log.enable'), send('Network.enable')]);
-  // No service worker: every load reads the files on disk.
-  await send('Network.setBlockedURLs', { urls: ['*/sw.js'] });
-  return tab;
-}
-
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-async function evaluate(tab, expression) {
-  const { result, exceptionDetails } = await tab.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
-  if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text);
-  return result.value;
-}
-
 async function capture(tab, base, viewport, screen) {
-  if (tab.viewport !== viewport.key) {
-    await tab.send('Emulation.setDeviceMetricsOverride', {
-      width: viewport.width, height: viewport.height, deviceScaleFactor: 1, mobile: viewport.mobile,
-      screenOrientation: { type: viewport.orient === 'portrait' ? 'portraitPrimary' : 'landscapePrimary', angle: viewport.orient === 'portrait' ? 0 : 90 },
-    });
-    await tab.send('Emulation.setTouchEmulationEnabled', viewport.touch ? { enabled: true, maxTouchPoints: 5 } : { enabled: false });
-    await tab.send('Emulation.setEmulatedMedia', { features: [{ name: 'pointer', value: viewport.touch ? 'coarse' : 'fine' }, { name: 'hover', value: viewport.touch ? 'none' : 'hover' }] });
-    tab.viewport = viewport.key;
-  }
-  tab.errors = [];
-  const loaded = new Promise(done => { tab.loaded = done; });
-  await tab.send('Page.navigate', { url: `${base}/lumino-app/?swarm${screen.fresh ? '=fresh' : ''}` });
-  await Promise.race([loaded, sleep(8000)]);
-  for (let i = 0; i < 100 && !(await evaluate(tab, 'Boolean(window.__luminoMounted)')); i++) await sleep(50);
-  await evaluate(tab, 'document.fonts.ready.then(() => true)').catch(() => {});
+  await open(tab, `${base}/lumino-app/?swarm${screen.fresh ? '=fresh' : ''}`, viewport);
   if (screen.run) await evaluate(tab, `(() => { ${screen.run}; return true; })()`);
   await sleep(screen.wait ?? 700);
   let shot = null;

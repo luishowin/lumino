@@ -1,12 +1,23 @@
 /* Hands-on play: a bright sky-and-grass stage, chunky glossy pieces, springy pickups and drops. */
 :root{--pl-ink:#10222c;--pl-sky:#8fd3f4;--pl-sky2:#e2f6ff;--pl-paper:#fffdf5;--pl-spring:cubic-bezier(.34,1.56,.64,1)}
 .play{position:relative;display:grid;gap:.7rem;margin-top:.3rem;color:var(--pl-ink);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.play .obj,.pl-token .obj{display:block;width:100%;height:100%;overflow:visible}
+.play .obj,.pl-token .obj,.gm .obj{display:block;width:100%;height:100%;overflow:visible}
+.obj-picture{object-fit:contain;pointer-events:none;-webkit-user-drag:none}
 
 /* ---------- stage backdrop ---------- */
 .pl-stage,.pl-groups,.pl-bins,.pl-slots,.pl-scene,.pl-line{position:relative;border-radius:1.1rem;
-  background:radial-gradient(circle at 85% 12%,#fff8c4 0 1.6rem,transparent 1.7rem),linear-gradient(var(--pl-sky),var(--pl-sky2) 80%);
-  box-shadow:inset 0 -.5rem 0 #7ed36a,inset 0 -.85rem 0 #4fb34a}
+  background:var(--pl-photo,var(--pl-bg)) center / cover;box-shadow:var(--pl-edge)}
+.play,.play-scene{--pl-bg:radial-gradient(circle at 85% 12%,#fff8c4 0 1.6rem,transparent 1.7rem),linear-gradient(var(--pl-sky),var(--pl-sky2) 80%);
+  --pl-edge:inset 0 -.5rem 0 #7ed36a,inset 0 -.85rem 0 #4fb34a}
+/* Drawn backdrops, used until a painted one is in assets/scenes. */
+:is(.play,.play-scene)[data-scene=market]{--pl-edge:none;--pl-bg:radial-gradient(1.1rem 1rem at 50% 1.5rem,#e5484d 98%,transparent) 0 0/4.4rem 2.6rem repeat-x,radial-gradient(1.1rem 1rem at 50% 1.5rem,#fff6e4 98%,transparent) 2.2rem 0/4.4rem 2.6rem repeat-x,
+  repeating-linear-gradient(90deg,#e5484d 0 2.2rem,#fff6e4 2.2rem 4.4rem) 1.1rem 0/100% 1.5rem no-repeat,linear-gradient(transparent 72%,#f3cf9f 72% 73.5%,#c98b4a 73.5% 88%,#a96f35 88%),linear-gradient(#8fd3f4,#e2f6ff 70%)}
+:is(.play,.play-scene)[data-scene=river]{--pl-edge:none;--pl-bg:repeating-radial-gradient(ellipse at 50% -40%,transparent 0 1.5rem,rgb(255 255 255 / .16) 1.5rem 1.65rem),linear-gradient(#bfe9c9 0 12%,#4fb34a 12% 17%,#2f9fe0 17%,#1f7fc4)}
+:is(.play,.play-scene)[data-scene=kitchen]{--pl-edge:none;--pl-bg:linear-gradient(transparent 58%,#f7d9ae 58% 60%,#d99f5e 60% 90%,#b57a3c 90%),linear-gradient(90deg,rgb(120 160 170 / .22) 2px,transparent 2px) 0 0/2.4rem 1.6rem,linear-gradient(rgb(120 160 170 / .22) 2px,transparent 2px) 0 0/2.4rem 1.6rem,linear-gradient(#fdf3dd,#fbe6c0)}
+:is(.play,.play-scene)[data-scene=workshop]{--pl-edge:none;--pl-bg:linear-gradient(transparent 66%,#f0c48a 66% 68%,#bd8145 68% 92%,#955f2b 92%),radial-gradient(circle,rgb(255 255 255 / .2) 12%,transparent 14%) 0 0/1.3rem 1.3rem,linear-gradient(#4f8f98,#79b7b4)}
+:is(.play,.play-scene)[data-scene=garden]{--pl-edge:none;--pl-bg:linear-gradient(#c9ecff 0 9%,#8ddc77 9% 17%,#5fb64f 17% 19%,transparent 19%),repeating-linear-gradient(0deg,rgb(60 30 8 / .28) 0 .3rem,rgb(255 220 170 / .12) .3rem .55rem,transparent .55rem 1.9rem),linear-gradient(#9a6838,#7c4f26)}
+:is(.play,.play-scene)[data-scene=vault]{--pl-edge:none;--pl-bg:radial-gradient(circle at 8% 22%,rgb(255 200 80 / .75),transparent 7rem),radial-gradient(circle at 92% 22%,rgb(255 200 80 / .75),transparent 7rem),
+  linear-gradient(90deg,rgb(0 0 0 / .16) 2px,transparent 2px) 0 0/3.6rem 2rem,linear-gradient(rgb(0 0 0 / .16) 2px,transparent 2px) 0 0/3.6rem 2rem,linear-gradient(#5d6a86,#414b66)}
 
 /* ---------- pieces ---------- */
 .pl-token,.pl-card{position:relative;display:inline-grid;place-items:center;border:0;padding:0;background:none;color:var(--pl-ink);
@@ -49,15 +60,37 @@
   box-shadow:inset 0 -3px 0 #d9c3a5}
 .pl-reset:active{transform:translateY(2px)}
 
-/* collect: a big basket that fills up, with a counter */
-.pl-stage{display:grid;grid-template-columns:1fr auto;align-items:end;gap:.5rem;padding:.7rem .7rem 1.1rem;min-height:9rem}
-.pl-target{position:relative;display:grid;place-items:end center;min-height:7.5rem;border-radius:1rem}
-.pl-target .pl-container{position:absolute;inset:auto 0 0;margin:auto;width:min(100%,10rem);height:auto;aspect-ratio:1;z-index:0}
-.pl-target .pl-pile{position:relative;z-index:1;max-width:12rem;padding-bottom:3rem}
-.pl-target .pl-token{width:2.3rem;height:2.3rem}
-.pl-target .pl-token b{font-size:.7rem;min-width:1.3rem}
-.pl-target:has(.obj-beaker) .pl-pile{padding-bottom:5.5rem}
-.pl-target:has(.obj-beaker) .pl-container{width:min(100%,8rem)}
+/* collect: a big basket you can see into, with a counter beside it. --c is the width of the container. */
+.pl-stage,.pl-groups{container-type:inline-size}
+.pl-stage{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:.5rem;padding:.6rem .7rem .9rem;min-height:13rem}
+.pl-target,.pl-group{position:relative;display:grid;place-items:end center;border-radius:1rem}
+.pl-target{--c:clamp(8.5rem,62cqi,min(19rem,38dvh));min-height:calc(var(--c) * 1.04)}
+.pl-container{position:absolute;bottom:0;left:50%;translate:-50% 0;width:var(--c)!important;height:var(--c)!important;object-fit:contain;object-position:bottom;z-index:0;pointer-events:none;transition:filter .2s}
+.pl-front{z-index:2}
+.pl-target::before,.pl-group::before{content:"";position:absolute;left:50%;bottom:-.25rem;width:calc(var(--c) * .86);height:calc(var(--c) * .13);translate:-50% 0;border-radius:50%;background:radial-gradient(closest-side,rgb(16 34 44 / .42),transparent)}
+.pl-target .pl-pile,.pl-group .pl-pile{position:relative;z-index:1;max-width:calc(var(--c) * .9);padding-bottom:calc(var(--c) * .3)}
+.pl-pile.heap{flex-wrap:wrap-reverse;align-content:flex-start;gap:0}
+.pl-pile.heap .pl-token{margin:-.15rem -.12rem;filter:drop-shadow(0 2px 2px rgb(16 34 44 / .35))}
+.pl-target .pl-token{width:max(2.4rem,calc(var(--c) * .185));height:max(2.4rem,calc(var(--c) * .185))}
+.pl-target .pl-token b{font-size:.72rem;min-width:1.4rem;bottom:.1rem;right:-.05rem}.pl-pile.heap .pl-token b{bottom:auto;top:-.1rem}
+/* Where each container opens: the pile sinks behind the front wall. */
+[data-holder=basket] .heap{padding-bottom:calc(var(--c) * .47);max-width:calc(var(--c) * .8)}
+[data-holder=basket] .pl-front{clip-path:polygon(0 38%,12% 44.5%,31% 47.5%,50% 48.5%,69% 47.5%,88% 44.5%,100% 38%,100% 100%,0 100%)}
+[data-holder=crate-empty] .heap{padding-bottom:calc(var(--c) * .55);max-width:calc(var(--c) * .84)}
+[data-holder=crate-empty] .pl-front{clip-path:inset(38% 0 0)}
+[data-holder=box] .heap{padding-bottom:calc(var(--c) * .48);max-width:calc(var(--c) * .72)}
+[data-holder=box] .pl-front{clip-path:polygon(0 37%,9% 36%,50% 52%,91% 36%,100% 37%,100% 100%,0 100%)}
+[data-holder=plate] > .pl-container{bottom:calc(var(--c) * -.15)}.pl-target[data-holder=plate] .pl-pile,.pl-group[data-holder=plate] .pl-pile{padding-bottom:calc(var(--c) * .22)}
+[data-holder=beaker] .pl-pile{padding-bottom:calc(var(--c) * .7)}
+.pl-pile.poured{align-self:end;max-width:none;width:100%;padding-bottom:0;justify-content:flex-start}
+.pl-pile.poured .pl-token{width:2.4rem;height:2.4rem;margin:-.2rem}
+.pl-water{transition:y .35s,height .35s}
+/* Holding a piece over it lights the container itself, not a box around it. */
+.play .pl-target.drop-hover,.play .pl-group.drop-hover{transform:none;box-shadow:none}
+.drop-hover > .pl-container:not(.pl-front){filter:drop-shadow(0 0 .2rem #fff) drop-shadow(0 0 .55rem #FFE135) drop-shadow(0 0 1.1rem #FFE135)}
+.drop-hover > .pl-pile{translate:0 -.15rem}
+.pl-target.done > .pl-container:not(.pl-front){filter:drop-shadow(0 0 .7rem #6AF4BF)}
+.pl-side{display:grid;gap:.8rem;align-self:center;justify-items:center}
 .pl-count{display:grid;justify-items:center;align-self:center;min-width:4.6rem;padding:.4rem .7rem;border-radius:1rem;background:#fff;box-shadow:0 0 0 3px var(--pl-ink),0 5px 0 3px var(--pl-ink)}
 .pl-count b{font:800 1.9rem/1 var(--sans);font-variant-numeric:tabular-nums}
 .pl-count small{font:700 .8rem/1.2 var(--sans);color:#5b7280}
@@ -65,13 +98,14 @@
 @keyframes pl-pop{40%{transform:scale(1.2) rotate(-4deg)}}
 
 /* share: a row of plates */
-.pl-groups{display:grid;grid-template-columns:repeat(min(var(--n),4),minmax(0,1fr));gap:.4rem;padding:.8rem .5rem 1.2rem}
-.pl-group{position:relative;display:grid;place-items:end center;min-height:7.5rem;border-radius:1rem}
-.pl-group .pl-container{position:absolute;inset:auto 0 0;margin:auto;width:100%;max-width:8rem;height:auto;aspect-ratio:1}
-.pl-group .pl-pile{position:relative;padding-bottom:2.2rem;max-width:7rem}
-.pl-group .pl-token{width:2.2rem;height:2.2rem}
-.pl-badge{position:absolute;top:.2rem;right:.2rem;display:grid;place-items:center;width:1.7rem;height:1.7rem;border-radius:50%;background:#fff;box-shadow:0 0 0 2px var(--pl-ink);font:800 .9rem/1 var(--sans)}
+.pl-groups{display:grid;grid-template-columns:repeat(var(--m),minmax(0,1fr));gap:.4rem;padding:.8rem .5rem .9rem}
+.pl-group{--c:min(13rem,calc(96cqi / var(--m) - .6rem),34dvh);min-height:calc(var(--c) * 1.15)}
+.pl-group .pl-pile{padding-bottom:calc(var(--c) * .34)}
+.pl-group .pl-token{width:max(2rem,calc(var(--c) * .3));height:max(2rem,calc(var(--c) * .3))}
+.pl-badge{position:absolute;z-index:3;top:.2rem;right:.2rem;display:grid;place-items:center;width:1.7rem;height:1.7rem;border-radius:50%;background:#fff;box-shadow:0 0 0 2px var(--pl-ink);font:800 .9rem/1 var(--sans)}
 .pl-group.done .pl-badge{background:#6AF4BF;animation:pl-pop .5s var(--pl-spring)}
+
+@container lesson (max-width:31.99rem){.pl-groups[style*="--n:4"]{--m:2!important}.pl-groups[style*="--n:4"] .pl-group{--c:min(calc(48cqi - .8rem),17dvh)}}
 
 /* sort: labelled bins */
 .pl-bins{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:.5rem;padding:.7rem .5rem 1.2rem}
@@ -83,7 +117,7 @@
 .pl-bin .pl-card{font-size:.85rem;min-height:2.5rem}
 
 /* order: numbered slots */
-.pl-slots{list-style:none;margin:0;display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;padding:.8rem .6rem 1.4rem}
+.pl-slots{list-style:none;margin:0;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:.5rem;padding:.8rem .6rem 1.4rem}
 .pl-slots.long{flex-direction:column;align-items:stretch}
 .pl-slot{position:relative;display:flex;align-items:center;justify-content:center;gap:.4rem;min-width:5.5rem;min-height:3.6rem;padding:.3rem .4rem .3rem 1.9rem;
   border-radius:.9rem;background:rgb(255 255 255 / .6);box-shadow:inset 0 0 0 3px rgb(16 34 44 / .35)}
@@ -145,7 +179,7 @@
 @media (prefers-reduced-motion:reduce){.play *,.play{animation:none!important;transition:none!important}.confetti{display:none}}
 
 /* Phones: keep the stage, the box and the Check button on one screen. */
-@media (max-height:760px){.pl-token{width:2.6rem;height:2.6rem}.pl-stage{min-height:8rem}}
+@media (max-height:760px){.pl-token{width:2.6rem;height:2.6rem}}
 body:has(.play.dragging){-webkit-user-select:none;user-select:none}
 
 /* ---------- Space: the box of pieces never buries the stage ---------- */
@@ -162,6 +196,7 @@ body:has(.play.dragging){-webkit-user-select:none;user-select:none}
     -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 1.4rem),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 1.4rem),transparent)}
   .play > .pl-box .pl-tray::-webkit-scrollbar{display:none}
   .play > .pl-box .pl-tray > *{flex:none;touch-action:pan-x}
+  .play > .pl-box .pl-tray.fits > *{touch-action:none}
   .play > .pl-box .pl-tray > .pl-card{width:auto;max-width:10.5rem;min-height:2.6rem;font-size:.84rem}
   .play > .pl-box .pl-tray > .pl-token{width:2.6rem;height:2.6rem}
   .play > .pl-box .pl-reset{align-self:center;width:2.75rem;height:2.75rem;font-size:1.2rem}
@@ -178,13 +213,10 @@ body:has(.play.dragging){-webkit-user-select:none;user-select:none}
   .play > .pl-status{grid-column:1 / -1}
 }
 /* Short screens: smaller stages so the whole activity fits. */
-@media (max-height:40rem){.pl-bin{min-height:6.5rem}.pl-stage{min-height:7rem}.pl-target{min-height:6rem}.pl-target .pl-container{width:min(100%,6.5rem)}.pl-target .pl-pile{padding-bottom:2rem}.pl-target:has(.obj-beaker) .pl-container{width:min(100%,5.5rem)}.pl-target:has(.obj-beaker) .pl-pile{padding-bottom:3.6rem}.pl-group{min-height:6rem}.pl-center{width:5rem;height:5rem}.pl-line{height:8rem}}
+@media (max-height:40rem){.pl-bin{min-height:6.5rem}.pl-stage{min-height:0}.pl-target{--c:clamp(7rem,50cqi,44dvh)}.pl-center{width:5rem;height:5rem}.pl-line{height:8rem}}
 /* Tablets and laptops: the stage grows into the room it has. */
 @container lesson (min-width: 32rem){
   .pl-bin{min-height:clamp(9rem,45dvh - 9rem,20rem)}
-  .pl-group{min-height:clamp(7.5rem,40dvh - 9rem,13rem)}
-  .pl-target{min-height:clamp(7.5rem,40dvh - 9rem,14rem)}
-  .pl-target .pl-container{width:min(100%,clamp(10rem,40dvh - 12rem,14rem))}
   .pl-slots{gap:.75rem;padding:1.4rem 1rem 2rem}
   .pl-slot{min-width:7rem;min-height:4.5rem}
   .pl-sockets{gap:.75rem}

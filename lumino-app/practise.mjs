@@ -2,10 +2,10 @@
 // Pure helpers (storage, markup, titles) are exported separately so they can be unit tested.
 
 import { subjectById, topicById } from './curriculum.mjs?v=85';
-import { cleanQuestion, cleanReplies } from './tutor-client.mjs?v=105';
+import { cleanQuestion, cleanReplies } from './tutor-client.mjs?v=106';
 import { RUNGS, canRetry, hintLadder, nudgeFor } from './socratic.mjs?v=105';
-import { optionsArt } from './option-art.mjs?v=91';
-import { obj, OBJECTS } from './objects.mjs?v=105';
+import { optionsArt } from './option-art.mjs?v=106';
+import { obj, OBJECTS } from './objects.mjs?v=106';
 import { SCENES, renderScene, sceneThumb } from './scenes.mjs?v=105';
 
 export const PRACTISE_KEY = 'lumino.practise.v1';

@@ -1,10 +1,12 @@
 // Hands-on play activities: drag fruit into baskets, share sweets onto plates, sort cards into bins,
 // put pieces into a leaf or a circuit, hop a frog along a number line, roll a bike along a track.
 // Rules live in rules.mjs; this file draws them and handles the moving.
-import { dragArea, buzz, esc } from '../playground/core.mjs?v=89';
-import { obj } from '../objects.mjs?v=105';
+import { dragArea, buzz, esc } from '../playground/core.mjs?v=106';
+import { obj } from '../objects.mjs?v=106';
 import { sfx, jingle } from '../sound.mjs?v=89';
-import { accepts, check, initial, isSlider, place, snap, tokens, total, tray, zones } from './rules.mjs?v=105';
+import { BACKDROPS } from '../art-manifest.mjs?v=106';
+import { mountGame } from './game.mjs?v=106';
+import { accepts, check, initial, isGame, isSlider, place, snap, tokens, total, tray, zones } from './rules.mjs?v=106';
 
 const reduced = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('reduce-motion');
 
@@ -26,13 +28,37 @@ export function confetti(host, count = 28) {
   setTimeout(() => layer.remove(), 1500);
 }
 
+/** Where the play happens: a painted backdrop when there is one, or the colours in play.css. */
+export function setScene(host, scene) {
+  if (!scene) return;
+  host.dataset.scene = scene;
+  if (BACKDROPS[scene]) host.style.setProperty('--pl-photo', `url("${new URL(`../../assets/scenes/${scene}.webp`, import.meta.url).href}?v=${BACKDROPS[scene]}")`);
+}
+
+// Containers you can see into. They are drawn twice: whole behind the pieces, and their front wall before them.
+const OPEN = new Set(['basket', 'crate-empty', 'box']);
+function container(name, pile) {
+  if (!OPEN.has(name)) return `${obj(name, { className: 'pl-container' })}<div class="pl-pile">${pile}</div>`;
+  return `${obj(name, { className: 'pl-container' })}<div class="pl-pile heap">${pile}</div>${obj(name, { className: 'pl-container pl-front' })}`;
+}
+// A glass jug that fills as you pour: `level` says how many cups it holds.
+function jug(cups, level) {
+  const top = 12, height = 46, y = n => top + height * (1 - Math.min(n, level) / level);
+  return `<svg class="pl-container pl-jug" viewBox="0 0 64 64" aria-hidden="true"><path d="M44 20c17-4 17 24 0 21" fill="none" stroke="#3B2417" stroke-width="6"/><path d="M44 20c17-4 17 24 0 21" fill="none" stroke="#DDF1FF" stroke-width="2.6"/>
+    <path d="M12 6h30l5 6-3 6v36c0 4-3 6-6 6H18c-3 0-6-2-6-6z" fill="#EAF6FF" opacity=".9"/><rect class="pl-water" x="13" y="${y(cups)}" width="30" height="${top + height - y(cups)}" rx="2" fill="#3BB4FF"/><path d="M13 ${y(cups)}h30" stroke="#BFE7FF" stroke-width="2.4"/>
+    ${Array.from({ length: level - 1 }, (_, i) => `<path d="M13 ${y(i + 1)}h8" stroke="#3B2417" stroke-width="1.3"/>`).join('')}
+    <path d="M12 6h30l5 6-3 6v36c0 4-3 6-6 6H18c-3 0-6-2-6-6z" fill="none" stroke="#3B2417" stroke-width="2.6" stroke-linejoin="round"/><path d="M38 12v36" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".9"/></svg>`;
+}
+
 /**
  * Mount an activity in `host`.
  * Openers (graded: false) bounce wrong drops back and call onSolved once the goal is met.
  * Test questions (graded: true) accept any arrangement and report each change through onChange; a Check button submits.
  * locked: true shows a finished answer, marking each piece right or wrong.
  */
-export function mountPlay(host, spec, { graded = false, locked = false, start, onChange, onSolved, onMiss } = {}) {
+export function mountPlay(host, spec, { graded = false, locked = false, start, scene, onChange, onSolved, onMiss } = {}) {
+  setScene(host, scene);
+  if (isGame(spec)) return mountGame(host, spec, { graded, locked, start, onChange, onSolved, onMiss, celebrate: confetti });
   const all = tokens(spec);
   let state = start ? structuredClone(start) : initial(spec);
   let picked = null, fresh = null, nope = null, solved = locked ? check(spec, state).solved : false;
@@ -59,13 +85,15 @@ export function mountPlay(host, spec, { graded = false, locked = false, start, o
         const fixed = (spec.fixed ?? []).flatMap(f => Array.from({ length: f.count ?? 1 }, () =>
           `<span class="pl-token fixed" aria-hidden="true">${obj(f.obj)}${f.label ? `<b>${esc(f.label)}</b>` : ''}</span>`)).join('');
         const colour = spec.colors ? [...spec.colors].reverse().find(([at]) => total(spec, state) >= at)?.[1] : '';
-        return `<div class="pl-stage"><div class="pl-target drop-zone${result.solved ? ' done' : ''}" data-zone="target" aria-label="${esc(spec.containerLabel ?? 'Basket')}"
-            ${colour ? `style="--liquid:${colour}"` : ''}>${obj(spec.container ?? 'basket', { className: 'pl-container' })}<div class="pl-pile">${fixed}${pile('target')}</div></div>
-          <output class="pl-count${result.solved ? ' done' : ''}" aria-live="polite"><b>${total(spec, state)}</b>${spec.unit ? `<small>${esc(spec.unit)}</small>` : ''}</output></div>`;
+        const holder = spec.container ?? 'basket', filled = fixed + pile('target');
+        return `<div class="pl-stage"><div class="pl-target drop-zone${result.solved ? ' done' : ''}" data-zone="target" data-holder="${holder}" aria-label="${esc(spec.containerLabel ?? 'Basket')}"
+            ${colour ? `style="--liquid:${colour}"` : ''}>${spec.level ? `${jug(total(spec, state), spec.level)}<div class="pl-pile poured">${filled}</div>` : container(holder, filled)}</div>
+          <div class="pl-side">${spec.blind && !result.solved ? '' : `<output class="pl-count${result.solved ? ' done' : ''}" aria-live="polite"><b>${total(spec, state)}</b>${spec.unit ? `<small>${esc(spec.unit)}</small>` : ''}</output>`}
+          ${spec.confirm && !locked && !graded ? `<button type="button" class="btn banana pl-done" data-play="done" ${solved || !state.zones.target.length ? 'disabled' : ''}>Done</button>` : ''}</div></div>`;
       }
       case 'share':
-        return `<div class="pl-groups" style="--n:${spec.groups}">${zones(spec).map((z, i) => `<div class="pl-group drop-zone${result.solved ? ' done' : ''}" data-zone="${z.id}"
-            aria-label="${esc(spec.groupLabel ?? 'Plate')} ${i + 1}">${obj(spec.container ?? 'plate', { className: 'pl-container' })}<div class="pl-pile">${pile(z.id)}</div>
+        return `<div class="pl-groups" style="--n:${spec.groups};--m:${Math.min(spec.groups, 4)}">${zones(spec).map((z, i) => `<div class="pl-group drop-zone${result.solved ? ' done' : ''}" data-zone="${z.id}" data-holder="${spec.container ?? 'plate'}"
+            aria-label="${esc(spec.groupLabel ?? 'Plate')} ${i + 1}">${container(spec.container ?? 'plate', pile(z.id))}
             <span class="pl-badge">${state.zones[z.id].length}</span></div>`).join('')}</div>`;
       case 'sort':
         return `<div class="pl-bins" style="--n:${spec.bins.length}">${spec.bins.map(b => `<div class="pl-bin drop-zone" data-zone="${b.id}" aria-label="${esc(b.label)}">
@@ -126,7 +154,9 @@ export function mountPlay(host, spec, { graded = false, locked = false, start, o
     rider.setAttribute('aria-valuenow', v);
     rider.setAttribute('aria-valuetext', `${v}${spec.unit ? ' ' + spec.unit : ''}`);
     const result = check(spec, state);
-    host.querySelector('[data-value]').innerHTML = `<b>${v}</b>${spec.unit ? `<small>${esc(spec.unit)}</small>` : ''}`;
+    const hide = spec.blank && !result.solved && !locked;
+    if (hide) { rider.setAttribute('aria-valuetext', 'somewhere on the line'); }
+    host.querySelector('[data-value]').innerHTML = hide ? `<b>${spec.target}</b><small>?</small>` : `<b>${v}</b>${spec.unit ? `<small>${esc(spec.unit)}</small>` : ''}`;
     host.querySelector('[data-value]').classList.toggle('done', !graded && result.solved);
     if (spec.kind === 'hop') {
       line.querySelector('[data-arcs]').innerHTML = hops(v).map(([a, b]) => {
@@ -141,9 +171,10 @@ export function mountPlay(host, spec, { graded = false, locked = false, start, o
   }
   function setValue(raw, final = false) {
     const v = snap(spec, raw);
+    if (solved && !graded) return;
     if (v !== state.value) {
       state = { value: v };
-      sfx('count', Math.round(Math.abs(v - (spec.start ?? lo)) / (spec.jump ?? spec.snap ?? 1)));
+      if (!spec.blank) sfx('count', Math.round(Math.abs(v - (spec.start ?? lo)) / (spec.jump ?? spec.snap ?? 1)));
       paintSlider();
       onChange?.(state);
     }
@@ -202,7 +233,13 @@ export function mountPlay(host, spec, { graded = false, locked = false, start, o
   function settle() {
     const result = check(spec, state);
     const status = host.querySelector('.pl-status');
-    if (status && !graded) status.textContent = result.message;
+    if (status && !graded) status.textContent = spec.blind && !result.solved ? '' : result.message;
+    // On a blank line every landing is a guess, so say where it came down.
+    if (spec.blank && !graded && !solved && !result.solved) {
+      sfx('wrong');
+      status.textContent = `You landed on ${state.value}. Is ${spec.target} further ${state.value < spec.target ? 'right' : 'left'}?`;
+      onMiss?.();
+    }
     if (!graded && !solved && result.solved) {
       solved = true;
       host.classList.add('solved');
@@ -223,13 +260,18 @@ export function mountPlay(host, spec, { graded = false, locked = false, start, o
       paintSlider();
       return;
     }
-    host.innerHTML = `${stage()}${box()}<p class="pl-status" role="status" aria-live="polite">${!graded && !locked ? esc(check(spec, state).message) : ''}</p>`;
+    const scrolled = host.querySelector('.pl-tray')?.scrollLeft ?? 0;
+    host.innerHTML = `${stage()}${box()}<p class="pl-status" role="status" aria-live="polite">${!graded && !locked && !(spec.blind && !solved) ? esc(check(spec, state).message) : ''}</p>`;
+    // A long tray scrolls under a sideways swipe. Keep its place, and once everything fits let pieces be dragged any way.
+    const tray = host.querySelector('.pl-tray');
+    if (tray) { tray.scrollLeft = scrolled; tray.classList.toggle('fits', tray.scrollWidth <= tray.clientWidth + 1); }
     fresh = null;
     nope = null;
   }
 
   function drop(tokenId, zoneId) {
     picked = null;
+    if (solved && !graded) { render(); return; }
     const token = all[tokenId];
     const from = Object.keys(state.zones).find(id => state.zones[id].includes(tokenId)) ?? 'tray';
     if (from === zoneId) { render(); return; }
@@ -250,7 +292,7 @@ export function mountPlay(host, spec, { graded = false, locked = false, start, o
     buzz(6);
     render();
     onChange?.(state);
-    settle();
+    if (!spec.confirm || graded) settle();
   }
 
   if (!isSlider(spec) && !locked) {
@@ -272,7 +314,15 @@ export function mountPlay(host, spec, { graded = false, locked = false, start, o
     });
   }
   const click = e => {
-    if (e.target.closest('[data-play=reset]')) {
+    if (e.target.closest('[data-play=done]') && !solved) {
+      settle();
+      if (solved) return;
+      sfx('wrong');
+      onMiss?.();
+      host.querySelector('.pl-status').textContent = spec.nope ?? 'Not yet. Look again.';
+      return;
+    }
+    if (e.target.closest('[data-play=reset]') && (!solved || graded)) {
       state = initial(spec);
       picked = null;
       sfx('swish');

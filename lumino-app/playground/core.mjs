@@ -8,14 +8,19 @@ const SLOP = 6;
 
 /**
  * Make `root` host draggable items. Items match `itemSelector`; zones match `zoneSelector`.
- * onDrop(item, zone) is called when an item is dropped on a zone (zone may be null for "nowhere").
+ * onDrop(item, zone, at) is called when an item is dropped on a zone (zone may be null for "nowhere").
+ * `at` says where in the item it was held: { x, y } as fractions of its size.
  * onPick(item) is called for a tap without movement (tap-to-select fallback).
  */
 export function dragArea(root, { itemSelector, zoneSelector, onDrop, onPick, onStart, canDrag = () => true }) {
   let drag = null;
+  // A mouse drag ends with a click on the item; ignore it so it doesn't count as a tap.
+  let suppressClick = false;
   const zoneAt = (x, y) => document.elementsFromPoint(x, y).map(el => el.closest(zoneSelector)).find(z => z && root.contains(z)) ?? null;
 
   function down(e) {
+    // A drag that never got its click (touch, or a redrawn piece) must not swallow the next tap.
+    suppressClick = false;
     const item = e.target.closest(itemSelector);
     if (!item || !root.contains(item) || !canDrag(item) || (e.pointerType === 'mouse' && e.button !== 0)) return;
     const rect = item.getBoundingClientRect();
@@ -46,17 +51,15 @@ export function dragArea(root, { itemSelector, zoneSelector, onDrop, onPick, onS
   }
   function up(e) {
     if (!drag || e.pointerId !== drag.id) return;
-    const { item, moved, ghost } = drag;
+    const { item, moved, ghost, dx, dy, rect } = drag;
     drag = null;
     root.classList.remove('dragging');
     root.querySelectorAll('.drop-hover').forEach(z => z.classList.remove('drop-hover'));
     item.classList.remove('drag-source');
     ghost?.remove();
     if (e.type === 'pointercancel') return;
-    if (moved) { suppressClick = true; onDrop(item, zoneAt(e.clientX, e.clientY)); }
+    if (moved) { suppressClick = true; onDrop(item, zoneAt(e.clientX, e.clientY), { x: dx / rect.width, y: dy / rect.height }); }
   }
-  // A drag ends with a click on the item; ignore it so it doesn't count as a tap.
-  let suppressClick = false;
   function click(e) {
     const item = e.target.closest(itemSelector);
     if (suppressClick) { suppressClick = false; e.preventDefault(); e.stopPropagation(); return; }

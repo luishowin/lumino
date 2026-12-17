@@ -15,7 +15,7 @@
 // Phase 2 swaps in createLiveTutor, which reads the same events from a Worker endpoint.
 // Nothing in practise.mjs changes when that happens.
 
-import { LESSONS } from './content.mjs?v=78';
+import { LESSONS } from './content.mjs?v=106';
 import { SUBJECTS, subjectById, topicById } from './curriculum.mjs?v=85';
 import { RUNGS } from './socratic.mjs?v=105';
 import { SCENES } from './scenes.mjs?v=105';

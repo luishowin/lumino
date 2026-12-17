@@ -55,7 +55,7 @@ export function bindBalanceWorkshop(root, trial, { challenge, onProgress }) {
       if (button) button.disabled = !moveWeights(trial.state, ...delta);
     }
     control('undo').disabled = !trial.history.length;
-    if (challengeComplete(trial) && challenge) message = 'The crate weighs 6 units. Continue to see why the paired moves worked.';
+    if (challengeComplete(trial) && challenge) message = 'The crate weighs 6 units.';
     if (message) feedback.textContent = message;
     onProgress();
   }
@@ -109,7 +109,8 @@ export function balanceMarkup(challenge) {
     </div>
     <p class="ex" data-equation></p>
     <p class="muted" data-pans></p>
-    <div class="choices" data-predict hidden>
+    <div class="choices" data-predict role="group" aria-labelledby="balance-ask" hidden>
+      <p id="balance-ask"><b>You take 1 off the left pan. What happens?</b></p>
       ${['Left pan gets heavier', 'Right pan gets heavier', 'They stay equal'].map((label, index) =>
         `<button type="button" class="choice" data-balance="${['heavier-left', 'heavier-right', 'equal'][index]}">${label}</button>`).join('')}
     </div>

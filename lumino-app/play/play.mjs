@@ -2,11 +2,11 @@
 // put pieces into a leaf or a circuit, hop a frog along a number line, roll a bike along a track.
 // Rules live in rules.mjs; this file draws them and handles the moving.
 import { dragArea, buzz, esc, keepFocus, openZones } from '../playground/core.mjs?v=106';
-import { obj } from '../objects.mjs?v=106';
+import { obj } from '../objects.mjs?v=107';
 import { sfx, jingle } from '../sound.mjs?v=89';
-import { BACKDROPS } from '../art-manifest.mjs?v=106';
-import { mountGame } from './game.mjs?v=106';
-import { accepts, check, initial, isGame, isSlider, place, snap, tokens, total, tray, zones } from './rules.mjs?v=106';
+import { BACKDROPS } from '../art-manifest.mjs?v=107';
+import { mountGame } from './game.mjs?v=107';
+import { accepts, check, initial, isGame, isSlider, place, snap, tokens, total, tray, zones } from './rules.mjs?v=107';
 
 const reduced = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('reduce-motion');
 

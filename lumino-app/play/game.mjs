@@ -2,7 +2,7 @@
 // "find it several ways" and the celebration; each file in games/ only brings its rules and its drawing.
 import { buzz, keepFocus } from '../playground/core.mjs?v=106';
 import { jingle, sfx } from '../sound.mjs?v=89';
-import { GAMES, checkGame } from './games/registry.mjs?v=106';
+import { GAMES, checkGame } from './games/registry.mjs?v=107';
 
 /** Same options as mountPlay() in play.mjs, which hands over to this for the kinds in games/. */
 export function mountGame(host, spec, { locked = false, graded = false, start, onChange, onSolved, onMiss, celebrate } = {}) {

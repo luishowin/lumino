@@ -1,9 +1,9 @@
 // Weigh-in: put a mystery thing on one pan and weights on the other, then say what it weighs.
 //   { unknowns: [{ obj: 'melon', name: 'melon', is: 7 }], weights: [1, 2, 5, 10], max: 20, unit: 'kg' }
 import { dragArea, openZones } from '../../playground/core.mjs?v=106';
-import { obj } from '../../objects.mjs?v=106';
+import { obj } from '../../objects.mjs?v=107';
 import { sfx } from '../../sound.mjs?v=89';
-import { esc, sum } from '../kit.mjs?v=106';
+import { esc, sum } from '../kit.mjs?v=107';
 
 const things = spec => [...spec.unknowns.map(u => ({ ...u, weight: u.is, unknown: true })), ...spec.weights.map(w => ({ weight: w, name: String(w) }))];
 const load = (spec, ids) => sum(ids.map(i => things(spec)[i].weight));

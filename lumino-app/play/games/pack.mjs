@@ -1,9 +1,9 @@
 // Pack it: fit the blocks into the space so nothing is left empty. Some blocks may be spare.
 //   { cols: 6, height: 4, blocks: [{ w: 3, h: 2, label: '2 × 3', obj: 'carrot' }, …], look: 'garden' | 'rods' }
 import { dragArea } from '../../playground/core.mjs?v=106';
-import { obj } from '../../objects.mjs?v=106';
+import { obj } from '../../objects.mjs?v=107';
 import { sfx } from '../../sound.mjs?v=89';
-import { esc, range, sum } from '../kit.mjs?v=106';
+import { esc, range, sum } from '../kit.mjs?v=107';
 
 const covers = ({ w, h }, [x, y]) => range(h).flatMap(dy => range(w, dx => [x + dx, y + dy]));
 export function free(spec, placed, b, at, skip = b) {

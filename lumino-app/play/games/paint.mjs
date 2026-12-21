@@ -3,7 +3,7 @@
 //   mirror      { mode: 'mirror', cols, rows: ['.RR.', …], colours: ['purple', 'yellow'] }   the left half is painted for you
 //   share       { mode: 'share', cols, rows: 3, want: [{ colour: 'red', cells: 3, label: '¼ red' }, …] }
 import { sfx } from '../../sound.mjs?v=89';
-import { esc, marked, range, sum } from '../kit.mjs?v=106';
+import { esc, marked, range, sum } from '../kit.mjs?v=107';
 
 export const COLOURS = { red: '#F2505A', blue: '#3B9CFF', yellow: '#FFD52E', green: '#43C463', purple: '#A45CFF', orange: '#FF9636', pink: '#FF8FC1', white: '#FFFFFF' };
 const ring = range(6, i => {

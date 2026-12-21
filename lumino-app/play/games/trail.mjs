@@ -2,9 +2,9 @@
 // time) or the stones you step on must add up to a target.
 //   { cols, cells: [5, 10, 12, …], start, end, rule: { type: 'multiple', of: 5 }, look: 'maze' | 'stones', rider }
 import { buzz } from '../../playground/core.mjs?v=106';
-import { obj } from '../../objects.mjs?v=106';
+import { obj } from '../../objects.mjs?v=107';
 import { sfx } from '../../sound.mjs?v=89';
-import { esc, sum } from '../kit.mjs?v=106';
+import { esc, sum } from '../kit.mjs?v=107';
 
 const near = ({ cols, cells }, a, b) => cells[b] != null && (Math.abs(a - b) === cols || (Math.abs(a - b) === 1 && Math.floor(a / cols) === Math.floor(b / cols)));
 const total = (spec, path) => sum(path.map(i => Number(spec.cells[i]) || 0));

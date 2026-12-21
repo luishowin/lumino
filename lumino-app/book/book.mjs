@@ -3,9 +3,9 @@
 // tutor to fill in the rest, and the word opens a final challenge that joins two or three games. Other subjects use the
 // same screen with the two or three hands-on pages their lesson already has.
 import { balanceMarkup, bindBalanceWorkshop, challengeComplete, createTrial } from '../balance-workshop.mjs?v=106';
-import { obj } from '../objects.mjs?v=106';
-import { describe as describePlay, solution } from '../play/rules.mjs?v=106';
-import { mountPlay, setScene } from '../play/play.mjs?v=106';
+import { obj } from '../objects.mjs?v=107';
+import { describe as describePlay, solution } from '../play/rules.mjs?v=107';
+import { mountPlay, setScene } from '../play/play.mjs?v=107';
 import { escapeHTML as esc } from '../profile.mjs?v=106';
 import { RUNGS, hintLadder } from '../socratic.mjs?v=105';
 import { sfx } from '../sound.mjs?v=89';

@@ -4,9 +4,9 @@
 //   rule     { pairs: [[1, 5], [2, 7]], cards: […], slots: 2 }   one rule must work for every pair
 //   input    { ops: ['+10', '×2'], to: 60, inputs: [10, 20, 30] }   what went in?
 import { dragArea } from '../../playground/core.mjs?v=106';
-import { obj } from '../../objects.mjs?v=106';
+import { obj } from '../../objects.mjs?v=107';
 import { sfx } from '../../sound.mjs?v=89';
-import { apply, esc, piece, put, range } from '../kit.mjs?v=106';
+import { apply, esc, piece, put, range } from '../kit.mjs?v=107';
 
 const pairsOf = spec => spec.pairs ?? [[spec.from, spec.to]];
 const pool = spec => spec.inputs ?? spec.cards;

@@ -1,7 +1,7 @@
 // Dominoes: each end must be worth the same as the end it touches. The tiles are listed in their right order.
 //   { tiles: [['Start', '45 − 20'], ['25', '60 − 30'], …] }
 import { dragArea } from '../../playground/core.mjs?v=106';
-import { esc, face, faceLabel, range, shuffle } from '../kit.mjs?v=106';
+import { esc, face, faceLabel, range, shuffle } from '../kit.mjs?v=107';
 
 export const rules = {
   initial: () => ({ row: [0] }),

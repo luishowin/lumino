@@ -2,7 +2,7 @@
 // One sprite is added to the page once; each object is then a tiny <svg><use/></svg>, so hundreds stay cheap.
 // Every symbol uses a 64 × 64 box, a dark outline, a glossy gradient and a highlight.
 // An object with a picture in art-manifest.mjs (cut from an art sheet by scripts/cut-sheets.py) shows that instead.
-import { PICTURES } from './art-manifest.mjs?v=106';
+import { PICTURES } from './art-manifest.mjs?v=107';
 
 const INK = '#3B2417';
 const line = `stroke="${INK}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"`;

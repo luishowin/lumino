@@ -1,8 +1,8 @@
 // A picture for every answer option, worked out from its words, so choices read as illustrated cards.
 // Maths options are drawn as what they mean (fruit, base-ten blocks, chapati fractions, groups).
 // Other options get the everyday object their words point to. The picture never depends on which option is right.
-import { obj } from './objects.mjs?v=106';
-import { renderVisual } from './visuals.mjs?v=106';
+import { obj } from './objects.mjs?v=107';
+import { renderVisual } from './visuals.mjs?v=107';
 
 // Checked in order; the first rule whose pattern matches the option wins.
 const WORDS = [

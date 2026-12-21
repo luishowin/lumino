@@ -7,9 +7,9 @@
 //   sudoku    { look: 'sudoku', rows: [[1, null, …] × 4], symbols: ['mango', …] }
 //   mobile    { look: 'mobile', mobile: [[null, 6], [4, null]], tiles: […] }                    every arm must hang level
 import { dragArea, openZones } from '../../playground/core.mjs?v=106';
-import { obj } from '../../objects.mjs?v=106';
+import { obj } from '../../objects.mjs?v=107';
 import { sfx } from '../../sound.mjs?v=89';
-import { esc, piece, put, range, shuffle, sum } from '../kit.mjs?v=106';
+import { esc, piece, put, range, shuffle, sum } from '../kit.mjs?v=107';
 
 /** Turn any look into cells (a value, or null for a blank) and lines (the rules between them). */
 export function compile(spec) {

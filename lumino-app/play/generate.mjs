@@ -1,10 +1,10 @@
 // Endless puzzle books: fresh pages made from the same games as the lessons, at three levels.
 // One book, level and number always make the same pages. Every puzzle is solved here before anybody sees it.
-import { apply, digitOf, fits, random, range, shuffle, sum } from './kit.mjs?v=106';
-import { PICTURES as DOT_PICTURES } from './games/dots.mjs?v=106';
-import { solve as solveDials } from './games/dials.mjs?v=106';
-import { GAMES } from './games/registry.mjs?v=106';
-import { check, initial, solution } from './rules.mjs?v=106';
+import { apply, digitOf, fits, random, range, shuffle, sum } from './kit.mjs?v=107';
+import { PICTURES as DOT_PICTURES } from './games/dots.mjs?v=107';
+import { solve as solveDials } from './games/dials.mjs?v=107';
+import { GAMES } from './games/registry.mjs?v=107';
+import { check, initial, solution } from './rules.mjs?v=107';
 
 export const LEVELS = ['Easy', 'Medium', 'Tricky'];
 export const PAGES = 6;

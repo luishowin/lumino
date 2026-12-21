@@ -889,6 +889,13 @@ html:not(.reduce-motion) .update-toast{animation:enter .35s var(--ease) both}
   .dock .dock-expand{display:none}
   .dock .daily-lesson,.dock.is-compact .daily-lesson{position:absolute;inset:auto 0 calc(1rem + var(--safe-bottom)) var(--rail);padding-inline:var(--gutter)}
   .map-toast{bottom:calc(5rem + var(--safe-bottom));margin-left:calc(var(--rail) / 2)}
+  /* On the map the park runs to the left edge and the rail floats over it:
+     no dark panel, the path column stays centred in the space beside the pill. */
+  .home.has-roadmap > .body{margin-left:0}
+  .home.has-roadmap > .topbar{left:0;padding-left:calc(var(--rail) + var(--gutter))}
+  .has-roadmap .map-band{padding-left:calc(var(--rail) + 1.15rem)}
+  .has-roadmap .dock::after{display:none}
+  .has-roadmap .shortcut-offer{margin-left:calc(var(--rail) + var(--gutter))}
 }
 @media (orientation:landscape) and (max-height:24rem){
   .dock .tabs{grid-auto-rows:minmax(3.3rem,auto)}

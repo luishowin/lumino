@@ -32,13 +32,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hedvig+Letters+Serif&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="../adventure/adventure.css?v=81">
-  <link rel="stylesheet" href="./app.css?v=105">
+  <link rel="stylesheet" href="./app.css?v=107">
   <link rel="stylesheet" href="./story-lesson.css?v=105">
   <link rel="stylesheet" href="./practise.css?v=105">
   <link rel="stylesheet" href="./visuals.css?v=105">
   <link rel="stylesheet" href="./scenes.css?v=105">
   <link rel="stylesheet" href="./playground/playground.css?v=105">
-  <link rel="stylesheet" href="./play/play.css?v=106">
+  <link rel="stylesheet" href="./play/play.css?v=107">
   <link rel="stylesheet" href="./play/games.css?v=106">
   <link rel="stylesheet" href="./book/book.css?v=106">
 </head>
@@ -109,13 +109,13 @@
         document.body.append(bar);
       });
       entry.type = 'module';
-      entry.src = '../app.js?v=106';
+      entry.src = '../app.js?v=107';
       entry.addEventListener('load', () => setTimeout(checkStartup, 1500));
       entry.addEventListener('error', checkStartup);
       document.body.append(entry);
 
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('../sw.js')
+        navigator.serviceWorker.register('../sw.js?v=107')
           .then(registration => {
             window.__luminoSW = registration;
             if (registration.active) return registration.update();

@@ -5,7 +5,7 @@
 // Its state is either { zones: { zoneId: [tokenId, …] } } for drag-into-place kinds,
 // or { value: number } for the slider kinds (hop, track). Tokens not in a zone are in the tray.
 // The puzzle games in games/ keep their own rules; the functions here hand over to them.
-import { GAMES, checkGame, solveGame } from './games/registry.mjs?v=106';
+import { GAMES, checkGame, solveGame } from './games/registry.mjs?v=107';
 
 export const PLAY_KINDS = ['collect', 'share', 'sort', 'order', 'slots', 'hop', 'track', 'balance', 'workshop', ...Object.keys(GAMES)];
 export const isGame = spec => Object.hasOwn(GAMES, spec.kind);

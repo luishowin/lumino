@@ -1,11 +1,11 @@
 import { escapeHTML as esc } from './profile.mjs?v=106';
 import { createDictation, recognitionSupported, say, hush } from './speech.mjs?v=1';
-import { renderVisual } from './visuals.mjs?v=106';
-import { optionsHTML } from './option-art.mjs?v=106';
+import { renderVisual } from './visuals.mjs?v=107';
+import { optionsHTML } from './option-art.mjs?v=107';
 import { dragArea, buzz } from './playground/core.mjs?v=106';
-import { mountPlay } from './play/play.mjs?v=106';
+import { mountPlay } from './play/play.mjs?v=107';
 import { accepts as playAccepts, check as checkPlay, describe as describePlay, initial as initialPlay,
-  solution as playSolution, tokens as playTokens } from './play/rules.mjs?v=106';
+  solution as playSolution, tokens as playTokens } from './play/rules.mjs?v=107';
 import { sfx } from './sound.mjs?v=89';
 import { RUNGS, canRetry, hintLadder, nudgeFor } from './socratic.mjs?v=105';
 

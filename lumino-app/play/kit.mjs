@@ -1,6 +1,6 @@
 // Shared parts for the puzzle games: small pure helpers, number clues, and the pictures that go on cards.
-import { obj } from '../objects.mjs?v=106';
-import { renderVisual } from '../visuals.mjs?v=106';
+import { obj } from '../objects.mjs?v=107';
+import { renderVisual } from '../visuals.mjs?v=107';
 
 export const esc = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export const range = (n, make = i => i) => Array.from({ length: n }, (_, i) => make(i));

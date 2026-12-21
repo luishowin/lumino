@@ -2,9 +2,9 @@
 //   digits  { dials: [{ label: 'hundreds' }, …], clues: [{ text, digit: ['tens', 4] }, …] }        clues test the whole number (kit.mjs fits())
 //   values  { dials: [{ obj: 'mango', max: 10 }, …], clues: [{ show: [['mango', 2]], equals: 10, add: [2, 0] }, …] }   add: how many of each dial
 import { buzz } from '../../playground/core.mjs?v=106';
-import { obj } from '../../objects.mjs?v=106';
+import { obj } from '../../objects.mjs?v=107';
 import { sfx } from '../../sound.mjs?v=89';
-import { esc, fits, range, sum } from '../kit.mjs?v=106';
+import { esc, fits, range, sum } from '../kit.mjs?v=107';
 
 const top = dial => dial.max ?? 9, low = dial => dial.min ?? 0;
 const holds = (clue, values) => clue.add ? sum(clue.add.map((n, i) => n * values[i])) === clue.equals : fits(clue, Number(values.join('')));

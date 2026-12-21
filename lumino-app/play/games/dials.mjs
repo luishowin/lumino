@@ -4,7 +4,7 @@
 import { buzz } from '../../playground/core.mjs?v=106';
 import { obj } from '../../objects.mjs?v=107';
 import { sfx } from '../../sound.mjs?v=89';
-import { esc, fits, range, sum } from '../kit.mjs?v=107';
+import { esc, fits, range, sum } from '../kit.mjs?v=108';
 
 const top = dial => dial.max ?? 9, low = dial => dial.min ?? 0;
 const holds = (clue, values) => clue.add ? sum(clue.add.map((n, i) => n * values[i])) === clue.equals : fits(clue, Number(values.join('')));

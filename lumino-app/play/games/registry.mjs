@@ -1,18 +1,18 @@
 // Every puzzle game: its rules (pure, used by tests and the lesson check) and how it is drawn and played.
-import * as trail from './trail.mjs?v=107';
-import * as dots from './dots.mjs?v=107';
-import * as paint from './paint.mjs?v=107';
-import * as match from './match.mjs?v=107';
-import * as grid from './grid.mjs?v=107';
-import * as machine from './machine.mjs?v=107';
-import * as suspects from './suspects.mjs?v=107';
-import * as cut from './cut.mjs?v=107';
-import * as pack from './pack.mjs?v=107';
-import * as forge from './forge.mjs?v=107';
-import * as weigh from './weigh.mjs?v=107';
-import * as spot from './spot.mjs?v=107';
-import * as chain from './chain.mjs?v=107';
-import * as dials from './dials.mjs?v=107';
+import * as trail from './trail.mjs?v=108';
+import * as dots from './dots.mjs?v=108';
+import * as paint from './paint.mjs?v=108';
+import * as match from './match.mjs?v=108';
+import * as grid from './grid.mjs?v=108';
+import * as machine from './machine.mjs?v=108';
+import * as suspects from './suspects.mjs?v=108';
+import * as cut from './cut.mjs?v=108';
+import * as pack from './pack.mjs?v=108';
+import * as forge from './forge.mjs?v=108';
+import * as weigh from './weigh.mjs?v=108';
+import * as spot from './spot.mjs?v=108';
+import * as chain from './chain.mjs?v=108';
+import * as dials from './dials.mjs?v=108';
 
 export const GAMES = { trail, dots, paint, match, grid, machine, suspects, cut, pack, forge, weigh, spot, chain, dials };
 

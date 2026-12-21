@@ -105,7 +105,7 @@ const svg = (paths, cls = 'pr-icon') => `<svg class="${cls}" viewBox="0 0 24 24"
 /** A class card's picture: the objects its play activity uses, so every class has a bright thumbnail. */
 export function classArt(lesson) {
   const play = lesson.play ?? {};
-  const names = [play.obj, ...(play.items ?? []).map(item => item?.obj), ...(play.bins ?? []).map(bin => bin.obj),
+  const names = [...(lesson.book?.pages ?? []).map(page => page.art), play.obj, ...(play.items ?? []).map(item => item?.obj), ...(play.bins ?? []).map(bin => bin.obj),
     ...(play.pieces ?? []).map(piece => piece.obj), play.center, play.container];
   const picked = [...new Set(names.filter(name => name && OBJECTS.includes(name)))].slice(0, 3);
   if (!picked.length) picked.push({ math: 'coin', physics: 'cart', chemistry: 'beaker', biology: 'leaf', english: 'book' }[lesson.subject] ?? 'book');

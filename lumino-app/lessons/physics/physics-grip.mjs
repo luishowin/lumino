@@ -8,27 +8,317 @@ export default {
     "hook": "Two carts begin braking side by side. One rolls past the other before stopping. What could the tyres have changed?",
     "tutorLine": "Start the ruler where braking starts."
   },
-  "play": {
-    "hints": [
-      "Where does the cart start braking?",
-      "How far does it slide after that?",
-      "What is 4 m plus the braking distance?"
+  "book": {
+    "word": "BRAKES",
+    "scene": "workshop",
+    "pages": [
+      {
+        "id": "phy-gr-stop",
+        "title": "Where does it stop?",
+        "art": "cart",
+        "prompt": "The cart brakes at the 4 m line and grippy tyres stop it 5 m later. Roll it there.",
+        "play": {
+          "kind": "track",
+          "obj": "cart",
+          "from": 0,
+          "to": 12,
+          "tick": 1,
+          "labelEvery": 2,
+          "start": 4,
+          "flagAt": 4,
+          "target": 9,
+          "unit": "m",
+          "info": "Brake line at 4 m · braking distance 5 m"
+        },
+        "hints": [
+          "Where does the cart start braking?",
+          "How far does it slide after that?",
+          "What is 4 m plus the braking distance?"
+        ],
+        "why": "4 m + 5 m of braking: it stops at 9 m."
+      },
+      {
+        "id": "phy-gr-measure",
+        "title": "Measure the stop",
+        "art": "ruler",
+        "prompt": "The cart braked at the 3 m line and stopped at 11 m. Build its braking distance.",
+        "play": {
+          "kind": "collect",
+          "target": 8,
+          "unit": "m",
+          "items": [
+            {
+              "obj": "ruler",
+              "value": 1,
+              "label": "1 m",
+              "count": 10
+            }
+          ]
+        },
+        "hints": [
+          "Where did the braking begin?",
+          "Where did the cart come to rest?",
+          "How far is it from the brake line to the stop?"
+        ],
+        "why": "Braking distance = stop − brake line = 11 − 3 = 8 m."
+      },
+      {
+        "id": "phy-gr-surfaces",
+        "title": "Shortest stop first",
+        "art": "tyre",
+        "prompt": "Put the surfaces in order of braking distance, shortest first.",
+        "play": {
+          "kind": "order",
+          "items": [
+            {
+              "obj": "water",
+              "text": "Wet road: 7 m"
+            },
+            {
+              "obj": "ice",
+              "text": "Ice: 12 m"
+            },
+            {
+              "obj": "tyre",
+              "text": "Dry road: 4 m"
+            },
+            {
+              "obj": "seedling",
+              "text": "Grass: 6 m"
+            }
+          ],
+          "answer": [
+            "Dry road: 4 m",
+            "Grass: 6 m",
+            "Wet road: 7 m",
+            "Ice: 12 m"
+          ]
+        },
+        "hints": [
+          "Which surface took the fewest metres to stop?",
+          "Which one is most slippery?",
+          "Do more metres mean more or less grip?"
+        ],
+        "why": "More grip allows more braking force, so a shorter stop."
+      },
+      {
+        "id": "phy-gr-grip",
+        "title": "More or less grip?",
+        "art": "tyre",
+        "prompt": "Sort each one: does it give the tyre more grip, or less?",
+        "play": {
+          "kind": "sort",
+          "bins": [
+            {
+              "id": "more",
+              "label": "More grip"
+            },
+            {
+              "id": "less",
+              "label": "Less grip"
+            }
+          ],
+          "items": [
+            {
+              "text": "Deep tread",
+              "bin": "more"
+            },
+            {
+              "text": "Bald tyre",
+              "bin": "less"
+            },
+            {
+              "text": "Dry road",
+              "bin": "more"
+            },
+            {
+              "text": "Icy road",
+              "bin": "less"
+            },
+            {
+              "text": "Sticky rubber",
+              "bin": "more"
+            },
+            {
+              "text": "Oil patch",
+              "bin": "less"
+            }
+          ]
+        },
+        "hints": [
+          "Would this make the tyre slide more easily?",
+          "Which would you rather drive on in the rain?",
+          "What does tread do with water?"
+        ],
+        "why": "Grip comes from rough, dry contact between tyre and road."
+      },
+      {
+        "id": "phy-gr-tape",
+        "title": "Check the tape",
+        "art": "magnifier",
+        "prompt": "Two braking distances were measured wrongly. Find them.",
+        "play": {
+          "kind": "spot",
+          "nope": "That one is right. Take the brake line from the stop.",
+          "items": [
+            {
+              "show": {
+                "obj": "ruler",
+                "text": "Brake at 2 m, stop at 9 m"
+              },
+              "says": "7 m"
+            },
+            {
+              "show": {
+                "obj": "ruler",
+                "text": "Brake at 5 m, stop at 8 m"
+              },
+              "says": "13 m",
+              "fix": "3 m"
+            },
+            {
+              "show": {
+                "obj": "ruler",
+                "text": "Brake at 0 m, stop at 6 m"
+              },
+              "says": "6 m"
+            },
+            {
+              "show": {
+                "obj": "ruler",
+                "text": "Brake at 4 m, stop at 10 m"
+              },
+              "says": "10 m",
+              "fix": "6 m"
+            },
+            {
+              "show": {
+                "obj": "ruler",
+                "text": "Brake at 3 m, stop at 11 m"
+              },
+              "says": "8 m"
+            }
+          ]
+        },
+        "hints": [
+          "Where should the measurement start?",
+          "Did someone add the two marks together?",
+          "Did someone measure from 0 instead of the brake line?"
+        ],
+        "why": "Measure from the brake line, not from the start of the track."
+      },
+      {
+        "id": "phy-gr-which",
+        "title": "Which tyre?",
+        "art": "tyre",
+        "prompt": "Find the grippy tyre’s braking distance in metres.",
+        "play": {
+          "kind": "suspects",
+          "suspects": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "clues": [
+            {
+              "text": "It took more than 4 m to stop.",
+              "more": 4
+            },
+            {
+              "text": "It stopped before the 9 m mark.",
+              "less": 9
+            },
+            {
+              "text": "Its distance is an even number of metres.",
+              "even": true
+            },
+            {
+              "text": "It beat the 7 m of the wet tyre.",
+              "less": 7
+            }
+          ]
+        },
+        "hints": [
+          "Which distances does the first clue rule out?",
+          "Which numbers are even?",
+          "Which is shorter than the wet tyre’s stop?"
+        ],
+        "why": "Only 6 m fits every clue."
+      }
     ],
-    "kind": "track",
-    "prompt": "The cart starts braking at the 4 m line. Grippy tyres stop it 5 m later. Roll it to where it stops.",
-    "obj": "cart",
-    "from": 0,
-    "to": 12,
-    "tick": 1,
-    "labelEvery": 2,
-    "start": 4,
-    "flagAt": 4,
-    "target": 9,
-    "unit": "m",
-    "info": "Brake line at 4 m · braking distance 5 m",
-    "tutorLine": "Start counting at the brake line.",
-    "why": "4 m + 5 m of braking: it stops at 9 m.",
-    "bridge": "Braking distance starts at the brake line. Let’s compare grip."
+    "final": {
+      "title": "Wet against dry",
+      "art": "tyre",
+      "why": "Wet: 7 m. Dry: 4 m. The grippier stop saved 3 m.",
+      "steps": [
+        {
+          "prompt": "Brakes go on at the 5 m line. Wet tyres stop 7 m later. Roll the cart there.",
+          "play": {
+            "kind": "track",
+            "obj": "cart",
+            "from": 0,
+            "to": 16,
+            "tick": 1,
+            "labelEvery": 2,
+            "target": 12,
+            "unit": "m",
+            "start": 5,
+            "flagAt": 5
+          },
+          "hints": [
+            "Where does braking start?",
+            "How far does it slide after that?",
+            "What is 5 add 7?"
+          ]
+        },
+        {
+          "prompt": "Dry tyres brake at the same line and stop 4 m later. Roll the cart there.",
+          "play": {
+            "kind": "track",
+            "obj": "cart",
+            "from": 0,
+            "to": 16,
+            "tick": 1,
+            "labelEvery": 2,
+            "target": 9,
+            "unit": "m",
+            "start": 5,
+            "flagAt": 5
+          },
+          "hints": [
+            "Is the brake line in the same place?",
+            "How far does this cart slide?",
+            "What is 5 add 4?"
+          ]
+        },
+        {
+          "prompt": "How much shorter is the dry stop? Build it with 1 m rulers.",
+          "play": {
+            "kind": "collect",
+            "target": 3,
+            "unit": "m",
+            "items": [
+              {
+                "obj": "ruler",
+                "value": 1,
+                "label": "1 m",
+                "count": 8
+              }
+            ]
+          },
+          "hints": [
+            "Where did the wet cart stop?",
+            "Where did the dry cart stop?",
+            "How far apart are the two stops?"
+          ]
+        }
+      ]
+    }
   },
   "goal": [
     "Measure braking distance from the brake line",

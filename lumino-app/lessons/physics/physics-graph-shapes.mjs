@@ -8,63 +8,347 @@ export default {
     "hook": "A journey leaves a line on a screen. Can you find the moment the cart waited without seeing it move?",
     "tutorLine": "Read the labels before following the line."
   },
-  "play": {
-    "hints": [
-      "What does a flat line say about the distance?",
-      "What does a straight slope say about the speed?",
-      "What would a line that gets steeper and steeper mean?"
-    ],
-    "kind": "sort",
-    "prompt": "Match each journey to the shape of its distance–time graph.",
-    "bins": [
+  "book": {
+    "word": "GRAPHS",
+    "scene": "workshop",
+    "pages": [
       {
-        "id": "flat",
-        "label": "Flat line"
+        "id": "phy-gs-shapes",
+        "title": "Match the shape",
+        "art": "graph",
+        "prompt": "Match each journey to the shape of its distance–time graph.",
+        "play": {
+          "kind": "sort",
+          "bins": [
+            {
+              "id": "flat",
+              "label": "Flat line"
+            },
+            {
+              "id": "straight",
+              "label": "Straight slope"
+            },
+            {
+              "id": "curve",
+              "label": "Curve getting steeper"
+            }
+          ],
+          "items": [
+            {
+              "text": "Cart waiting at a gate",
+              "obj": "cart",
+              "bin": "flat"
+            },
+            {
+              "text": "Bike at a steady 5 m/s",
+              "obj": "bike",
+              "bin": "straight"
+            },
+            {
+              "text": "Ball rolling faster down a ramp",
+              "obj": "ball",
+              "bin": "curve"
+            },
+            {
+              "text": "Bus parked at a stop",
+              "obj": "bus",
+              "bin": "flat"
+            },
+            {
+              "text": "Runner jogging evenly",
+              "obj": "runner",
+              "bin": "straight"
+            },
+            {
+              "text": "Car pulling away from lights",
+              "obj": "car",
+              "bin": "curve"
+            }
+          ]
+        },
+        "hints": [
+          "What does a flat line say about the distance?",
+          "What does a straight slope say about the speed?",
+          "What would a line that gets steeper and steeper mean?"
+        ],
+        "why": "Flat: stopped. Straight slope: steady speed. Steepening curve: speeding up."
       },
       {
-        "id": "straight",
-        "label": "Straight slope"
+        "id": "phy-gs-across",
+        "title": "Read across",
+        "art": "cart",
+        "prompt": "At 2 s the cart has gone 6 m at a steady speed. Drag it to 4 s.",
+        "play": {
+          "kind": "track",
+          "obj": "cart",
+          "from": 0,
+          "to": 16,
+          "tick": 1,
+          "labelEvery": 2,
+          "target": 12,
+          "unit": "m"
+        },
+        "hints": [
+          "How far does the cart go each second?",
+          "How many more seconds is it from 2 s to 4 s?",
+          "Does a steady line add the same distance every second?"
+        ],
+        "why": "3 m each second: 12 m at 4 s."
       },
       {
-        "id": "curve",
-        "label": "Curve getting steeper"
+        "id": "phy-gs-flat",
+        "title": "Flat or rising?",
+        "art": "graph",
+        "prompt": "Sort each part of the graph: is the cart moving, or waiting?",
+        "play": {
+          "kind": "sort",
+          "bins": [
+            {
+              "id": "moving",
+              "label": "Moving"
+            },
+            {
+              "id": "waiting",
+              "label": "Waiting"
+            }
+          ],
+          "items": [
+            {
+              "text": "6 m → 6 m",
+              "bin": "waiting"
+            },
+            {
+              "text": "0 m → 8 m",
+              "bin": "moving"
+            },
+            {
+              "text": "10 m → 15 m",
+              "bin": "moving"
+            },
+            {
+              "text": "15 m → 15 m",
+              "bin": "waiting"
+            },
+            {
+              "text": "Line goes straight across",
+              "bin": "waiting"
+            },
+            {
+              "text": "Line climbs",
+              "bin": "moving"
+            }
+          ]
+        },
+        "hints": [
+          "Does the distance change in this part?",
+          "What does a line that goes straight across look like on the distance axis?",
+          "Can the clock run while the cart stays put?"
+        ],
+        "why": "A flat part adds time but no distance."
+      },
+      {
+        "id": "phy-gs-stories",
+        "title": "Shape and story",
+        "art": "people",
+        "prompt": "Join each graph shape to the journey it tells.",
+        "play": {
+          "kind": "match",
+          "mode": "lines",
+          "pairs": [
+            [
+              "Flat line",
+              "Waiting at the gate"
+            ],
+            [
+              "Steep rise",
+              "Racing downhill"
+            ],
+            [
+              "Gentle rise",
+              "Strolling slowly"
+            ],
+            [
+              "Line falls back to 0",
+              "Coming back home"
+            ]
+          ]
+        },
+        "hints": [
+          "Is the distance from home changing?",
+          "Is it changing quickly or slowly?",
+          "What happens to the distance from home on the way back?"
+        ],
+        "why": "Steeper means faster, flat means stopped, falling means coming back."
+      },
+      {
+        "id": "phy-gs-readings",
+        "title": "Wrong readings",
+        "art": "clock",
+        "prompt": "The cart goes 3 m each second, then waits from 5 s to 7 s. Find the wrong readings.",
+        "play": {
+          "kind": "spot",
+          "nope": "That reading is right. Count 3 m each second.",
+          "items": [
+            {
+              "show": {
+                "obj": "clock",
+                "text": "At 1 s"
+              },
+              "says": "3 m"
+            },
+            {
+              "show": {
+                "obj": "clock",
+                "text": "At 3 s"
+              },
+              "says": "6 m",
+              "fix": "9 m"
+            },
+            {
+              "show": {
+                "obj": "clock",
+                "text": "At 5 s"
+              },
+              "says": "15 m"
+            },
+            {
+              "show": {
+                "obj": "clock",
+                "text": "At 6 s"
+              },
+              "says": "18 m",
+              "fix": "15 m"
+            },
+            {
+              "show": {
+                "obj": "clock",
+                "text": "At 7 s"
+              },
+              "says": "15 m"
+            }
+          ]
+        },
+        "hints": [
+          "How far has the cart gone after 3 seconds of rolling?",
+          "What happens to the distance while it waits?",
+          "Is the cart still moving at 6 s?"
+        ],
+        "why": "While the cart waits, the distance stays at 15 m."
+      },
+      {
+        "id": "phy-gs-dots",
+        "title": "Every second",
+        "art": "star",
+        "prompt": "The cart goes 3 m each second. Join its distances in order.",
+        "play": {
+          "kind": "dots",
+          "picture": "rocket",
+          "labels": [
+            0,
+            3,
+            6,
+            9,
+            12,
+            15,
+            18,
+            21,
+            24,
+            27,
+            30
+          ]
+        },
+        "hints": [
+          "Where does the cart start?",
+          "How much does each second add?",
+          "What comes 3 after 12?"
+        ],
+        "why": "Equal steps every second make a straight, steady line."
       }
     ],
-    "items": [
-      {
-        "text": "Cart waiting at a gate",
-        "obj": "cart",
-        "bin": "flat"
-      },
-      {
-        "text": "Bike at a steady 5 m/s",
-        "obj": "bike",
-        "bin": "straight"
-      },
-      {
-        "text": "Ball rolling faster down a ramp",
-        "obj": "ball",
-        "bin": "curve"
-      },
-      {
-        "text": "Bus parked at a stop",
-        "obj": "bus",
-        "bin": "flat"
-      },
-      {
-        "text": "Runner jogging evenly",
-        "obj": "runner",
-        "bin": "straight"
-      },
-      {
-        "text": "Car pulling away from lights",
-        "obj": "car",
-        "bin": "curve"
-      }
-    ],
-    "tutorLine": "Stopped, steady, or speeding up?",
-    "why": "Flat: stopped. Straight slope: steady speed. Steepening curve: speeding up.",
-    "bridge": "Let’s read across, then up."
+    "final": {
+      "title": "The delivery",
+      "art": "parcel",
+      "why": "8 m, a flat wait, then 12 m more: 20 m in all.",
+      "steps": [
+        {
+          "prompt": "The cart rolls 2 m each second for 4 seconds. Drag it to the distance.",
+          "play": {
+            "kind": "track",
+            "obj": "cart",
+            "from": 0,
+            "to": 24,
+            "tick": 1,
+            "labelEvery": 4,
+            "target": 8,
+            "unit": "m"
+          },
+          "hints": [
+            "How far does it go each second?",
+            "For how many seconds?",
+            "What is 2 four times?"
+          ]
+        },
+        {
+          "prompt": "It waits for 3 s, then rolls 4 m each second for 3 s. Drag it to the total.",
+          "play": {
+            "kind": "track",
+            "obj": "cart",
+            "from": 0,
+            "to": 24,
+            "tick": 1,
+            "labelEvery": 4,
+            "target": 20,
+            "unit": "m",
+            "start": 8,
+            "flagAt": 8
+          },
+          "hints": [
+            "Does the wait add any distance?",
+            "How far is the second roll?",
+            "Where was the cart before it rolled again?"
+          ]
+        },
+        {
+          "prompt": "Sort the three parts of its graph.",
+          "play": {
+            "kind": "sort",
+            "bins": [
+              {
+                "id": "gentle",
+                "label": "Gentle rise"
+              },
+              {
+                "id": "flat",
+                "label": "Flat"
+              },
+              {
+                "id": "steep",
+                "label": "Steep rise"
+              }
+            ],
+            "items": [
+              {
+                "text": "2 m each second",
+                "bin": "gentle"
+              },
+              {
+                "text": "The 3 s wait",
+                "bin": "flat"
+              },
+              {
+                "text": "4 m each second",
+                "bin": "steep"
+              }
+            ]
+          },
+          "hints": [
+            "Which part adds no distance?",
+            "Which part goes faster?",
+            "Does faster make the line steeper or flatter?"
+          ]
+        }
+      ]
+    }
   },
   "goal": [
     "Read time and total distance from a graph",

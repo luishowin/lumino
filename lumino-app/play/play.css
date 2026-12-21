@@ -141,7 +141,9 @@
 .pl-scene-circuit.done .pl-sockets::before{border-color:#FFC928;box-shadow:0 0 18px #FFE135}
 .pl-scene-circuit .pl-socket{position:relative;z-index:1;background:#fff}
 .pl-scene-grid .pl-sockets{grid-template-columns:repeat(2,minmax(0,1fr));max-width:16rem}
-.pl-sentence{max-width:34rem;padding:.4rem;font:600 1.2rem/2.6 var(--serif);text-align:center}
+/* A sentence with gaps: a card of its own so it reads over any backdrop. A <div>, because the sockets inside are blocks. */
+.pl-sentence{max-width:34rem;padding:.55rem .8rem;border-radius:1rem;background:rgb(255 252 242 / .94);box-shadow:0 2px 0 rgb(16 34 44 / .18);color:var(--pl-ink);font:600 1.2rem/2.6 var(--serif);text-align:center}
+@container lesson (max-width:31.99rem){.pl-sentence{font-size:1.05rem;line-height:2.4}.pl-sentence .pl-socket{min-width:5.5rem}}
 .pl-sentence .pl-socket{display:inline-grid;vertical-align:middle;min-width:7rem;min-height:3rem;margin-inline:.2rem;line-height:1.2}
 .pl-result{display:flex;gap:.6rem;justify-content:center}
 .pl-result span{width:3.4rem;height:3.4rem;animation:pl-rise .6s var(--pl-spring) both;animation-delay:calc(var(--i) * .15s)}

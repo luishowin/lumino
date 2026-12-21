@@ -8,25 +8,326 @@ export default {
     "hook": "Two carts pass the same mark. One travels four metres each second. What would you need to know about the other cart to say which is faster?",
     "tutorLine": "Say the distance first, then the time."
   },
-  "play": {
-    "hints": [
-      "How far does the cart go in one second?",
-      "How many seconds will it travel?",
-      "Where is the cart after the first second?"
+  "book": {
+    "word": "METRES",
+    "scene": "workshop",
+    "pages": [
+      {
+        "id": "phy-su-two-seconds",
+        "title": "Two seconds",
+        "art": "cart",
+        "prompt": "This cart travels 4 metres each second. Drag it to where it will be after 2 seconds.",
+        "play": {
+          "kind": "track",
+          "obj": "cart",
+          "from": 0,
+          "to": 16,
+          "tick": 1,
+          "labelEvery": 2,
+          "target": 8,
+          "unit": "m",
+          "info": "4 m/s means 4 metres every second"
+        },
+        "hints": [
+          "How far does the cart go in one second?",
+          "How many seconds will it travel?",
+          "Where is the cart after the first second?"
+        ],
+        "why": "4 m each second for 2 seconds is 8 m."
+      },
+      {
+        "id": "phy-su-readings",
+        "title": "What does it measure?",
+        "art": "ruler",
+        "prompt": "Sort each reading: is it a distance, a time or a speed?",
+        "play": {
+          "kind": "sort",
+          "bins": [
+            {
+              "id": "distance",
+              "label": "Distance"
+            },
+            {
+              "id": "time",
+              "label": "Time"
+            },
+            {
+              "id": "speed",
+              "label": "Speed"
+            }
+          ],
+          "items": [
+            {
+              "text": "12 m",
+              "bin": "distance"
+            },
+            {
+              "text": "3 s",
+              "bin": "time"
+            },
+            {
+              "text": "5 m/s",
+              "bin": "speed"
+            },
+            {
+              "text": "9 km",
+              "bin": "distance"
+            },
+            {
+              "text": "2 h",
+              "bin": "time"
+            },
+            {
+              "text": "40 km/h",
+              "bin": "speed"
+            },
+            {
+              "text": "15 min",
+              "bin": "time"
+            },
+            {
+              "text": "30 cm",
+              "bin": "distance"
+            }
+          ]
+        },
+        "hints": [
+          "Which units tell you how far?",
+          "Which units tell you how long?",
+          "Does the unit have a slash with a length on top and a time underneath?"
+        ],
+        "why": "A speed pairs a distance with a time, so its unit has both."
+      },
+      {
+        "id": "phy-su-say-it",
+        "title": "Say it aloud",
+        "art": "speech",
+        "prompt": "Join each speed to the way you say it.",
+        "play": {
+          "kind": "match",
+          "mode": "lines",
+          "pairs": [
+            [
+              "3 m/s",
+              "3 metres per second"
+            ],
+            [
+              "50 km/h",
+              "50 kilometres per hour"
+            ],
+            [
+              "20 cm/s",
+              "20 centimetres per second"
+            ],
+            [
+              "8 km/s",
+              "8 kilometres per second"
+            ]
+          ]
+        },
+        "hints": [
+          "What does the letter before the slash stand for?",
+          "How do you read the slash?",
+          "Is the h for hour or for second?"
+        ],
+        "why": "Read the slash as “per”: a distance per unit of time."
+      },
+      {
+        "id": "phy-su-slowest",
+        "title": "Slowest first",
+        "art": "runner",
+        "prompt": "Put the movers in order of speed, slowest first.",
+        "play": {
+          "kind": "order",
+          "items": [
+            {
+              "obj": "bike",
+              "text": "9 m/s"
+            },
+            {
+              "obj": "ball",
+              "text": "3 m/s"
+            },
+            {
+              "obj": "car",
+              "text": "25 m/s"
+            },
+            {
+              "obj": "runner",
+              "text": "6 m/s"
+            }
+          ],
+          "answer": [
+            "3 m/s",
+            "6 m/s",
+            "9 m/s",
+            "25 m/s"
+          ]
+        },
+        "hints": [
+          "Are all the speeds in the same units?",
+          "Which one covers the fewest metres each second?",
+          "Which one covers the most?"
+        ],
+        "why": "In the same units, the bigger number is the faster speed."
+      },
+      {
+        "id": "phy-su-dominoes",
+        "title": "Distance dominoes",
+        "art": "domino",
+        "prompt": "Lay the dominoes so each distance matches the speed and time before it.",
+        "play": {
+          "kind": "chain",
+          "tiles": [
+            [
+              "Start",
+              "3 m/s for 2 s"
+            ],
+            [
+              "6 m",
+              "5 m/s for 3 s"
+            ],
+            [
+              "15 m",
+              "2 m/s for 4 s"
+            ],
+            [
+              "8 m",
+              "10 m/s for 1 s"
+            ],
+            [
+              "10 m",
+              "End"
+            ]
+          ]
+        },
+        "hints": [
+          "How far does 3 m/s take you in one second?",
+          "And in two seconds?",
+          "How many lots of the speed do you need for the time?"
+        ],
+        "why": "At a steady speed, distance = speed × time."
+      },
+      {
+        "id": "phy-su-slips",
+        "title": "Spot the slips",
+        "art": "magnifier",
+        "prompt": "Two labels are wrong. Tap them to put them right.",
+        "play": {
+          "kind": "spot",
+          "nope": "That one is right. Multiply the speed by the time.",
+          "items": [
+            {
+              "show": {
+                "obj": "cart",
+                "text": "3 m/s for 2 s"
+              },
+              "says": "6 m"
+            },
+            {
+              "show": {
+                "obj": "bike",
+                "text": "5 m/s for 3 s"
+              },
+              "says": "8 m",
+              "fix": "15 m"
+            },
+            {
+              "show": {
+                "obj": "runner",
+                "text": "4 m/s for 4 s"
+              },
+              "says": "16 m"
+            },
+            {
+              "show": {
+                "obj": "ball",
+                "text": "2 m/s for 5 s"
+              },
+              "says": "7 m",
+              "fix": "10 m"
+            },
+            {
+              "show": {
+                "obj": "bus",
+                "text": "10 m/s for 2 s"
+              },
+              "says": "20 m"
+            }
+          ]
+        },
+        "hints": [
+          "How far does each mover go in one second?",
+          "How many seconds does it travel?",
+          "Did someone add the numbers instead of multiplying?"
+        ],
+        "why": "5 m each second for 3 seconds is 15 m, not 5 + 3."
+      }
     ],
-    "kind": "track",
-    "prompt": "This cart travels 4 metres each second. Drag it to where it will be after 2 seconds.",
-    "obj": "cart",
-    "from": 0,
-    "to": 16,
-    "tick": 1,
-    "labelEvery": 2,
-    "target": 8,
-    "unit": "m",
-    "info": "4 m/s means 4 metres every second",
-    "tutorLine": "Read the slash as “each”.",
-    "why": "4 m each second for 2 seconds is 8 m.",
-    "bridge": "m/s means metres each second. Let’s read some speeds."
+    "final": {
+      "title": "Race of two carts",
+      "art": "cart",
+      "why": "5 m/s gains 2 m on 3 m/s every second. After 4 s that is 8 m.",
+      "steps": [
+        {
+          "prompt": "Cart A rolls at 3 m/s. Drag it to where it is after 4 seconds.",
+          "play": {
+            "kind": "track",
+            "obj": "cart",
+            "from": 0,
+            "to": 24,
+            "tick": 1,
+            "labelEvery": 4,
+            "target": 12,
+            "unit": "m"
+          },
+          "hints": [
+            "How far does cart A go each second?",
+            "How many seconds does it roll?",
+            "What is 3 four times?"
+          ]
+        },
+        {
+          "prompt": "Cart B rolls at 5 m/s. Drag it to where it is after 4 seconds.",
+          "play": {
+            "kind": "track",
+            "obj": "cart",
+            "from": 0,
+            "to": 24,
+            "tick": 1,
+            "labelEvery": 4,
+            "target": 20,
+            "unit": "m"
+          },
+          "hints": [
+            "How far does cart B go each second?",
+            "Where is it after 2 seconds?",
+            "What is 5 four times?"
+          ]
+        },
+        {
+          "prompt": "Build the gap between the two carts with 1 m rulers.",
+          "play": {
+            "kind": "collect",
+            "target": 8,
+            "unit": "m",
+            "items": [
+              {
+                "obj": "ruler",
+                "value": 1,
+                "label": "1 m",
+                "count": 12
+              }
+            ]
+          },
+          "hints": [
+            "Where did cart A stop?",
+            "Where did cart B stop?",
+            "How far is it from the first stop to the second?"
+          ]
+        }
+      ]
+    }
   },
   "goal": [
     "Read a speed aloud with its units",

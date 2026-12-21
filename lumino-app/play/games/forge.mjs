@@ -3,7 +3,7 @@
 //   take  { have: [0, 5, 2], take: 27 }                drag out exactly 27, breaking a stick when you need to
 import { dragArea } from '../../playground/core.mjs?v=106';
 import { sfx } from '../../sound.mjs?v=89';
-import { esc, range } from '../kit.mjs?v=107';
+import { esc, range } from '../kit.mjs?v=108';
 
 const NAMES = ['hundreds', 'tens', 'ones'], ONE = ['hundred', 'ten', 'one'];
 const worth = ([h, t, o]) => h * 100 + t * 10 + o;

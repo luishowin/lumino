@@ -155,8 +155,8 @@ export function validateLessons(lessons) {
     lessonIds.add(l.id);
     validateHelp(l, check);
     validateScenes(l, check);
-    // Maths lessons open a full activity book in Learn; the others build one from their hands-on questions.
-    check(Boolean(l.book) === (l.subject === 'math') && !(l.book && l.play), 'maths lessons need a book instead of an opener');
+    // Learn opens a full activity book. Every maths lesson has one; a lesson without one builds it from its hands-on questions.
+    check((Boolean(l.book) || l.subject !== 'math') && !(l.book && l.play), 'maths lessons need a book, and a book replaces the opener');
     if (l.book) validateBook(l, check, pageIds);
     if (l.kind === 'micro') { validateMicro(l, subject, check, questionIds); continue; }
     const intro = l.kind === 'introduction';
@@ -164,7 +164,7 @@ export function validateLessons(lessons) {
     const skills = new Set(intro ? [l.topicId] : l.subject === 'physics' ? MOTION_SKILLS.map(s => s.id) : [subject.starterTopic]);
     check(text(l.title) && LEVELS.some(level => level.id === l.level) && Number.isInteger(l.estimatedMinutes) && l.estimatedMinutes > 0, 'metadata');
     check(text(l.intro?.hook) && text(l.intro.tutorLine), 'intro');
-    if (l.intro.activityId == null) validatePlay(l.play, check, 'opener', true);
+    if (!l.book && l.intro.activityId == null) validatePlay(l.play, check, 'opener', true);
     if (l.intro.activityId != null) {
       check(l.intro.activityId === 'balance-workshop' && l.subject === 'math', 'unknown intro activity');
     }

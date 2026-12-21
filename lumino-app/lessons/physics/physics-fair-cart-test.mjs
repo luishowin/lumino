@@ -8,52 +8,318 @@ export default {
     "hook": "A team changes the tyres and the track together. Their cart stops sooner. Which change deserves the credit?",
     "tutorLine": "Name what you will keep the same."
   },
-  "play": {
-    "hints": [
-      "What do you want to find out about?",
-      "How many things should change in a fair test?",
-      "If you changed the track too, could you tell what made the difference?"
-    ],
-    "kind": "sort",
-    "prompt": "You want to know if tyres change stopping distance. Sort what to change and what to keep the same.",
-    "bins": [
+  "book": {
+    "word": "TRIALS",
+    "scene": "workshop",
+    "pages": [
       {
-        "id": "change",
-        "label": "Change it (the test factor)",
-        "obj": "magnifier"
+        "id": "phy-fa-tyres",
+        "title": "One change",
+        "art": "tyre",
+        "prompt": "You want to know if tyres change stopping distance. Sort what to change and what to keep the same.",
+        "play": {
+          "kind": "sort",
+          "bins": [
+            {
+              "id": "change",
+              "label": "Change it (the test factor)",
+              "obj": "magnifier"
+            },
+            {
+              "id": "same",
+              "label": "Keep it the same",
+              "obj": "ruler"
+            }
+          ],
+          "items": [
+            {
+              "text": "Tyre type",
+              "bin": "change"
+            },
+            {
+              "text": "Track surface",
+              "bin": "same"
+            },
+            {
+              "text": "Starting speed",
+              "bin": "same"
+            },
+            {
+              "text": "Cart mass",
+              "bin": "same"
+            },
+            {
+              "text": "Where braking starts",
+              "bin": "same"
+            }
+          ],
+          "nope": "Only one thing should change in a fair test."
+        },
+        "hints": [
+          "What do you want to find out about?",
+          "How many things should change in a fair test?",
+          "If you changed the track too, could you tell what made the difference?"
+        ],
+        "why": "Change only the tyres, so any difference must come from them."
       },
       {
-        "id": "same",
-        "label": "Keep it the same",
-        "obj": "ruler"
+        "id": "phy-fa-fair",
+        "title": "Fair or not?",
+        "art": "magnifier",
+        "prompt": "These tests compare tyres. Two labels are wrong. Find them.",
+        "play": {
+          "kind": "spot",
+          "nope": "That label is right. Count what changed.",
+          "items": [
+            {
+              "show": {
+                "obj": "tyre",
+                "text": "New tyres, same track"
+              },
+              "says": "Fair"
+            },
+            {
+              "show": {
+                "obj": "tyre",
+                "text": "New tyres and a new track"
+              },
+              "says": "Fair",
+              "fix": "Not fair"
+            },
+            {
+              "show": {
+                "obj": "cart",
+                "text": "New tyres, heavier cart"
+              },
+              "says": "Not fair"
+            },
+            {
+              "show": {
+                "obj": "tyre",
+                "text": "New tyres, faster start"
+              },
+              "says": "Fair",
+              "fix": "Not fair"
+            },
+            {
+              "show": {
+                "obj": "ruler",
+                "text": "New tyres, same brake line"
+              },
+              "says": "Fair"
+            }
+          ]
+        },
+        "hints": [
+          "How many things changed in this test?",
+          "If two things change, which one gets the credit?",
+          "Is the start speed part of the tyres?"
+        ],
+        "why": "A fair test changes only the thing you are testing."
+      },
+      {
+        "id": "phy-fa-plan",
+        "title": "Plan it",
+        "art": "pencil",
+        "prompt": "Put the steps of a fair test in order.",
+        "play": {
+          "kind": "order",
+          "items": [
+            "Measure the stopping distance",
+            "Choose the one thing to change",
+            "Compare the results",
+            "Keep everything else the same",
+            "Repeat each run"
+          ],
+          "answer": [
+            "Choose the one thing to change",
+            "Keep everything else the same",
+            "Measure the stopping distance",
+            "Repeat each run",
+            "Compare the results"
+          ]
+        },
+        "hints": [
+          "What must you decide before you start?",
+          "Can you compare results before you have any?",
+          "Why might one run not be enough?"
+        ],
+        "why": "Decide, control, measure, repeat, then compare."
+      },
+      {
+        "id": "phy-fa-mean",
+        "title": "The middle run",
+        "art": "ruler",
+        "prompt": "Three runs stopped after 4 m, 5 m and 6 m. Drag the cart to the average.",
+        "play": {
+          "kind": "track",
+          "obj": "cart",
+          "from": 0,
+          "to": 10,
+          "tick": 1,
+          "target": 5,
+          "unit": "m"
+        },
+        "hints": [
+          "What do the three runs add up to?",
+          "How many runs were there?",
+          "What do you get when you share the total between the runs?"
+        ],
+        "why": "(4 + 5 + 6) ÷ 3 = 5 m."
+      },
+      {
+        "id": "phy-fa-claims",
+        "title": "Claims check",
+        "art": "book",
+        "prompt": "Tyre A stopped in 4 m and tyre B in 6 m. Which claims does the data show?",
+        "play": {
+          "kind": "sort",
+          "bins": [
+            {
+              "id": "shows",
+              "label": "The data shows it"
+            },
+            {
+              "id": "too-far",
+              "label": "Goes too far"
+            }
+          ],
+          "items": [
+            {
+              "text": "A stopped sooner on this track",
+              "bin": "shows"
+            },
+            {
+              "text": "A is best on every road",
+              "bin": "too-far"
+            },
+            {
+              "text": "B needed 2 m more",
+              "bin": "shows"
+            },
+            {
+              "text": "B is dangerous",
+              "bin": "too-far"
+            },
+            {
+              "text": "A stopped 2 m shorter at this speed",
+              "bin": "shows"
+            },
+            {
+              "text": "A will always win",
+              "bin": "too-far"
+            }
+          ]
+        },
+        "hints": [
+          "Was every road tested?",
+          "Can you point to the numbers that prove it?",
+          "Does one test tell you about every speed?"
+        ],
+        "why": "Keep a claim to the conditions you tested."
+      },
+      {
+        "id": "phy-fa-questions",
+        "title": "What to change",
+        "art": "tyre",
+        "prompt": "Flip the cards to find each question and the one thing to change.",
+        "play": {
+          "kind": "match",
+          "mode": "flip",
+          "pairs": [
+            [
+              "Do tyres change the stop?",
+              "Change the tyres"
+            ],
+            [
+              "Does mass change the stop?",
+              "Change the mass"
+            ],
+            [
+              "Does the surface matter?",
+              "Change the surface"
+            ],
+            [
+              "Does speed matter?",
+              "Change the speed"
+            ]
+          ]
+        },
+        "hints": [
+          "What is the question asking about?",
+          "Which one thing would you change to find out?",
+          "Where did you see that card before?"
+        ],
+        "why": "The question names the one thing to change."
       }
     ],
-    "items": [
-      {
-        "text": "Tyre type",
-        "bin": "change"
-      },
-      {
-        "text": "Track surface",
-        "bin": "same"
-      },
-      {
-        "text": "Starting speed",
-        "bin": "same"
-      },
-      {
-        "text": "Cart mass",
-        "bin": "same"
-      },
-      {
-        "text": "Where braking starts",
-        "bin": "same"
-      }
-    ],
-    "nope": "Only one thing should change in a fair test.",
-    "tutorLine": "Change one thing only.",
-    "why": "Change only the tyres, so any difference must come from them.",
-    "bridge": "That’s a fair test. Let’s plan one properly."
+    "final": {
+      "title": "The grass trial",
+      "art": "tyre",
+      "why": "Change only the surface, then take the average of three runs: 7 m on grass.",
+      "steps": [
+        {
+          "prompt": "Now test the track surface. Sort what to change and what to keep the same.",
+          "play": {
+            "kind": "sort",
+            "bins": [
+              {
+                "id": "change",
+                "label": "Change"
+              },
+              {
+                "id": "keep",
+                "label": "Keep the same"
+              }
+            ],
+            "items": [
+              {
+                "text": "Track surface",
+                "bin": "change"
+              },
+              {
+                "text": "Tyres",
+                "bin": "keep"
+              },
+              {
+                "text": "Cart mass",
+                "bin": "keep"
+              },
+              {
+                "text": "Speed at the brake line",
+                "bin": "keep"
+              },
+              {
+                "text": "Where you measure from",
+                "bin": "keep"
+              }
+            ]
+          },
+          "hints": [
+            "What is this test about?",
+            "If the tyres changed too, which would get the credit?",
+            "How many things should change?"
+          ]
+        },
+        {
+          "prompt": "On grass the runs stopped after 6 m, 7 m and 8 m. Drag the cart to the average.",
+          "play": {
+            "kind": "track",
+            "obj": "cart",
+            "from": 0,
+            "to": 12,
+            "tick": 1,
+            "target": 7,
+            "unit": "m"
+          },
+          "hints": [
+            "What do the three runs add up to?",
+            "How many runs are there?",
+            "Which number sits in the middle of the three?"
+          ]
+        }
+      ]
+    }
   },
   "goal": [
     "Plan a fair comparison of tyres",

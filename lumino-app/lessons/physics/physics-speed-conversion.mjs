@@ -8,29 +8,290 @@ export default {
     "hook": "A display reads 18 km/h. A second display on the same moving cart reads 5 m/s. Could both be right?",
     "tutorLine": "Build the factor from metres and seconds."
   },
-  "play": {
-    "hints": [
-      "How many metres are in 1 kilometre?",
-      "How much does each piece add?",
-      "How many hundreds make a thousand?"
-    ],
-    "kind": "collect",
-    "prompt": "1 kilometre is 1000 metres. Drag 100 m pieces into the box until you have 1 km.",
-    "container": "box",
-    "containerLabel": "Distance",
-    "unit": "m",
-    "target": 1000,
-    "items": [
+  "book": {
+    "word": "CHANGE",
+    "scene": "market",
+    "pages": [
       {
-        "obj": "ruler",
-        "value": 100,
-        "label": "100 m",
-        "count": 12
+        "id": "phy-sc-km",
+        "title": "Make a kilometre",
+        "art": "ruler",
+        "prompt": "1 kilometre is 1000 metres. Drag 100 m pieces into the box until you have 1 km.",
+        "play": {
+          "kind": "collect",
+          "container": "box",
+          "containerLabel": "Distance",
+          "unit": "m",
+          "target": 1000,
+          "items": [
+            {
+              "obj": "ruler",
+              "value": 100,
+              "label": "100 m",
+              "count": 12
+            }
+          ]
+        },
+        "hints": [
+          "How many metres are in 1 kilometre?",
+          "How much does each piece add?",
+          "How many hundreds make a thousand?"
+        ],
+        "why": "Ten pieces of 100 m make 1000 m, which is 1 km."
+      },
+      {
+        "id": "phy-sc-machine",
+        "title": "Speed machine",
+        "art": "machine",
+        "prompt": "Pick two parts that turn 5 m/s into 18 km/h.",
+        "play": {
+          "kind": "machine",
+          "from": 5,
+          "to": 18,
+          "slots": 2,
+          "cards": [
+            "×18",
+            "÷5",
+            "×10",
+            "÷2",
+            "×2"
+          ]
+        },
+        "hints": [
+          "What number do you multiply m/s by to get km/h?",
+          "Can 3.6 be made from a whole number and a share?",
+          "What is 18 shared by 5?"
+        ],
+        "why": "× 3.6 is the same as × 18 then ÷ 5."
+      },
+      {
+        "id": "phy-sc-pairs",
+        "title": "Same speed, new units",
+        "art": "car",
+        "prompt": "Join each speed in m/s to the same speed in km/h.",
+        "play": {
+          "kind": "match",
+          "mode": "lines",
+          "pairs": [
+            [
+              "1 m/s",
+              "3.6 km/h"
+            ],
+            [
+              "5 m/s",
+              "18 km/h"
+            ],
+            [
+              "10 m/s",
+              "36 km/h"
+            ],
+            [
+              "20 m/s",
+              "72 km/h"
+            ]
+          ]
+        },
+        "hints": [
+          "How many km/h is 1 m/s?",
+          "If 1 m/s is 3.6 km/h, what is 10 m/s?",
+          "What is 36 doubled?"
+        ],
+        "why": "m/s × 3.6 = km/h."
+      },
+      {
+        "id": "phy-sc-order",
+        "title": "Same units first",
+        "art": "bus",
+        "prompt": "Put these speeds in order, slowest first.",
+        "play": {
+          "kind": "order",
+          "items": [
+            {
+              "obj": "bike",
+              "text": "6 m/s"
+            },
+            {
+              "obj": "runner",
+              "text": "10 km/h"
+            },
+            {
+              "obj": "cart",
+              "text": "4 m/s"
+            },
+            {
+              "obj": "bus",
+              "text": "20 km/h"
+            }
+          ],
+          "answer": [
+            "10 km/h",
+            "4 m/s",
+            "20 km/h",
+            "6 m/s"
+          ]
+        },
+        "hints": [
+          "Are all the speeds in the same units?",
+          "What is 4 m/s in km/h?",
+          "Is 20 km/h faster than 6 m/s, which is 21.6 km/h?"
+        ],
+        "why": "In km/h they are 10, 14.4, 20 and 21.6."
+      },
+      {
+        "id": "phy-sc-hour",
+        "title": "Fill the hour",
+        "art": "clock",
+        "prompt": "Build one hour out of 600-second blocks.",
+        "play": {
+          "kind": "collect",
+          "target": 3600,
+          "unit": "s",
+          "items": [
+            {
+              "obj": "clock",
+              "value": 600,
+              "label": "600 s",
+              "count": 8
+            }
+          ]
+        },
+        "hints": [
+          "How many seconds are there in a minute?",
+          "How many minutes are in an hour?",
+          "How many 10-minute blocks fill an hour?"
+        ],
+        "why": "60 × 60 = 3600 seconds in an hour."
+      },
+      {
+        "id": "phy-sc-camera",
+        "title": "Faulty display",
+        "art": "magnifier",
+        "prompt": "Two displays converted the speed wrongly. Find them.",
+        "play": {
+          "kind": "spot",
+          "nope": "That one is right. Multiply m/s by 3.6.",
+          "items": [
+            {
+              "show": {
+                "obj": "car",
+                "text": "2 m/s"
+              },
+              "says": "7.2 km/h"
+            },
+            {
+              "show": {
+                "obj": "bus",
+                "text": "10 m/s"
+              },
+              "says": "3.6 km/h",
+              "fix": "36 km/h"
+            },
+            {
+              "show": {
+                "obj": "bike",
+                "text": "15 m/s"
+              },
+              "says": "54 km/h"
+            },
+            {
+              "show": {
+                "obj": "car",
+                "text": "20 m/s"
+              },
+              "says": "2 km/h",
+              "fix": "72 km/h"
+            },
+            {
+              "show": {
+                "obj": "runner",
+                "text": "3 m/s"
+              },
+              "says": "10.8 km/h"
+            }
+          ]
+        },
+        "hints": [
+          "What do you multiply m/s by to get km/h?",
+          "Should the number in km/h be bigger or smaller?",
+          "What is 10 × 3.6?"
+        ],
+        "why": "A km/h number is always 3.6 times the m/s number."
       }
     ],
-    "tutorLine": "How many hundreds make a thousand?",
-    "why": "Ten pieces of 100 m make 1000 m, which is 1 km.",
-    "bridge": "Kilometres and metres are the same journey in different units."
+    "final": {
+      "title": "Speed camera",
+      "art": "car",
+      "why": "15 m/s is 54 km/h: over the 50 km/h limit.",
+      "steps": [
+        {
+          "prompt": "The camera reads 15 m/s. Pick two parts that turn it into km/h.",
+          "play": {
+            "kind": "machine",
+            "from": 15,
+            "to": 54,
+            "slots": 2,
+            "cards": [
+              "×18",
+              "÷5",
+              "×2",
+              "÷3"
+            ]
+          },
+          "hints": [
+            "What number turns m/s into km/h?",
+            "How can you make × 3.6 from two parts?",
+            "Which part shares by 5?"
+          ]
+        },
+        {
+          "prompt": "The limit is 50 km/h. Sort the speeds.",
+          "play": {
+            "kind": "sort",
+            "bins": [
+              {
+                "id": "under",
+                "label": "Under 50 km/h"
+              },
+              {
+                "id": "over",
+                "label": "Over 50 km/h"
+              }
+            ],
+            "items": [
+              {
+                "text": "10 m/s",
+                "bin": "under"
+              },
+              {
+                "text": "15 m/s",
+                "bin": "over"
+              },
+              {
+                "text": "12 m/s",
+                "bin": "under"
+              },
+              {
+                "text": "20 m/s",
+                "bin": "over"
+              },
+              {
+                "text": "40 km/h",
+                "bin": "under"
+              },
+              {
+                "text": "60 km/h",
+                "bin": "over"
+              }
+            ]
+          },
+          "hints": [
+            "Which speeds are already in km/h?",
+            "What is each m/s speed times 3.6?",
+            "Is 12 × 3.6 more or less than 50?"
+          ]
+        }
+      ]
+    }
   },
   "goal": [
     "Convert m/s to km/h and back",

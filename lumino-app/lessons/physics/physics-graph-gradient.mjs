@@ -8,24 +8,248 @@ export default {
     "hook": "You join a cart journey after it starts. Can you find its speed from just two points on one straight part of its graph?",
     "tutorLine": "Use the readings from your own interval."
   },
-  "play": {
-    "hints": [
-      "How far does the runner go in 4 seconds?",
-      "Is the runner going at a steady speed?",
-      "If you share 12 m equally between 4 seconds, how much is each?"
+  "book": {
+    "word": "SLOPES",
+    "scene": "workshop",
+    "pages": [
+      {
+        "id": "phy-gg-runner",
+        "title": "One second",
+        "art": "runner",
+        "prompt": "The runner’s line rises 12 m in 4 s. Drag the runner to how far it goes in 1 second.",
+        "play": {
+          "kind": "track",
+          "obj": "runner",
+          "from": 0,
+          "to": 10,
+          "tick": 1,
+          "target": 3,
+          "unit": "m",
+          "info": "Rise 12 m · run 4 s"
+        },
+        "hints": [
+          "How far does the runner go in 4 seconds?",
+          "Is the runner going at a steady speed?",
+          "If you share 12 m equally between 4 seconds, how much is each?"
+        ],
+        "why": "12 m ÷ 4 s = 3 m each second, so 3 m/s."
+      },
+      {
+        "id": "phy-gg-rise-run",
+        "title": "Rise over run",
+        "art": "graph",
+        "prompt": "Join each rise and run to the speed it gives.",
+        "play": {
+          "kind": "match",
+          "mode": "lines",
+          "pairs": [
+            [
+              "12 m in 3 s",
+              "4 m/s"
+            ],
+            [
+              "10 m in 5 s",
+              "2 m/s"
+            ],
+            [
+              "18 m in 6 s",
+              "3 m/s"
+            ],
+            [
+              "20 m in 4 s",
+              "5 m/s"
+            ]
+          ]
+        },
+        "hints": [
+          "Which number is the rise and which is the run?",
+          "What do you do with the rise and the run?",
+          "How many metres is that each second?"
+        ],
+        "why": "Gradient = rise ÷ run, and on a distance–time graph that is the speed."
+      },
+      {
+        "id": "phy-gg-changes",
+        "title": "Change dominoes",
+        "art": "domino",
+        "prompt": "Lay the dominoes so each one starts with the answer to the one before.",
+        "play": {
+          "kind": "chain",
+          "tiles": [
+            [
+              "Start",
+              "From 6 m to 18 m"
+            ],
+            [
+              "12 m",
+              "From 2 s to 5 s"
+            ],
+            [
+              "3 s",
+              "12 m in 3 s"
+            ],
+            [
+              "4 m/s",
+              "From 9 m to 9 m"
+            ],
+            [
+              "0 m",
+              "End"
+            ]
+          ]
+        },
+        "hints": [
+          "Which reading comes first, and which comes later?",
+          "What do you get when you take the earlier one from the later one?",
+          "What is the change when both readings are the same?"
+        ],
+        "why": "Subtract the readings for the rise and the run, then divide."
+      },
+      {
+        "id": "phy-gg-steep",
+        "title": "Steepest last",
+        "art": "graph",
+        "prompt": "Put the graph parts in order of steepness, flattest first.",
+        "play": {
+          "kind": "order",
+          "items": [
+            "Rises 9 m in 3 s",
+            "Rises 0 m in 2 s",
+            "Rises 20 m in 4 s",
+            "Rises 2 m in 1 s"
+          ],
+          "answer": [
+            "Rises 0 m in 2 s",
+            "Rises 2 m in 1 s",
+            "Rises 9 m in 3 s",
+            "Rises 20 m in 4 s"
+          ]
+        },
+        "hints": [
+          "How many metres does each part rise in one second?",
+          "Which part does not rise at all?",
+          "Is the biggest rise always the steepest?"
+        ],
+        "why": "0, 2, 3 and 5 m/s. Steeper means faster."
+      },
+      {
+        "id": "phy-gg-marking",
+        "title": "Mark the work",
+        "art": "pencil",
+        "prompt": "Two speeds were worked out wrong. Find them.",
+        "play": {
+          "kind": "spot",
+          "nope": "That speed is right. Find the rise and the run.",
+          "items": [
+            {
+              "show": {
+                "obj": "graph",
+                "text": "6 m to 18 m, 2 s to 5 s"
+              },
+              "says": "4 m/s"
+            },
+            {
+              "show": {
+                "obj": "graph",
+                "text": "4 m to 16 m, 1 s to 3 s"
+              },
+              "says": "4 m/s",
+              "fix": "6 m/s"
+            },
+            {
+              "show": {
+                "obj": "graph",
+                "text": "0 m to 10 m, 0 s to 5 s"
+              },
+              "says": "2 m/s"
+            },
+            {
+              "show": {
+                "obj": "graph",
+                "text": "10 m to 10 m, 3 s to 6 s"
+              },
+              "says": "10 m/s",
+              "fix": "0 m/s"
+            },
+            {
+              "show": {
+                "obj": "graph",
+                "text": "5 m to 20 m, 2 s to 7 s"
+              },
+              "says": "3 m/s"
+            }
+          ]
+        },
+        "hints": [
+          "What is the rise here?",
+          "What is the run here?",
+          "Did someone divide by the end time instead of the change in time?"
+        ],
+        "why": "12 m ÷ 2 s = 6 m/s, and a flat part has no rise, so 0 m/s."
+      },
+      {
+        "id": "phy-gg-hops",
+        "title": "Hop the seconds",
+        "art": "frog",
+        "prompt": "The frog is at 4 m and moves 3 m each second. Hop to where it is after 4 seconds.",
+        "play": {
+          "kind": "hop",
+          "from": 0,
+          "to": 20,
+          "start": 4,
+          "jump": 3,
+          "target": 16
+        },
+        "hints": [
+          "How far is one hop?",
+          "How many hops is 4 seconds?",
+          "Where did the frog start?"
+        ],
+        "why": "4 m + 4 × 3 m = 16 m."
+      }
     ],
-    "kind": "track",
-    "prompt": "On the graph, the runner’s line rises 12 m in 4 s. Drag the runner to how far it goes in 1 second.",
-    "obj": "runner",
-    "from": 0,
-    "to": 10,
-    "tick": 1,
-    "target": 3,
-    "unit": "m",
-    "info": "Rise 12 m · run 4 s",
-    "tutorLine": "Share the rise between the seconds.",
-    "why": "12 m ÷ 4 s = 3 m each second, so 3 m/s.",
-    "bridge": "Rise divided by run is the speed. Let’s practise."
+    "final": {
+      "title": "A two-part trip",
+      "art": "graph",
+      "why": "12 m ÷ 4 s = 3 m/s, then 0 m ÷ 2 s = 0 m/s.",
+      "steps": [
+        {
+          "prompt": "From 0 s to 4 s the line rises from 0 m to 12 m. Drag to the speed.",
+          "play": {
+            "kind": "track",
+            "obj": "cart",
+            "from": 0,
+            "to": 6,
+            "tick": 1,
+            "target": 3,
+            "unit": "m/s"
+          },
+          "hints": [
+            "What is the rise?",
+            "What is the run?",
+            "How many metres is that each second?"
+          ]
+        },
+        {
+          "prompt": "From 4 s to 6 s the line stays at 12 m. Drag to the speed.",
+          "play": {
+            "kind": "track",
+            "obj": "cart",
+            "from": 0,
+            "to": 6,
+            "tick": 1,
+            "target": 0,
+            "unit": "m/s",
+            "start": 3
+          },
+          "hints": [
+            "What is the distance at 4 s, and at 6 s?",
+            "How much does the line rise?",
+            "What is nothing shared between 2 seconds?"
+          ]
+        }
+      ]
+    }
   },
   "goal": [
     "Calculate changes in distance and time",

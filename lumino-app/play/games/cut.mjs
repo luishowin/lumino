@@ -2,7 +2,7 @@
 //   { rows: ['####', '####'], pieces: 2, same: 'match' }     '#' is cake; pieces must be the same size (or, with 'match', the same shape)
 //   { round: 8, pieces: 4 }                                   cut a round one from the centre along its marks
 import { obj } from '../../objects.mjs?v=107';
-import { range } from '../kit.mjs?v=107';
+import { range } from '../kit.mjs?v=108';
 
 const cellsOf = spec => spec.rows.flatMap((row, y) => [...row].flatMap((c, x) => c === '#' ? [[x, y]] : []));
 const id = (x, y) => `${x},${y}`;

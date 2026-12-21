@@ -3,7 +3,7 @@
 import { dragArea } from '../../playground/core.mjs?v=106';
 import { obj } from '../../objects.mjs?v=107';
 import { sfx } from '../../sound.mjs?v=89';
-import { esc, range, sum } from '../kit.mjs?v=107';
+import { esc, range, sum } from '../kit.mjs?v=108';
 
 const covers = ({ w, h }, [x, y]) => range(h).flatMap(dy => range(w, dx => [x + dx, y + dy]));
 export function free(spec, placed, b, at, skip = b) {

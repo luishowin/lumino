@@ -8,26 +8,281 @@ export default {
     "hook": "A cart crosses a bridge, slowing near the middle. Can one number describe its pace for the whole crossing?",
     "tutorLine": "Count the whole crossing."
   },
-  "play": {
-    "hints": [
-      "How far does the cart go each second?",
-      "How many seconds does it take to cross?",
-      "How far is 10 lots of 3 m?"
+  "book": {
+    "word": "BRIDGE",
+    "scene": "river",
+    "pages": [
+      {
+        "id": "phy-br-cross",
+        "title": "Cross the bridge",
+        "art": "cart",
+        "prompt": "The cart crosses the bridge in 10 s at an average of 3 m/s. Drag it to the far end.",
+        "play": {
+          "kind": "track",
+          "obj": "cart",
+          "from": 0,
+          "to": 40,
+          "tick": 5,
+          "labelEvery": 2,
+          "snap": 5,
+          "target": 30,
+          "unit": "m",
+          "info": "3 m/s on average · 10 seconds"
+        },
+        "hints": [
+          "How far does the cart go each second?",
+          "How many seconds does it take to cross?",
+          "How far is 10 lots of 3 m?"
+        ],
+        "why": "3 m/s × 10 s = 30 m."
+      },
+      {
+        "id": "phy-br-pairs",
+        "title": "Crossing pairs",
+        "art": "clock",
+        "prompt": "Flip the cards to find each crossing and its average speed.",
+        "play": {
+          "kind": "match",
+          "mode": "flip",
+          "pairs": [
+            [
+              "60 m in 12 s",
+              "5 m/s"
+            ],
+            [
+              "30 m in 5 s",
+              "6 m/s"
+            ],
+            [
+              "40 m in 10 s",
+              "4 m/s"
+            ],
+            [
+              "24 m in 8 s",
+              "3 m/s"
+            ]
+          ]
+        },
+        "hints": [
+          "What do you do with the distance and the time?",
+          "How many metres is that each second?",
+          "Where did you see that number before?"
+        ],
+        "why": "Average speed = total distance ÷ total time."
+      },
+      {
+        "id": "phy-br-fastest",
+        "title": "Fastest crossing",
+        "art": "bus",
+        "prompt": "Everyone crossed the same 30 m bridge. Order them, fastest first.",
+        "play": {
+          "kind": "order",
+          "items": [
+            {
+              "obj": "runner",
+              "text": "10 s"
+            },
+            {
+              "obj": "bus",
+              "text": "5 s"
+            },
+            {
+              "obj": "goat",
+              "text": "15 s"
+            },
+            {
+              "obj": "bike",
+              "text": "6 s"
+            }
+          ],
+          "answer": [
+            "5 s",
+            "6 s",
+            "10 s",
+            "15 s"
+          ]
+        },
+        "hints": [
+          "Is the distance the same for everyone?",
+          "Is a shorter time faster or slower?",
+          "Who took the least time?"
+        ],
+        "why": "On the same distance, less time means a greater average speed."
+      },
+      {
+        "id": "phy-br-build",
+        "title": "Build the bridge",
+        "art": "log",
+        "prompt": "A cart averaged 4 m/s and took 9 s to cross. Build the bridge with 4 m logs.",
+        "play": {
+          "kind": "collect",
+          "target": 36,
+          "unit": "m",
+          "items": [
+            {
+              "obj": "log",
+              "value": 4,
+              "label": "4 m",
+              "count": 12
+            }
+          ]
+        },
+        "hints": [
+          "How far does the cart go each second?",
+          "How many seconds did it take?",
+          "How many logs is one log for each second?"
+        ],
+        "why": "4 m/s × 9 s = 36 m."
+      },
+      {
+        "id": "phy-br-stones",
+        "title": "Stepping stones",
+        "art": "stone",
+        "prompt": "The river is 30 m wide. Cross on stones that add up to exactly 30.",
+        "play": {
+          "kind": "trail",
+          "look": "stones",
+          "cols": 4,
+          "start": 0,
+          "end": 15,
+          "rule": {
+            "type": "sum",
+            "target": 30
+          },
+          "avoid": [
+            "croc"
+          ],
+          "cells": ["Start", 5, 15, 10, 5, 10, "croc", 5, 5, "croc", 10, 10, 10, 5, 5, "End"]
+        },
+        "hints": [
+          "How much do your stones make so far?",
+          "How much is still missing to reach 30?",
+          "Would a different way round the crocodile change the total?"
+        ],
+        "why": "Your stones add up to exactly the 30 m width."
+      },
+      {
+        "id": "phy-br-check",
+        "title": "Check the sums",
+        "art": "magnifier",
+        "prompt": "Two average speeds are wrong. Find them.",
+        "play": {
+          "kind": "spot",
+          "nope": "That one is right. Divide the distance by the time.",
+          "items": [
+            {
+              "show": {
+                "obj": "cart",
+                "text": "48 m in 8 s"
+              },
+              "says": "6 m/s"
+            },
+            {
+              "show": {
+                "obj": "bike",
+                "text": "50 m in 10 s"
+              },
+              "says": "10 m/s",
+              "fix": "5 m/s"
+            },
+            {
+              "show": {
+                "obj": "bus",
+                "text": "36 m in 4 s"
+              },
+              "says": "9 m/s"
+            },
+            {
+              "show": {
+                "obj": "runner",
+                "text": "20 m in 5 s"
+              },
+              "says": "100 m/s",
+              "fix": "4 m/s"
+            },
+            {
+              "show": {
+                "obj": "goat",
+                "text": "45 m in 9 s"
+              },
+              "says": "5 m/s"
+            }
+          ]
+        },
+        "hints": [
+          "Which number is the distance and which is the time?",
+          "Did someone multiply instead of divide?",
+          "Does the speed look sensible for a runner?"
+        ],
+        "why": "Speed = distance ÷ time, never distance × time."
+      }
     ],
-    "kind": "track",
-    "prompt": "The cart crosses the bridge in 10 seconds at an average of 3 m/s. Drag it to the far end. How long is the bridge?",
-    "obj": "cart",
-    "from": 0,
-    "to": 40,
-    "tick": 5,
-    "labelEvery": 2,
-    "snap": 5,
-    "target": 30,
-    "unit": "m",
-    "info": "3 m/s on average · 10 seconds",
-    "tutorLine": "Average speed × time.",
-    "why": "3 m/s × 10 s = 30 m.",
-    "bridge": "Average speed shares the distance out evenly. Let’s see how."
+    "final": {
+      "title": "Slow in the middle",
+      "art": "cart",
+      "why": "60 m ÷ 12 s = 5 m/s, even though the cart slowed in the middle.",
+      "steps": [
+        {
+          "prompt": "The cart crossed in three parts: 20 m, 10 m and 30 m. Build the whole bridge.",
+          "play": {
+            "kind": "collect",
+            "target": 60,
+            "unit": "m",
+            "items": [
+              {
+                "obj": "log",
+                "value": 10,
+                "label": "10 m",
+                "count": 8
+              }
+            ]
+          },
+          "hints": [
+            "How long is each part?",
+            "What do the three parts make together?",
+            "How many 10 m logs is that?"
+          ]
+        },
+        {
+          "prompt": "The parts took 4 s, 6 s and 2 s. Build the crossing time.",
+          "play": {
+            "kind": "collect",
+            "target": 12,
+            "unit": "s",
+            "items": [
+              {
+                "obj": "clock",
+                "value": 2,
+                "label": "2 s",
+                "count": 8
+              }
+            ]
+          },
+          "hints": [
+            "How long did each part take?",
+            "What do the three times add up to?",
+            "How many 2 s blocks is that?"
+          ]
+        },
+        {
+          "prompt": "Drag the pointer to the cart’s average speed in m/s.",
+          "play": {
+            "kind": "track",
+            "obj": "cart",
+            "from": 0,
+            "to": 10,
+            "tick": 1,
+            "target": 5,
+            "unit": "m/s"
+          },
+          "hints": [
+            "What is the whole distance?",
+            "What is the whole time?",
+            "How many metres is that for each second?"
+          ]
+        }
+      ]
+    }
   },
   "goal": [
     "Calculate average speed from distance and time",

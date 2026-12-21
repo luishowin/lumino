@@ -1,13 +1,14 @@
 // Dominoes: each end must be worth the same as the end it touches. The tiles are listed in their right order.
 //   { tiles: [['Start', '45 − 20'], ['25', '60 − 30'], …] }
+//   Word chains say how ends belong together: { ask: 'Which store is', tiles: [['Start', 'A stretched band'], ['elastic', …], …] }
 import { dragArea } from '../../playground/core.mjs?v=106';
-import { esc, face, faceLabel, range, shuffle } from '../kit.mjs?v=107';
+import { esc, face, faceLabel, range, shuffle } from '../kit.mjs?v=108';
 
 export const rules = {
   initial: () => ({ row: [0] }),
   check(spec, { row }) {
     const left = spec.tiles.length - row.length, next = spec.tiles[row.at(-1)][1];
-    return { solved: !left, progress: (row.length - 1) / (spec.tiles.length - 1), message: left ? `What is worth the same as ${faceLabel(next).replaceAll(' ', '\u00a0')}?` : 'The whole chain fits!' };
+    return { solved: !left, progress: (row.length - 1) / (spec.tiles.length - 1), message: left ? `${spec.ask ?? 'What is worth the same as'} ${faceLabel(next).replaceAll(' ', '\u00a0')}?` : 'The whole chain fits!' };
   },
   solution: spec => ({ row: range(spec.tiles.length) }),
   describe: (spec, { row }) => row.map(i => spec.tiles[i].map(faceLabel).join(' | ')).join(', '),
@@ -33,7 +34,7 @@ export function mount(table) {
     if (i === row.length) { table.set({ row: [...row, i] }, ['count', row.length]); return; }
     nope = i;
     table.redraw();
-    table.miss(`${faceLabel(spec.tiles[i][0])} isn’t worth the same as ${faceLabel(spec.tiles[row.at(-1)][1])}.`);
+    table.miss(spec.ask ? `${faceLabel(spec.tiles[i][0])} doesn’t go with ${faceLabel(spec.tiles[row.at(-1)][1])}.` : `${faceLabel(spec.tiles[i][0])} isn’t worth the same as ${faceLabel(spec.tiles[row.at(-1)][1])}.`);
   }
   const stop = table.locked ? () => {} : dragArea(root, {
     itemSelector: '[data-token]', zoneSelector: '[data-zone]',

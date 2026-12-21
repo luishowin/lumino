@@ -1,7 +1,7 @@
 // Join the dots: tap (or slide through) the dots in counting order and a picture appears.
 //   { picture: 'boat', labels: [14, 24, 34, …], decoys: [[x, y, label], …] }
 import { sfx } from '../../sound.mjs?v=89';
-import { esc, range } from '../kit.mjs?v=107';
+import { esc, range } from '../kit.mjs?v=108';
 
 const star = range(10, i => { const a = i / 10 * Math.PI * 2 - Math.PI / 2, r = i % 2 ? 16 : 37; return [50 + r * 1.05 * Math.cos(a), 42 + r * Math.sin(a)]; });
 // Outlines in a 100 × 80 box, with the extra strokes that appear when the picture is finished.

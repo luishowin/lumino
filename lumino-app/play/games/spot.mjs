@@ -1,7 +1,7 @@
 // Spot the mix-up: some of these are wrong. Tap them and they put themselves right.
 //   { items: [{ show: { blocks: [2, 4, 3] }, says: '243' }, { show: …, says: '305', fix: '350' }, …] }
 // An item with `fix` is wrong: `fix` is the label it turns into, and `fixShow` the picture, when that was the wrong part.
-import { esc, face, faceLabel } from '../kit.mjs?v=107';
+import { esc, face, faceLabel } from '../kit.mjs?v=108';
 
 const wrong = spec => spec.items.flatMap((item, i) => item.fix === undefined ? [] : [i]);
 export const rules = {

@@ -1,6 +1,6 @@
 // Number detective: each clue rules some suspects out. Flip them down until one is left.
 //   { suspects: [243, 423, …], clues: [{ text: 'My tens digit is 4.', digit: ['tens', 4] }, …] }   clue tests: see fits() in kit.mjs
-import { esc, fits } from '../kit.mjs?v=107';
+import { esc, fits } from '../kit.mjs?v=108';
 
 const guilty = spec => spec.suspects.findIndex(n => spec.clues.every(clue => fits(clue, n)));
 const standing = (spec, down) => spec.suspects.map((_, i) => i).filter(i => !down.includes(i));

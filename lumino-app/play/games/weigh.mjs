@@ -3,7 +3,7 @@
 import { dragArea, openZones } from '../../playground/core.mjs?v=106';
 import { obj } from '../../objects.mjs?v=107';
 import { sfx } from '../../sound.mjs?v=89';
-import { esc, sum } from '../kit.mjs?v=107';
+import { esc, sum } from '../kit.mjs?v=108';
 
 const things = spec => [...spec.unknowns.map(u => ({ ...u, weight: u.is, unknown: true })), ...spec.weights.map(w => ({ weight: w, name: String(w) }))];
 const load = (spec, ids) => sum(ids.map(i => things(spec)[i].weight));

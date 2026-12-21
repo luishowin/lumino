@@ -5,8 +5,8 @@ import { dragArea, buzz, esc, keepFocus, openZones } from '../playground/core.mj
 import { obj } from '../objects.mjs?v=107';
 import { sfx, jingle } from '../sound.mjs?v=89';
 import { BACKDROPS } from '../art-manifest.mjs?v=107';
-import { mountGame } from './game.mjs?v=107';
-import { accepts, check, initial, isGame, isSlider, place, snap, tokens, total, tray, zones } from './rules.mjs?v=107';
+import { mountGame } from './game.mjs?v=108';
+import { accepts, check, initial, isGame, isSlider, place, snap, tokens, total, tray, zones } from './rules.mjs?v=108';
 
 const reduced = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('reduce-motion');
 
@@ -106,8 +106,8 @@ export function mountPlay(host, spec, { graded = false, locked = false, start, s
       case 'slots': {
         const socket = s => `<div class="pl-socket drop-zone${state.zones[s.id].length ? ' full' : ''}" data-zone="${s.id}" aria-label="${esc(s.label)}">
             ${pile(s.id) || `<small>${esc(s.label)}</small>`}</div>`;
-        const sentence = spec.sentence ? `<p class="pl-sentence">${spec.sentence.split('___').map((part, i, parts) =>
-          esc(part) + (i < parts.length - 1 ? socket(spec.slots[i]) : '')).join('')}</p>` : '';
+        const sentence = spec.sentence ? `<div class="pl-sentence">${spec.sentence.split('___').map((part, i, parts) =>
+          esc(part) + (i < parts.length - 1 ? socket(spec.slots[i]) : '')).join('')}</div>` : '';
         return `<div class="pl-scene pl-scene-${spec.scene ?? 'row'}${result.solved ? ' done' : ''}">
             ${spec.center ? `<div class="pl-center">${obj(result.solved && spec.centerDone ? spec.centerDone : spec.center)}</div>` : ''}
             ${sentence || `<div class="pl-sockets" style="--n:${spec.slots.length}">${spec.slots.map(socket).join('')}</div>`}

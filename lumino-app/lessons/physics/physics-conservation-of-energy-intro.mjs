@@ -10,66 +10,344 @@ export default {
     "hook": "A freewheeling bicycle slows to a stop. Where did its energy go?",
     "tutorLine": "Track the full 60 J."
   },
-  "play": {
-    "hints": [
-      "What is happening in each moment: moving, lifting, warming or stretching?",
-      "Which store grows when something speeds up?",
-      "Which store grows when something rises higher?"
-    ],
-    "kind": "sort",
-    "prompt": "Sort each moment into the energy store that is filling up most.",
-    "bins": [
+  "book": {
+    "word": "ENERGY",
+    "scene": "garden",
+    "pages": [
       {
-        "id": "kinetic",
-        "label": "Kinetic (moving)",
-        "obj": "bike"
+        "id": "phy-en-stores",
+        "title": "Which store fills?",
+        "art": "bike",
+        "prompt": "Sort each moment into the energy store that is filling up most.",
+        "play": {
+          "kind": "sort",
+          "bins": [
+            {
+              "id": "kinetic",
+              "label": "Kinetic (moving)",
+              "obj": "bike"
+            },
+            {
+              "id": "gravity",
+              "label": "Gravity (raised up)",
+              "obj": "ball"
+            },
+            {
+              "id": "thermal",
+              "label": "Thermal (warmer)",
+              "obj": "flame"
+            }
+          ],
+          "items": [
+            {
+              "text": "Bike speeding along a flat road",
+              "obj": "bike",
+              "bin": "kinetic"
+            },
+            {
+              "text": "Ball lifted above your head",
+              "obj": "ball",
+              "bin": "gravity"
+            },
+            {
+              "text": "Brake pads getting hot",
+              "obj": "bike",
+              "bin": "thermal"
+            },
+            {
+              "text": "Rolling football",
+              "obj": "ball",
+              "bin": "kinetic"
+            },
+            {
+              "text": "Bike pushed to the top of a hill",
+              "obj": "bike",
+              "bin": "gravity"
+            },
+            {
+              "text": "Tyres warming on a long ride",
+              "obj": "tyre",
+              "bin": "thermal"
+            }
+          ]
+        },
+        "hints": [
+          "What is happening in each moment: moving, lifting, warming or stretching?",
+          "Which store grows when something speeds up?",
+          "Which store grows when something rises higher?"
+        ],
+        "why": "Energy moves between stores; it is never used up."
       },
       {
-        "id": "gravity",
-        "label": "Gravity (raised up)",
-        "obj": "ball"
+        "id": "phy-en-lamp",
+        "title": "Where did it go?",
+        "art": "bulb-on",
+        "prompt": "A lamp takes in 100 J. 20 J leaves as light. Drag the rest into the heat store.",
+        "play": {
+          "kind": "collect",
+          "target": 80,
+          "unit": "J",
+          "items": [
+            {
+              "obj": "flame",
+              "value": 10,
+              "label": "10 J",
+              "count": 10
+            }
+          ]
+        },
+        "hints": [
+          "How much energy went into the lamp?",
+          "How much of it came out as light?",
+          "What is left over when you take the light away?"
+        ],
+        "why": "100 J in = 20 J light + 80 J heat. None is lost."
       },
       {
-        "id": "thermal",
-        "label": "Thermal (warmer)",
-        "obj": "flame"
+        "id": "phy-en-dominoes",
+        "title": "Store dominoes",
+        "art": "domino",
+        "prompt": "Lay the dominoes so each thing touches the store it fills.",
+        "play": {
+          "kind": "chain",
+          "ask": "Which store goes with",
+          "tiles": [
+            [
+              "Start",
+              "A stretched band"
+            ],
+            [
+              "Elastic",
+              "A hot cup of milk"
+            ],
+            [
+              "Thermal",
+              "A bus at the top of a hill"
+            ],
+            [
+              "Gravity",
+              "A rolling ball"
+            ],
+            [
+              "Kinetic",
+              "A new battery"
+            ],
+            [
+              "Chemical",
+              "End"
+            ]
+          ]
+        },
+        "hints": [
+          "Is this thing moving, high up, hot, stretched or full of fuel?",
+          "Which store holds energy for things that move?",
+          "Where does a battery keep its energy?"
+        ],
+        "why": "Stretched, hot, high, moving and fuel are five different stores."
+      },
+      {
+        "id": "phy-en-follow",
+        "title": "Follow the energy",
+        "art": "bike",
+        "prompt": "Put the energy’s journey in order, from breakfast to warm air.",
+        "play": {
+          "kind": "order",
+          "items": [
+            "The brakes squeeze the wheel",
+            "Breakfast in the rider",
+            "The bike speeds along",
+            "Heat spreads into the air",
+            "The brakes get warm"
+          ],
+          "answer": [
+            "Breakfast in the rider",
+            "The bike speeds along",
+            "The brakes squeeze the wheel",
+            "The brakes get warm",
+            "Heat spreads into the air"
+          ]
+        },
+        "hints": [
+          "Where does the rider’s energy come from?",
+          "What has to happen before the brakes can slow anything?",
+          "Where does heat go once something is warm?"
+        ],
+        "why": "Chemical, then kinetic, then thermal. The energy moves; it is never used up."
+      },
+      {
+        "id": "phy-en-accounts",
+        "title": "Check the accounts",
+        "art": "magnifier",
+        "prompt": "Two energy accounts don’t add up. Find them.",
+        "play": {
+          "kind": "spot",
+          "nope": "That one adds up. Check the totals.",
+          "items": [
+            {
+              "show": {
+                "obj": "bulb-on",
+                "text": "100 J in"
+              },
+              "says": "20 J light + 80 J heat"
+            },
+            {
+              "show": {
+                "obj": "ball",
+                "text": "60 J at the top"
+              },
+              "says": "40 J moving + 10 J heat",
+              "fix": "50 J moving + 10 J heat"
+            },
+            {
+              "show": {
+                "obj": "battery",
+                "text": "50 J in a cell"
+              },
+              "says": "30 J light + 20 J heat"
+            },
+            {
+              "show": {
+                "obj": "bike",
+                "text": "90 J moving"
+              },
+              "says": "60 J heat in the brakes",
+              "fix": "90 J heat in the brakes"
+            },
+            {
+              "show": {
+                "obj": "candle",
+                "text": "40 J in wax"
+              },
+              "says": "35 J heat + 5 J light"
+            }
+          ]
+        },
+        "hints": [
+          "What should the energy after add up to?",
+          "Add the two parts. Do you get the energy at the start?",
+          "Did some energy vanish in one of them?"
+        ],
+        "why": "Energy is conserved, so the energy after must add up to the energy before."
+      },
+      {
+        "id": "phy-en-useful",
+        "title": "Useful or wasted?",
+        "art": "bulb",
+        "prompt": "Sort each energy transfer: did we want it, or is it wasted?",
+        "play": {
+          "kind": "sort",
+          "bins": [
+            {
+              "id": "useful",
+              "label": "Useful"
+            },
+            {
+              "id": "wasted",
+              "label": "Wasted"
+            }
+          ],
+          "items": [
+            {
+              "text": "Light from a lamp",
+              "bin": "useful"
+            },
+            {
+              "text": "Heat from a lamp",
+              "bin": "wasted"
+            },
+            {
+              "text": "Movement of a fan",
+              "bin": "useful"
+            },
+            {
+              "text": "Noise from a fan",
+              "bin": "wasted"
+            },
+            {
+              "text": "Heat from a kettle",
+              "bin": "useful"
+            },
+            {
+              "text": "Noise from a kettle",
+              "bin": "wasted"
+            }
+          ]
+        },
+        "hints": [
+          "What is this machine for?",
+          "Is this the thing you switched it on to get?",
+          "Would a kettle be any good without heat?"
+        ],
+        "why": "Useful means the job we wanted. Wasted energy still exists; it just spreads out."
       }
     ],
-    "items": [
-      {
-        "text": "Bike speeding along a flat road",
-        "obj": "bike",
-        "bin": "kinetic"
-      },
-      {
-        "text": "Ball lifted above your head",
-        "obj": "ball",
-        "bin": "gravity"
-      },
-      {
-        "text": "Brake pads getting hot",
-        "obj": "bike",
-        "bin": "thermal"
-      },
-      {
-        "text": "Rolling football",
-        "obj": "ball",
-        "bin": "kinetic"
-      },
-      {
-        "text": "Bike pushed to the top of a hill",
-        "obj": "bike",
-        "bin": "gravity"
-      },
-      {
-        "text": "Tyres warming on a long ride",
-        "obj": "tyre",
-        "bin": "thermal"
-      }
-    ],
-    "tutorLine": "Moving, raised up, or warming?",
-    "why": "Energy moves between stores; it is never used up.",
-    "bridge": "Now let’s keep an energy account."
+    "final": {
+      "title": "The rolling ball",
+      "art": "ball",
+      "why": "60 J = 45 J + 15 J. No energy is lost; some spreads out as heat.",
+      "steps": [
+        {
+          "prompt": "A ball starts with 60 J and reaches the bottom moving with 45 J. Drag the missing joules into heat.",
+          "play": {
+            "kind": "collect",
+            "target": 15,
+            "unit": "J",
+            "items": [
+              {
+                "obj": "flame",
+                "value": 5,
+                "label": "5 J",
+                "count": 6
+              }
+            ]
+          },
+          "hints": [
+            "How much energy did the ball start with?",
+            "How much is it moving with at the bottom?",
+            "How much is missing from the moving store?"
+          ]
+        },
+        {
+          "prompt": "Sort each store: does it go up or down as the ball rolls down?",
+          "play": {
+            "kind": "sort",
+            "bins": [
+              {
+                "id": "up",
+                "label": "Goes up"
+              },
+              {
+                "id": "down",
+                "label": "Goes down"
+              }
+            ],
+            "items": [
+              {
+                "text": "Gravity store",
+                "bin": "down"
+              },
+              {
+                "text": "Kinetic store",
+                "bin": "up"
+              },
+              {
+                "text": "Thermal store",
+                "bin": "up"
+              },
+              {
+                "text": "Height of the ball",
+                "bin": "down"
+              }
+            ]
+          },
+          "hints": [
+            "Is the ball getting higher or lower?",
+            "Is it getting faster or slower?",
+            "What does rubbing on the ramp do to the ball and ramp?"
+          ]
+        }
+      ]
+    }
   },
   "goal": [
     "Identify energy stores before and after a change",

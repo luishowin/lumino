@@ -8,29 +8,301 @@ export default {
     "hook": "A delivery cart rolls, waits at a gate, then rolls again. Should the wait appear in its journey time?",
     "tutorLine": "Work through one part at a time."
   },
-  "play": {
-    "hints": [
-      "How many parts does the journey have?",
-      "Does the wait at the gate count as journey time?",
-      "What do the three times add up to?"
-    ],
-    "kind": "collect",
-    "prompt": "The cart rolls for 40 s, waits at the gate for 20 s, then rolls for 30 s. Build the whole journey time.",
-    "container": "box",
-    "containerLabel": "Journey time",
-    "unit": "s",
-    "target": 90,
-    "items": [
+  "book": {
+    "word": "TRAVEL",
+    "scene": "market",
+    "pages": [
       {
-        "obj": "clock",
-        "value": 10,
-        "label": "10 s",
-        "count": 11
+        "id": "phy-tr-time",
+        "title": "Build the time",
+        "art": "clock",
+        "prompt": "The cart rolls 40 s, waits 20 s at the gate, then rolls 30 s. Build the whole journey time.",
+        "play": {
+          "kind": "collect",
+          "container": "box",
+          "containerLabel": "Journey time",
+          "unit": "s",
+          "target": 90,
+          "items": [
+            {
+              "obj": "clock",
+              "value": 10,
+              "label": "10 s",
+              "count": 11
+            }
+          ]
+        },
+        "hints": [
+          "How many parts does the journey have?",
+          "Does the wait at the gate count as journey time?",
+          "What do the three times add up to?"
+        ],
+        "why": "40 + 20 + 30 = 90 s. The wait counts too."
+      },
+      {
+        "id": "phy-tr-one-part",
+        "title": "One part",
+        "art": "cart",
+        "prompt": "The cart rolls at 3 m/s for 4 seconds. Drag it to the distance.",
+        "play": {
+          "kind": "track",
+          "obj": "cart",
+          "from": 0,
+          "to": 20,
+          "tick": 1,
+          "labelEvery": 2,
+          "target": 12,
+          "unit": "m"
+        },
+        "hints": [
+          "How far does it go each second?",
+          "For how many seconds?",
+          "What is 3 four times?"
+        ],
+        "why": "3 m/s × 4 s = 12 m."
+      },
+      {
+        "id": "phy-tr-match",
+        "title": "Speed × time",
+        "art": "clock",
+        "prompt": "Join each part of a trip to the distance it covers.",
+        "play": {
+          "kind": "match",
+          "mode": "lines",
+          "pairs": [
+            [
+              "2 m/s for 5 s",
+              "10 m"
+            ],
+            [
+              "4 m/s for 3 s",
+              "12 m"
+            ],
+            [
+              "5 m/s for 6 s",
+              "30 m"
+            ],
+            [
+              "3 m/s for 3 s",
+              "9 m"
+            ]
+          ]
+        },
+        "hints": [
+          "How far does the cart go in one second?",
+          "How many seconds is it moving?",
+          "What is the speed times the time?"
+        ],
+        "why": "At a steady speed, distance = speed × time."
+      },
+      {
+        "id": "phy-tr-wait",
+        "title": "Wait or roll?",
+        "art": "gate",
+        "prompt": "Sort each part of the trip: does it add distance and time, or only time?",
+        "play": {
+          "kind": "sort",
+          "bins": [
+            {
+              "id": "both",
+              "label": "Distance and time"
+            },
+            {
+              "id": "time",
+              "label": "Only time"
+            }
+          ],
+          "items": [
+            {
+              "text": "Rolling for 10 s",
+              "bin": "both"
+            },
+            {
+              "text": "Waiting at the gate",
+              "bin": "time"
+            },
+            {
+              "text": "Loading parcels",
+              "bin": "time"
+            },
+            {
+              "text": "Rolling uphill",
+              "bin": "both"
+            },
+            {
+              "text": "Stopped at a red light",
+              "bin": "time"
+            },
+            {
+              "text": "Rolling home",
+              "bin": "both"
+            }
+          ]
+        },
+        "hints": [
+          "Is the cart moving in this part?",
+          "Does the clock keep running?",
+          "Can you add time without adding distance?"
+        ],
+        "why": "A wait adds time but no distance."
+      },
+      {
+        "id": "phy-tr-dominoes",
+        "title": "Trip dominoes",
+        "art": "domino",
+        "prompt": "Lay the dominoes so each answer starts the next domino.",
+        "play": {
+          "kind": "chain",
+          "tiles": [
+            [
+              "Start",
+              "20 m ÷ 10 s"
+            ],
+            [
+              "2 m/s",
+              "3 m/s for 4 s"
+            ],
+            [
+              "12 m",
+              "4 s + 6 s"
+            ],
+            [
+              "10 s",
+              "5 m/s for 2 s"
+            ],
+            [
+              "10 m",
+              "End"
+            ]
+          ]
+        },
+        "hints": [
+          "Is this domino asking for a speed, a distance or a time?",
+          "Do you multiply, divide or add?",
+          "Which unit should the answer have?"
+        ],
+        "why": "Multiply for distance, add for total time, divide for speed."
+      },
+      {
+        "id": "phy-tr-wait-count",
+        "title": "Don’t forget the wait",
+        "art": "clock",
+        "prompt": "Two trip averages forgot the wait. Find them.",
+        "play": {
+          "kind": "spot",
+          "nope": "That one is right. Is the wait in the time?",
+          "items": [
+            {
+              "show": {
+                "obj": "cart",
+                "text": "30 m in 5 s, wait 5 s"
+              },
+              "says": "3 m/s"
+            },
+            {
+              "show": {
+                "obj": "cart",
+                "text": "40 m in 4 s, wait 6 s"
+              },
+              "says": "10 m/s",
+              "fix": "4 m/s"
+            },
+            {
+              "show": {
+                "obj": "cart",
+                "text": "24 m in 6 s, no wait"
+              },
+              "says": "4 m/s"
+            },
+            {
+              "show": {
+                "obj": "cart",
+                "text": "60 m in 10 s, wait 10 s"
+              },
+              "says": "6 m/s",
+              "fix": "3 m/s"
+            },
+            {
+              "show": {
+                "obj": "cart",
+                "text": "18 m in 3 s, wait 3 s"
+              },
+              "says": "3 m/s"
+            }
+          ]
+        },
+        "hints": [
+          "What is the whole time, including the wait?",
+          "What is the whole distance?",
+          "Did someone divide by the rolling time only?"
+        ],
+        "why": "A trip average divides by every second, waits included."
       }
     ],
-    "tutorLine": "Keep the clock running through the wait.",
-    "why": "40 + 20 + 30 = 90 s. The wait counts too.",
-    "bridge": "Average speed uses the whole journey time. Let’s try it."
+    "final": {
+      "title": "Delivery day",
+      "art": "parcel",
+      "why": "30 m ÷ (5 + 5 + 5) s = 2 m/s.",
+      "steps": [
+        {
+          "prompt": "Leg 1: the cart rolls at 4 m/s for 5 s. Drag it to the distance.",
+          "play": {
+            "kind": "track",
+            "obj": "cart",
+            "from": 0,
+            "to": 40,
+            "tick": 2,
+            "labelEvery": 5,
+            "target": 20,
+            "unit": "m",
+            "snap": 2
+          },
+          "hints": [
+            "How far does it go each second?",
+            "For how many seconds?",
+            "What is 4 five times?"
+          ]
+        },
+        {
+          "prompt": "It waits 5 s, then rolls at 2 m/s for 5 s. Drag it to the total distance.",
+          "play": {
+            "kind": "track",
+            "obj": "cart",
+            "from": 0,
+            "to": 40,
+            "tick": 2,
+            "labelEvery": 5,
+            "target": 30,
+            "unit": "m",
+            "snap": 2,
+            "start": 20,
+            "flagAt": 20
+          },
+          "hints": [
+            "Does the wait move the cart?",
+            "How far is the second leg?",
+            "Where was the cart when it set off again?"
+          ]
+        },
+        {
+          "prompt": "The whole trip took 15 s. Drag to its average speed in m/s.",
+          "play": {
+            "kind": "track",
+            "obj": "cart",
+            "from": 0,
+            "to": 6,
+            "tick": 1,
+            "target": 2,
+            "unit": "m/s"
+          },
+          "hints": [
+            "What is the total distance?",
+            "Is the wait in the 15 s?",
+            "How many metres is that for each second?"
+          ]
+        }
+      ]
+    }
   },
   "goal": [
     "Calculate distance for a steady part of a journey",

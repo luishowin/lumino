@@ -2,7 +2,7 @@
 //   { mode: 'lines' | 'flip', pairs: [['36 + 20', '56'], …] }   flip cards may also come in threes
 import { dragArea } from '../../playground/core.mjs?v=106';
 import { sfx } from '../../sound.mjs?v=89';
-import { esc, face, faceLabel, range, shuffle } from '../kit.mjs?v=107';
+import { esc, face, faceLabel, range, shuffle } from '../kit.mjs?v=108';
 
 const seedOf = spec => JSON.stringify(spec.pairs);
 const deck = spec => shuffle(spec.pairs.flatMap((set, pair) => set.map((value, side) => ({ pair, side, value }))), seedOf(spec));

@@ -10,73 +10,446 @@ export default {
     "hook": "Why does opening a single switch put out a lamp across the room?",
     "tutorLine": "Try tracing the return path."
   },
-  "play": {
-    "hints": [
-      "What does charge need to go all the way round?",
-      "Which parts let charge flow through them?",
-      "Is there still a gap anywhere in the loop?"
-    ],
-    "kind": "slots",
-    "scene": "circuit",
-    "prompt": "The lamp is dark. Drag the parts into the gaps to close the loop.",
-    "result": [
-      "bulb-on"
-    ],
-    "slots": [
+  "book": {
+    "word": "SWITCH",
+    "scene": "workshop",
+    "pages": [
       {
-        "id": "power",
-        "label": "Power",
-        "accept": [
-          "cell"
-        ]
+        "id": "phy-ci-loop",
+        "title": "Close the loop",
+        "art": "bulb-on",
+        "prompt": "The lamp is dark. Drag the parts into the gaps to close the loop.",
+        "play": {
+          "kind": "slots",
+          "scene": "circuit",
+          "result": [
+            "bulb-on"
+          ],
+          "slots": [
+            {
+              "id": "power",
+              "label": "Power",
+              "accept": [
+                "cell"
+              ]
+            },
+            {
+              "id": "lamp",
+              "label": "Lamp",
+              "accept": [
+                "bulb"
+              ]
+            },
+            {
+              "id": "control",
+              "label": "Switch",
+              "accept": [
+                "switch"
+              ]
+            },
+            {
+              "id": "link",
+              "label": "Link",
+              "accept": [
+                "wire"
+              ]
+            }
+          ],
+          "pieces": [
+            {
+              "id": "cell",
+              "obj": "battery",
+              "text": "Cell"
+            },
+            {
+              "id": "bulb",
+              "obj": "bulb",
+              "text": "Lamp"
+            },
+            {
+              "id": "switch",
+              "obj": "switch",
+              "text": "Switch"
+            },
+            {
+              "id": "wire",
+              "obj": "wire",
+              "text": "Wire"
+            }
+          ]
+        },
+        "hints": [
+          "What does charge need to go all the way round?",
+          "Which parts let charge flow through them?",
+          "Is there still a gap anywhere in the loop?"
+        ],
+        "why": "Current only flows round a complete loop."
       },
       {
-        "id": "lamp",
-        "label": "Lamp",
-        "accept": [
-          "bulb"
-        ]
+        "id": "phy-ci-gap",
+        "title": "Test the gap",
+        "art": "clip",
+        "prompt": "Which things let charge flow through the gap? Sort them.",
+        "play": {
+          "kind": "sort",
+          "bins": [
+            {
+              "id": "conductor",
+              "label": "Lamp lights"
+            },
+            {
+              "id": "insulator",
+              "label": "Lamp stays dark"
+            }
+          ],
+          "items": [
+            {
+              "obj": "foil",
+              "text": "Foil",
+              "bin": "conductor"
+            },
+            {
+              "obj": "band",
+              "text": "Rubber band",
+              "bin": "insulator"
+            },
+            {
+              "obj": "key",
+              "text": "Brass key",
+              "bin": "conductor"
+            },
+            {
+              "obj": "stick",
+              "text": "Wooden stick",
+              "bin": "insulator"
+            },
+            {
+              "obj": "coin-silver",
+              "text": "Coin",
+              "bin": "conductor"
+            },
+            {
+              "obj": "ribbon",
+              "text": "Ribbon",
+              "bin": "insulator"
+            }
+          ]
+        },
+        "hints": [
+          "What are wires made of inside?",
+          "Is this thing made of metal?",
+          "Would you be safe holding it near a plug socket?"
+        ],
+        "why": "Metals conduct. Rubber, wood and cloth are insulators."
       },
       {
-        "id": "control",
-        "label": "Switch",
-        "accept": [
-          "switch"
-        ]
+        "id": "phy-ci-jobs",
+        "title": "Who does what?",
+        "art": "battery",
+        "prompt": "Join each part of the circuit to its job.",
+        "play": {
+          "kind": "match",
+          "mode": "lines",
+          "pairs": [
+            [
+              "Cell",
+              "pushes the charge round"
+            ],
+            [
+              "Switch",
+              "opens and closes a gap"
+            ],
+            [
+              "Lamp",
+              "gives out light"
+            ],
+            [
+              "Wire",
+              "carries the current"
+            ]
+          ]
+        },
+        "hints": [
+          "Which part is the energy source?",
+          "Which part can you click on and off?",
+          "Which part is there just to join the others?"
+        ],
+        "why": "The cell pushes, the wires carry, the switch controls and the lamp lights."
       },
       {
-        "id": "link",
-        "label": "Link",
-        "accept": [
-          "wire"
-        ]
+        "id": "phy-ci-lies",
+        "title": "Which lamps lie?",
+        "art": "bulb",
+        "prompt": "Two labels say the lamp is on when it can’t be. Find them.",
+        "play": {
+          "kind": "spot",
+          "nope": "That one is right. Is the loop complete?",
+          "items": [
+            {
+              "show": {
+                "obj": "switch",
+                "text": "Switch closed"
+              },
+              "says": "Lamp on"
+            },
+            {
+              "show": {
+                "obj": "switch",
+                "text": "Switch open"
+              },
+              "says": "Lamp on",
+              "fix": "Lamp off"
+            },
+            {
+              "show": {
+                "obj": "foil",
+                "text": "Foil in the gap"
+              },
+              "says": "Lamp on"
+            },
+            {
+              "show": {
+                "obj": "band",
+                "text": "Rubber in the gap"
+              },
+              "says": "Lamp on",
+              "fix": "Lamp off"
+            },
+            {
+              "show": {
+                "obj": "wire",
+                "text": "Wire cut"
+              },
+              "says": "Lamp off"
+            }
+          ]
+        },
+        "hints": [
+          "Can charge get all the way round this loop?",
+          "What does an open switch do to the loop?",
+          "Does rubber let charge through?"
+        ],
+        "why": "A lamp lights only when the loop is complete."
+      },
+      {
+        "id": "phy-ci-words",
+        "title": "Fill the gaps",
+        "art": "pencil",
+        "prompt": "Drag the words into the sentence to make it true.",
+        "play": {
+          "kind": "slots",
+          "sentence": "The ___ pushes charge round. Open the ___ and the ___ goes dark.",
+          "slots": [
+            {
+              "id": "push",
+              "label": "Pusher",
+              "accept": [
+                "cell"
+              ]
+            },
+            {
+              "id": "gap",
+              "label": "Gap",
+              "accept": [
+                "switch"
+              ]
+            },
+            {
+              "id": "out",
+              "label": "Goes dark",
+              "accept": [
+                "lamp"
+              ]
+            }
+          ],
+          "pieces": [
+            {
+              "id": "cell",
+              "obj": "battery",
+              "text": "cell"
+            },
+            {
+              "id": "switch",
+              "obj": "switch",
+              "text": "switch"
+            },
+            {
+              "id": "lamp",
+              "obj": "bulb",
+              "text": "lamp"
+            },
+            {
+              "id": "rubber",
+              "obj": "band",
+              "text": "rubber"
+            }
+          ]
+        },
+        "hints": [
+          "Which part is the energy source?",
+          "Which part can you open?",
+          "What stops working when the loop is broken?"
+        ],
+        "why": "A cell drives current only round a closed loop."
+      },
+      {
+        "id": "phy-ci-volts",
+        "title": "Power the lamp",
+        "art": "battery",
+        "prompt": "This lamp needs 6 volts. Each cell gives 2 V. Load just enough cells.",
+        "play": {
+          "kind": "collect",
+          "target": 6,
+          "unit": "V",
+          "items": [
+            {
+              "obj": "battery",
+              "value": 2,
+              "label": "2 V",
+              "count": 5
+            }
+          ]
+        },
+        "hints": [
+          "How many volts does one cell give?",
+          "How many volts do two cells give in a line?",
+          "How many twos make 6?"
+        ],
+        "why": "Cells in a line add their volts: 2 + 2 + 2 = 6 V."
       }
     ],
-    "pieces": [
-      {
-        "id": "cell",
-        "obj": "battery",
-        "text": "Cell"
-      },
-      {
-        "id": "bulb",
-        "obj": "bulb",
-        "text": "Lamp"
-      },
-      {
-        "id": "switch",
-        "obj": "switch",
-        "text": "Switch"
-      },
-      {
-        "id": "wire",
-        "obj": "wire",
-        "text": "Wire"
-      }
-    ],
-    "tutorLine": "Every gap needs filling, or nothing flows.",
-    "why": "Current only flows round a complete loop.",
-    "bridge": "One gap anywhere stops the current. Let’s follow the loop."
+    "final": {
+      "title": "The broken torch",
+      "art": "bulb-on",
+      "why": "Foil is a metal, so it can close the loop and light the lamp.",
+      "steps": [
+        {
+          "prompt": "The torch has lost a wire. Which of these could bridge the gap?",
+          "play": {
+            "kind": "sort",
+            "bins": [
+              {
+                "id": "yes",
+                "label": "Bridges the gap"
+              },
+              {
+                "id": "no",
+                "label": "Won’t work"
+              }
+            ],
+            "items": [
+              {
+                "obj": "nail",
+                "text": "Iron nail",
+                "bin": "yes"
+              },
+              {
+                "obj": "foil",
+                "text": "Foil",
+                "bin": "yes"
+              },
+              {
+                "obj": "clip",
+                "text": "Paper clip",
+                "bin": "yes"
+              },
+              {
+                "obj": "stick",
+                "text": "Stick",
+                "bin": "no"
+              },
+              {
+                "obj": "band",
+                "text": "Rubber band",
+                "bin": "no"
+              },
+              {
+                "obj": "chalk",
+                "text": "Chalk",
+                "bin": "no"
+              }
+            ]
+          },
+          "hints": [
+            "What are wires made of inside?",
+            "Which of these are metal?",
+            "Which would you hold safely near electricity?"
+          ]
+        },
+        {
+          "prompt": "Rebuild the torch. Use foil for the missing link.",
+          "play": {
+            "kind": "slots",
+            "scene": "circuit",
+            "result": [
+              "bulb-on"
+            ],
+            "slots": [
+              {
+                "id": "power",
+                "label": "Power",
+                "accept": [
+                  "cell"
+                ]
+              },
+              {
+                "id": "lamp",
+                "label": "Lamp",
+                "accept": [
+                  "bulb"
+                ]
+              },
+              {
+                "id": "control",
+                "label": "Switch",
+                "accept": [
+                  "switch"
+                ]
+              },
+              {
+                "id": "link",
+                "label": "Link",
+                "accept": [
+                  "foil"
+                ]
+              }
+            ],
+            "pieces": [
+              {
+                "id": "cell",
+                "obj": "battery",
+                "text": "Cell"
+              },
+              {
+                "id": "bulb",
+                "obj": "bulb",
+                "text": "Lamp"
+              },
+              {
+                "id": "switch",
+                "obj": "switch",
+                "text": "Switch"
+              },
+              {
+                "id": "foil",
+                "obj": "foil",
+                "text": "Foil"
+              },
+              {
+                "id": "band",
+                "obj": "band",
+                "text": "Rubber band"
+              }
+            ]
+          },
+          "hints": [
+            "What does every circuit need to push the charge?",
+            "Which gap does the foil fill?",
+            "Is there any gap left in the loop?"
+          ]
+        }
+      ]
+    }
   },
   "goal": [
     "Trace a complete conducting path",

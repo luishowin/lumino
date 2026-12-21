@@ -6,7 +6,7 @@
 import { dragArea } from '../../playground/core.mjs?v=106';
 import { obj } from '../../objects.mjs?v=107';
 import { sfx } from '../../sound.mjs?v=89';
-import { apply, esc, piece, put, range } from '../kit.mjs?v=107';
+import { apply, esc, piece, put, range } from '../kit.mjs?v=108';
 
 const pairsOf = spec => spec.pairs ?? [[spec.from, spec.to]];
 const pool = spec => spec.inputs ?? spec.cards;

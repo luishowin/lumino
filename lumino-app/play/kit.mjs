@@ -59,7 +59,7 @@ export function fits(clue, number) {
  * Words, or { obj, n, label }, { blocks: [h, t, o] }, { groups: [4, 4, 3], obj }, { array: [rows, columns], obj },
  * { frac: [filled, parts], shape, uneven } or { text, obj }. */
 export function face(value) {
-  if (typeof value === 'string' || typeof value === 'number') return `<span class="fc-text">${marked(value)}</span>`;
+  if (typeof value === 'string' || typeof value === 'number') return `<span class="fc-text${String(value).length > 14 ? ' long' : ''}">${marked(value)}</span>`;
   if (value.blocks) return renderVisual({ kind: 'blocks', hundreds: value.blocks[0], tens: value.blocks[1], ones: value.blocks[2] });
   if (value.groups) return `<span class="fc-groups">${value.groups.map(n => `<span>${obj(value.obj ?? 'orange').repeat(n)}</span>`).join('')}</span>`;
   if (value.array) return `<span class="fc-array" style="--cols:${value.array[1]}">${obj(value.obj ?? 'orange').repeat(value.array[0] * value.array[1])}</span>`;

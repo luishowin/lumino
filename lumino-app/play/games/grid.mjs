@@ -9,7 +9,7 @@
 import { dragArea, openZones } from '../../playground/core.mjs?v=106';
 import { obj } from '../../objects.mjs?v=107';
 import { sfx } from '../../sound.mjs?v=89';
-import { esc, piece, put, range, shuffle, sum } from '../kit.mjs?v=107';
+import { esc, piece, put, range, shuffle, sum } from '../kit.mjs?v=108';
 
 /** Turn any look into cells (a value, or null for a blank) and lines (the rules between them). */
 export function compile(spec) {

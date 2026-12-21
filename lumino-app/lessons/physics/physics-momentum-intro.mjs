@@ -10,36 +10,318 @@ export default {
     "hook": "Two loaded trolleys roll at the same speed. Which would need a larger push to stop in the same time?",
     "tutorLine": "Write the direction beside the value."
   },
-  "play": {
-    "hints": [
-      "What is trolley A’s momentum?",
-      "Both trolleys move at the same speed. What must match for the momentum to match?",
-      "How much more mass does trolley B need?"
-    ],
-    "kind": "collect",
-    "prompt": "Trolley A has 40 kg rolling at 2 m/s. Trolley B (10 kg, also at 2 m/s) needs the same momentum. Load it with parcels!",
-    "container": "cart",
-    "containerLabel": "Trolley B",
-    "start": 10,
-    "target": 40,
-    "unit": "kg",
-    "items": [
+  "book": {
+    "word": "IMPACT",
+    "scene": "workshop",
+    "pages": [
       {
-        "obj": "parcel",
-        "value": 10,
-        "label": "10 kg",
-        "count": 3
+        "id": "phy-mm-load",
+        "title": "Load the trolley",
+        "art": "parcel",
+        "prompt": "Trolley A: 40 kg at 2 m/s. Load trolley B (10 kg, 2 m/s) with parcels to match its momentum.",
+        "play": {
+          "kind": "collect",
+          "container": "cart",
+          "containerLabel": "Trolley B",
+          "start": 10,
+          "target": 40,
+          "unit": "kg",
+          "items": [
+            {
+              "obj": "parcel",
+              "value": 10,
+              "label": "10 kg",
+              "count": 3
+            },
+            {
+              "obj": "parcel",
+              "value": 5,
+              "label": "5 kg",
+              "count": 2
+            }
+          ]
+        },
+        "hints": [
+          "What is trolley A’s momentum?",
+          "Both trolleys move at the same speed. What must match for the momentum to match?",
+          "How much more mass does trolley B need?"
+        ],
+        "why": "40 kg × 2 m/s = 80 kg m/s for both trolleys."
       },
       {
-        "obj": "parcel",
-        "value": 5,
-        "label": "5 kg",
-        "count": 2
+        "id": "phy-mm-multiply",
+        "title": "Multiply it",
+        "art": "cart",
+        "prompt": "Join each mass and velocity to its momentum.",
+        "play": {
+          "kind": "match",
+          "mode": "lines",
+          "pairs": [
+            [
+              "2 kg at 3 m/s",
+              "6 kg m/s"
+            ],
+            [
+              "5 kg at 2 m/s",
+              "10 kg m/s"
+            ],
+            [
+              "4 kg at 4 m/s",
+              "16 kg m/s"
+            ],
+            [
+              "1 kg at 8 m/s",
+              "8 kg m/s"
+            ]
+          ]
+        },
+        "hints": [
+          "What do you do with the mass and the velocity?",
+          "What is 2 lots of 3?",
+          "Do the units on the right look like kg and m/s together?"
+        ],
+        "why": "Momentum = mass × velocity."
+      },
+      {
+        "id": "phy-mm-which-way",
+        "title": "Which way?",
+        "art": "ball",
+        "prompt": "Right is positive. Sort each momentum by its sign.",
+        "play": {
+          "kind": "sort",
+          "bins": [
+            {
+              "id": "plus",
+              "label": "Positive (→)"
+            },
+            {
+              "id": "minus",
+              "label": "Negative (←)"
+            }
+          ],
+          "items": [
+            {
+              "obj": "cart",
+              "text": "Cart rolls right",
+              "bin": "plus"
+            },
+            {
+              "obj": "ball",
+              "text": "Ball rolls left",
+              "bin": "minus"
+            },
+            {
+              "obj": "bus",
+              "text": "Bus reverses left",
+              "bin": "minus"
+            },
+            {
+              "obj": "runner",
+              "text": "Runner sprints right",
+              "bin": "plus"
+            },
+            {
+              "obj": "parcel",
+              "text": "Trolley pushed left",
+              "bin": "minus"
+            },
+            {
+              "obj": "bike",
+              "text": "Bike rides right",
+              "bin": "plus"
+            }
+          ]
+        },
+        "hints": [
+          "Which direction did we call positive?",
+          "Which way is this thing moving?",
+          "What sign goes with the other direction?"
+        ],
+        "why": "Momentum has a direction, so it carries a sign."
+      },
+      {
+        "id": "phy-mm-dominoes",
+        "title": "Momentum dominoes",
+        "art": "domino",
+        "prompt": "Lay the dominoes so each momentum matches the mass and speed before it.",
+        "play": {
+          "kind": "chain",
+          "tiles": [
+            [
+              "Start",
+              "3 kg at 4 m/s"
+            ],
+            [
+              "12 kg m/s",
+              "2 kg at 5 m/s"
+            ],
+            [
+              "10 kg m/s",
+              "6 kg at 3 m/s"
+            ],
+            [
+              "18 kg m/s",
+              "5 kg at 1 m/s"
+            ],
+            [
+              "5 kg m/s",
+              "End"
+            ]
+          ]
+        },
+        "hints": [
+          "What is the mass on this domino?",
+          "What is its speed?",
+          "What do you get when you multiply them?"
+        ],
+        "why": "3 × 4 = 12, 2 × 5 = 10, 6 × 3 = 18 and 5 × 1 = 5."
+      },
+      {
+        "id": "phy-mm-stick",
+        "title": "Stick together",
+        "art": "cart",
+        "prompt": "A 2 kg cart at 6 m/s hits a still 4 kg cart. They stick. Drag to their speed.",
+        "play": {
+          "kind": "track",
+          "obj": "cart",
+          "from": 0,
+          "to": 8,
+          "tick": 1,
+          "target": 2,
+          "unit": "m/s",
+          "start": 6
+        },
+        "hints": [
+          "How much momentum is there before they crash?",
+          "What is the mass of the two carts stuck together?",
+          "What speed gives 6 kg that same momentum?"
+        ],
+        "why": "2 × 6 = 12 kg m/s before. 6 kg × 2 m/s = 12 kg m/s after."
+      },
+      {
+        "id": "phy-mm-signs",
+        "title": "Add with signs",
+        "art": "magnifier",
+        "prompt": "Two totals forgot the signs. Find them.",
+        "play": {
+          "kind": "spot",
+          "nope": "That total is right. Check the signs.",
+          "items": [
+            {
+              "show": {
+                "obj": "cart",
+                "text": "+6 and −2"
+              },
+              "says": "Total +4"
+            },
+            {
+              "show": {
+                "obj": "cart",
+                "text": "+5 and −5"
+              },
+              "says": "Total +10",
+              "fix": "Total 0"
+            },
+            {
+              "show": {
+                "obj": "cart",
+                "text": "−3 and −4"
+              },
+              "says": "Total −7"
+            },
+            {
+              "show": {
+                "obj": "cart",
+                "text": "+8 and −3"
+              },
+              "says": "Total +11",
+              "fix": "Total +5"
+            },
+            {
+              "show": {
+                "obj": "cart",
+                "text": "+2 and +2"
+              },
+              "says": "Total +4"
+            }
+          ]
+        },
+        "hints": [
+          "Are the two carts moving the same way or opposite ways?",
+          "What happens when you add a negative number?",
+          "Can two equal and opposite momenta cancel out?"
+        ],
+        "why": "Opposite directions cancel: +5 and −5 make 0."
       }
     ],
-    "tutorLine": "Same speed, so match the mass.",
-    "why": "40 kg × 2 m/s = 80 kg m/s for both trolleys.",
-    "bridge": "Momentum is mass times velocity. Let’s see why direction matters too."
+    "final": {
+      "title": "Crash test",
+      "art": "parcel",
+      "why": "6 kg × 2 m/s = 12 kg m/s, shared by 12 kg: 1 m/s.",
+      "steps": [
+        {
+          "prompt": "Weigh the parcel trolley.",
+          "play": {
+            "kind": "weigh",
+            "unknowns": [
+              {
+                "obj": "parcel",
+                "name": "parcel trolley",
+                "is": 6
+              }
+            ],
+            "weights": [
+              1,
+              2,
+              5
+            ],
+            "max": 10,
+            "unit": "kg"
+          },
+          "hints": [
+            "Which way does the scale tip?",
+            "Which weights make the pans level?",
+            "What do the weights on the level pan add up to?"
+          ]
+        },
+        {
+          "prompt": "It rolls right at 2 m/s. Drag to its momentum in kg m/s.",
+          "play": {
+            "kind": "track",
+            "obj": "parcel",
+            "from": 0,
+            "to": 20,
+            "tick": 1,
+            "labelEvery": 2,
+            "target": 12,
+            "unit": "kg m/s"
+          },
+          "hints": [
+            "What is the trolley’s mass?",
+            "What is its velocity?",
+            "What is the mass times the velocity?"
+          ]
+        },
+        {
+          "prompt": "It hits a still 6 kg trolley and they stick. Drag to their speed.",
+          "play": {
+            "kind": "track",
+            "obj": "cart",
+            "from": 0,
+            "to": 4,
+            "tick": 1,
+            "target": 1,
+            "unit": "m/s",
+            "start": 2
+          },
+          "hints": [
+            "How much momentum is there before the crash?",
+            "How heavy are the two trolleys together?",
+            "What speed gives that mass the same momentum?"
+          ]
+        }
+      ]
+    }
   },
   "goal": [
     "Calculate momentum with a direction",

@@ -1,7 +1,7 @@
 import { mountOnboarding } from './lumino-app/onboarding.mjs?v=86';
-import { adventureMarkup, mountAdventure } from './adventure/game.mjs?v=107';
-import { mountStory, storySession } from './lumino-app/story-lesson.mjs?v=107';
-import { bookSession, mountBook } from './lumino-app/book/book.mjs?v=107';
+import { adventureMarkup, mountAdventure } from './adventure/game.mjs?v=108';
+import { mountStory, storySession } from './lumino-app/story-lesson.mjs?v=108';
+import { bookSession, mountBook } from './lumino-app/book/book.mjs?v=108';
 import { LESSONS, RIVALS, TROPHIES, TUTORS } from './lumino-app/content.mjs?v=106';
 import { SUBJECTS, levelsFor, subjectById, topicById } from './lumino-app/curriculum.mjs?v=85';
 import { hydrate, spr, uiIcon } from './lumino-app/pixel-art.mjs?v=81';
@@ -10,13 +10,13 @@ import { displayName, escapeHTML, mountProfile } from './lumino-app/profile.mjs?
 import { bindWorkshop, workshopMarkup } from './lumino-app/cart-workshop.mjs?v=34';
 import { drawDistanceGraph, getPracticeSession, MOTION_SKILLS } from './lumino-app/physics-motion.mjs?v=106';
 import { CART_ID, PLAYGROUNDS, centerCurrentLesson, currentLesson, drawRoadmap, mapMarkup, roadmapBands } from './lumino-app/roadmap.mjs?v=106';
-import { bindPractiseHome, bindSession, clearSessions, loadSessions, newSession, practiseHomeMarkup, saveSessions, sessionMarkup, sessionTitle, suggestionsFor } from './lumino-app/practise.mjs?v=107';
+import { bindPractiseHome, bindSession, clearSessions, loadSessions, newSession, practiseHomeMarkup, saveSessions, sessionMarkup, sessionTitle, suggestionsFor } from './lumino-app/practise.mjs?v=108';
 import { createMockTutor } from './lumino-app/tutor-client.mjs?v=106';
 import { tutorPose } from './lumino-app/tutor-poses.mjs?v=69';
 import { mountNumberBalance } from './lumino-app/playground/number-balance.mjs?v=106';
-import { LEVELS, puzzleBook } from './lumino-app/play/generate.mjs?v=107';
+import { LEVELS, puzzleBook } from './lumino-app/play/generate.mjs?v=108';
 import { jingle, setSound, sfx } from './lumino-app/sound.mjs?v=89';
-import { confetti } from './lumino-app/play/play.mjs?v=107';
+import { confetti } from './lumino-app/play/play.mjs?v=108';
 import { byId } from './lumino-app/lessons/index.mjs';
 
 const stage = document.querySelector('#stage');

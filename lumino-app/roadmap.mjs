@@ -1,6 +1,7 @@
 import { levelsFor, topicById } from './curriculum.mjs?v=85';
 import { byId, starters } from './lessons/index.mjs';
 import { MOTION_SKILLS } from './physics-motion.mjs?v=106';
+import { obj } from './objects.mjs?v=107';
 
 export const CART_ID = 'cart-workshop';
 const game = (id, title) => ({ type: 'game', id, title });
@@ -102,10 +103,6 @@ export function currentLesson(bands, results, startId) {
   return [...lessons.slice(start), ...lessons.slice(0, start)].find(item => !results[item.id]);
 }
 
-const compass = Array.from({ length: 32 }, (_, i) =>
-  `<line x1="40" y1="12" x2="40" y2="${i % 8 === 0 ? 3 : 8}" stroke-width="${i % 8 === 0 ? 2.5 : 1.5}" transform="rotate(${i * 11.25} 40 40)"/>`
-).join('');
-
 // Two overlapping ticks, like a read message: this one is done.
 const TICKS = '<svg class="map-ticks" viewBox="0 0 18 11" aria-hidden="true"><path d="M1 6l3 3.2L10.5 1.5"/><path d="M7.2 8.6l.8.6L15.5 1.5"/></svg>';
 
@@ -113,7 +110,18 @@ function chapterLevel(label) {
   return `<span class="chapter-level"><i></i><span>${label}</span><i></i></span>`;
 }
 
-function nodeMarkup(item, side, state, current, subjectName) {
+// Every stop shows a picture, so a stop can be found without reading: a lesson its first puzzle, the rest what they are.
+const SUBJECT_ART = { math: 'coin', physics: 'cart', chemistry: 'beaker', biology: 'leaf', english: 'book' };
+const STOP_ART = { puzzles: 'chest', game: 'parachute', playground: 'scale', sandbox: 'gear' };
+function stopArt(item, subjectId) {
+  if (item.id === CART_ID) return 'cart';
+  if (item.type !== 'lesson') return STOP_ART[item.type] ?? 'star';
+  const { content } = item;
+  return content.book?.pages?.[0]?.art ?? content.play?.obj ?? content.play?.items?.find(entry => entry.obj)?.obj
+    ?? content.play?.pieces?.find(entry => entry.obj)?.obj ?? SUBJECT_ART[subjectId] ?? 'star';
+}
+
+function nodeMarkup(item, side, state, current, subjectName, subjectId) {
   if (item.type === 'end') {
     return `<li class="map-stop map-end"><button type="button" class="map-band-heading map-end-marker"
         data-node-state="end" data-map-node="${item.id}">
@@ -128,7 +136,8 @@ function nodeMarkup(item, side, state, current, subjectName) {
   const shown = done && !active ? TICKS + detail : detail;
   return `<li class="map-stop" data-side="${side}"><button type="button" class="map-node" data-node-state="${active ? 'current' : done ? 'completed' : item.type}"
       data-map-node="${item.id}" aria-label="${label}" ${active ? 'aria-current="step"' : ''}>
-    <span class="map-node-icon" aria-hidden="true">${active ? '<span class="map-bob"><i class="map-glow"></i><i class="map-ring"></i>' : ''}<svg viewBox="0 0 80 80"><use href="#map-compass"/></svg><b>${item.number ?? '★'}</b>${active ? '<em class="map-play">Play!</em></span>' : ''}</span>
+    <span class="map-node-icon" aria-hidden="true">${active ? '<span class="map-bob"><i class="map-glow"></i><i class="map-ring"></i>' : ''}<span class="map-stone">${obj(stopArt(item, subjectId))}</span>${
+      done && !active ? `<span class="map-badge">${obj('star')}</span>` : item.type === 'sandbox' ? '<span class="map-badge soon">Soon</span>' : ''}${active ? '<em class="map-play">Play ▶</em></span>' : ''}</span>
     <span class="map-node-text"><b>${item.title}</b>${item.subtitle ? `<small>${item.subtitle}</small>` : ''}
       <small class="map-status">${shown}</small></span></button></li>`;
 }
@@ -137,7 +146,6 @@ export function mapMarkup(subject, bands, state, current) {
   let stop = 0, placed = false;
   const placement = state.plans[subject.id];
   return `<div class="roadmap" role="region" aria-label="${subject.name} roadmap">
-    <svg width="0" height="0" aria-hidden="true" class="compass-def"><defs><g id="map-compass" stroke="currentColor" stroke-linecap="round">${compass}<circle cx="40" cy="40" r="25.5" stroke-width="2.5"/></g></defs></svg>
     <svg class="roadmap-route" aria-hidden="true"></svg>
     ${bands.map((band, index) => {
       const suggested = !placed && placement?.levels[placement.topicId] === band.level.id;
@@ -147,7 +155,7 @@ export function mapMarkup(subject, bands, state, current) {
       return `<section class="map-band" style="--scene:url('../assets/parks/${band.scene}.webp')${seam}" aria-label="Topic ${index + 1} · ${band.name}" ${suggested ? 'data-placement' : ''}>
         <header class="map-band-heading">${chapterLevel(band.level.name)}
         <h3 class="chapter-title">${band.name}</h3><p><span>Topic ${index + 1} · ${band.subtitle}</span>${suggested ? '<span class="placement-chip">Your level</span>' : ''}</p></header>
-        <ol class="map-nodes">${band.nodes.map(item => nodeMarkup(item, stop++ % 2 ? 'right' : 'left', state, current, subject.name)).join('')}</ol></section>`;
+        <ol class="map-nodes">${band.nodes.map(item => nodeMarkup(item, stop++ % 2 ? 'right' : 'left', state, current, subject.name, subject.id)).join('')}</ol></section>`;
     }).join('')}</div>`;
 }
 

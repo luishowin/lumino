@@ -9,7 +9,7 @@ import { AVATARS, NAME_LIMIT, boostRemaining, clearProgress, completeClass, comp
 import { displayName, escapeHTML, mountProfile } from './lumino-app/profile.mjs?v=106';
 import { bindWorkshop, workshopMarkup } from './lumino-app/cart-workshop.mjs?v=34';
 import { drawDistanceGraph, getPracticeSession, MOTION_SKILLS } from './lumino-app/physics-motion.mjs?v=106';
-import { CART_ID, PLAYGROUNDS, centerCurrentLesson, currentLesson, drawRoadmap, mapMarkup, roadmapBands } from './lumino-app/roadmap.mjs?v=106';
+import { CART_ID, PLAYGROUNDS, centerCurrentLesson, currentLesson, drawRoadmap, mapMarkup, roadmapBands } from './lumino-app/roadmap.mjs?v=109';
 import { bindPractiseHome, bindSession, clearSessions, loadSessions, newSession, practiseHomeMarkup, saveSessions, sessionMarkup, sessionTitle, suggestionsFor } from './lumino-app/practise.mjs?v=108';
 import { createMockTutor } from './lumino-app/tutor-client.mjs?v=106';
 import { tutorPose } from './lumino-app/tutor-poses.mjs?v=69';
@@ -949,7 +949,7 @@ function bindBoost(node, isLearn) {
     if (!daily) return;
     const today = localDay();
     const offer = Boolean(next && !remaining && (state.boostDay === null || state.boostDay < today));
-    daily.querySelector('[data-daily-label]').textContent = next ? 'Start today’s lesson' : 'Review a lesson';
+    daily.querySelector('[data-daily-label]').textContent = next ? 'Play' : 'Review a lesson';
     daily.classList.toggle('xp-offer', offer);
     countdown.textContent = next && remaining ? 'Double stars are on!'
       : offer ? 'Start a lesson for 30 minutes of double stars' : '';

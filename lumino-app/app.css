@@ -668,7 +668,6 @@ body:has(.has-roadmap){background:var(--bg)}
 .roadmap-route{position:absolute;inset:0;z-index:2;width:100%;height:100%;pointer-events:none;overflow:visible}
 .roadmap-route path{fill:none;stroke:var(--muted);stroke-width:3;stroke-linecap:round;stroke-dasharray:.1 10;opacity:.8}
 .roadmap-route path.reached{stroke:var(--mint);opacity:1}
-.compass-def{position:absolute;pointer-events:none}
 .map-band-heading{z-index:3}
 .map-nodes{position:relative;z-index:3;display:grid;gap:1.25rem;list-style:none;margin:1.25rem auto 0;padding:0}
 .map-stop{display:flex;align-items:center;min-height:5.6rem;padding-inline:3%}
@@ -918,3 +917,111 @@ html:not(.reduce-motion) .update-toast{animation:enter .35s var(--ease) both}
   .ranks-page:has(> section + section){grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;column-gap:1.75rem}
   .ranks-page .trophies{max-width:none;grid-template-columns:repeat(auto-fill,minmax(9rem,1fr))}
 }
+
+/* ---------- Toy pieces on the home screen ----------
+   Cream pills with an ink outline and a solid edge underneath that they sink into when pressed;
+   each topic starts at a wooden signpost, and every stop on the road is a picture stone. */
+:root{
+  --toy-ink:#10222c;--toy-paper:#fffdf5;--toy-paper2:#f6ead0;--toy-brown:#7a4a1f;
+  --toy-green:#3ddc84;--toy-green-d:#1b9a57;--toy-yellow:#ffd52e;--toy-yellow-d:#c48d00;--toy-purple-d:#5b33c4;
+  --toy-blue-d:#1f66b8;--toy-pink-d:#c4437e;--toy-coral:#ff6b57;--toy-coral-d:#b8392a;
+  --round:"Nunito","Inter",system-ui,sans-serif;--toy-spring:cubic-bezier(.34,1.56,.64,1);
+}
+.home .stat,.home .subject-picker summary,.daily-lesson .btn{
+  --c:var(--toy-paper);--d:var(--toy-brown);border:0;background:var(--c);color:var(--toy-ink);
+  box-shadow:0 0 0 3px var(--toy-ink),0 5px 0 3px var(--d);
+  transition:transform .15s var(--toy-spring),box-shadow .15s var(--toy-spring),filter .15s;-webkit-tap-highlight-color:transparent}
+:is(.daily-lesson .btn,.home .stat-link,.home .subject-picker summary):active{transform:translateY(4px);box-shadow:0 0 0 3px var(--toy-ink),0 1px 0 3px var(--d)}
+@media (hover:hover){:is(.daily-lesson .btn,.home .stat-link,.home .subject-picker summary):hover{filter:brightness(1.06);transform:translateY(-2px)}}
+.daily-lesson .btn:focus-visible{outline:4px solid #46a6ff;outline-offset:5px}
+
+/* Top bar: a big subject switch and stat pills. */
+.home .topbar{gap:.8rem}
+.home .brand{font:900 1.35rem/1 var(--round);letter-spacing:-.01em}
+.home .brand .mark{width:2.4rem;height:2.4rem;filter:drop-shadow(0 3px 0 rgb(16 34 44 / .5))}
+.home .subject-picker summary{min-height:2.9rem;padding:.3rem .9rem .3rem .5rem;border-radius:999px;clip-path:none;font:900 1.05rem/1 var(--round)}
+.home .subject-picker summary::before{content:none}
+.home .subject-picker summary .ui-icon{width:2rem;height:2rem}
+.home .subject-picker summary i{border-color:var(--toy-ink)}
+.home .subject-picker[open] summary{--c:#fff3c2}
+.home .stats{gap:.65rem}
+.home .stat{min-height:2.6rem;padding:.15rem .8rem .15rem .45rem;border-radius:999px;clip-path:none;font:900 1.1rem/1 var(--round);gap:.35rem}
+.home .stat .sprite,.home .stat img{width:1.6rem;height:1.6rem}
+.home .stat-link{cursor:pointer}
+.home .stat-link:hover{background:var(--c)}
+.home .boost-chip{--c:#b36bff;--d:#5b2fc0;color:#fff}
+@media (min-width:64rem){
+  .home .stat .sr{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:nowrap;margin-left:.1rem;font:800 .75rem/1 var(--round);color:#5b6b75}
+}
+/* Phones: the subject's picture says which subject it is; the name would only be cut off. */
+@media (max-width:30rem){.home .subject-picker .picker-name{display:none}.home .subject-picker summary{padding-inline:.45rem .75rem}}
+@media (max-width:24rem){.home .brand span{display:none}.home .stats{gap:.45rem}.home .stat{padding-inline:.35rem .6rem}}
+
+/* The folded dock's section switch and the big green Play button. */
+.dock .dock-expand{min-height:3rem;border:0;border-radius:999px;background:var(--toy-paper);color:var(--toy-ink);font:900 1rem/1 var(--round);box-shadow:0 0 0 3px var(--toy-ink),0 5px 0 3px var(--toy-brown)}
+.has-roadmap .daily-lesson .btn{--c:var(--toy-green);--d:var(--toy-green-d);display:flex;align-items:center;justify-content:center;gap:.55rem;width:auto;min-width:11rem;min-height:3.6rem;
+  padding:.4rem 1.6rem .4rem 1.1rem;border-radius:999px;clip-path:none;font:900 1.45rem/1 var(--round);color:var(--toy-ink);animation:toy-breathe 1.8s ease-in-out infinite}
+.has-roadmap .daily-lesson .btn::before{content:"";flex:none;position:static;inset:auto;width:0;height:0;border-block:.62rem solid transparent;border-left:1rem solid currentColor;clip-path:none;background:none}
+.has-roadmap .daily-lesson .btn small{display:none}
+.has-roadmap .daily-lesson .btn.xp-offer{--c:#c9a6ff;--d:var(--toy-purple-d)}
+.has-roadmap .dock.is-compact .daily-lesson .btn{min-height:3rem;font-size:1.1rem}
+@media (max-width:30rem){.has-roadmap .daily-lesson .btn{min-height:3.2rem;font-size:1.25rem}}
+@media (min-width:80rem) and (min-height:40rem){.has-roadmap .dock .daily-lesson .btn{width:100%;padding-block:.4rem}}
+@keyframes toy-breathe{50%{scale:1.05}}
+@media (prefers-reduced-motion:reduce){.has-roadmap .daily-lesson .btn{animation:none}}
+:root.reduce-motion .has-roadmap .daily-lesson .btn{animation:none}
+
+/* Each topic starts at a wooden signpost planted by the road. */
+.map-band-heading{gap:.45rem;padding:.9rem 1.6rem 1rem;border-radius:1.2rem;text-shadow:none;transform:rotate(-1.2deg);
+  background:linear-gradient(#e6b878,#c98d4c);box-shadow:0 0 0 3.5px var(--toy-ink),0 7px 0 3.5px #6b3e17,inset 0 2px 0 rgb(255 255 255 / .35)}
+.map-band-heading::before{content:none}
+.map-band-heading::after{content:"";position:absolute;z-index:-1;left:50%;top:100%;width:.9rem;height:4.5rem;translate:-50% 0;background:#8a5629;box-shadow:0 0 0 3px var(--toy-ink)}
+.map-band:first-of-type .map-band-heading{min-height:0;margin-top:max(3rem,calc(50dvh - 16rem))}
+.map-band-heading .chapter-title{color:var(--toy-ink);font:900 clamp(1.7rem,6.4vw,2.4rem)/1.05 var(--round);letter-spacing:-.015em}
+.map-band-heading p{color:#3d2610;font:800 .95rem/1.2 var(--round)}
+.chapter-level{padding:.3rem .8rem;border-radius:999px;background:var(--toy-ink);color:var(--toy-yellow);font:900 .72rem/1 var(--round);letter-spacing:.14em}
+.chapter-level::before,.chapter-level::after,.chapter-level i{display:none}
+.map-band-heading .placement-chip{padding:.25rem .6rem;border-radius:999px;clip-path:none;background:var(--toy-yellow);box-shadow:0 0 0 2px var(--toy-ink);font:900 .72rem/1 var(--round)}
+.map-end-marker.map-band-heading{transform:rotate(1deg)}
+
+/* Stops: a picture stone with its name on a label underneath. */
+.map-nodes{gap:2.4rem;margin-top:3.4rem}
+.map-stop{min-height:7.4rem}
+.map-node,.map-stop[data-side="right"] .map-node{flex-direction:column;align-items:center;gap:.55rem;padding:0;color:var(--toy-ink)}
+.map-node-icon{flex:0 0 auto;width:6.2rem;color:var(--toy-ink)}
+.map-stone{position:relative;display:grid;place-items:center;width:100%;height:100%;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff 0 18%,var(--toy-paper) 45%,var(--toy-paper2));
+  box-shadow:0 0 0 4px var(--toy-ink),0 7px 0 4px #8c8f9b,inset 0 -6px 0 rgb(16 34 44 / .08);transition:transform .2s var(--toy-spring)}
+.map-stone .obj{width:68%;height:68%;filter:drop-shadow(0 3px 2px rgb(16 34 44 / .3))}
+.map-node:hover .map-stone,.map-node:focus-visible .map-stone{transform:translateY(-4px) rotate(-4deg)}
+.map-node:active .map-stone{transform:translateY(3px)}
+.map-node-text{justify-items:center;gap:.1rem;max-width:12.5rem;padding:.4rem .85rem .45rem;border-radius:1rem;clip-path:none;text-align:center;
+  background:var(--toy-paper);box-shadow:0 0 0 3px var(--toy-ink),0 4px 0 3px var(--toy-brown);overflow-wrap:break-word}
+.map-node-text::before{content:none}
+.map-node-text b{font:900 1.05rem/1.15 var(--round);color:var(--toy-ink);text-wrap:balance}
+.map-node-text small{font:700 .78rem/1.2 var(--round);color:#5b6b75}
+.map-node:hover .map-node-text{background:#fff}
+.map-ticks{display:none}
+/* Done: a green stone with a gold star pinned on. */
+.map-node[data-node-state="completed"] .map-stone{background:radial-gradient(circle at 35% 30%,#fff 0 14%,#bff5d8 45%,#7fe0ad);box-shadow:0 0 0 4px var(--toy-ink),0 7px 0 4px var(--toy-green-d)}
+.map-node[data-node-state="completed"] :is(.map-node-text b,.map-node-text small){color:var(--toy-ink)}
+.map-node[data-node-state="completed"] .map-status{color:var(--toy-green-d)}
+.map-badge{position:absolute;right:-.35rem;top:-.35rem;z-index:3;display:grid;place-items:center;width:2.4rem;height:2.4rem;rotate:14deg}
+.map-badge .obj{width:100%;height:100%;filter:drop-shadow(0 2px 0 var(--toy-ink))}
+.map-badge.soon{width:auto;height:auto;padding:.2rem .5rem;border-radius:999px;background:var(--toy-ink);color:var(--toy-paper);font:900 .7rem/1 var(--round);rotate:10deg}
+.map-node[data-node-state="sandbox"] .map-stone{filter:grayscale(.85) brightness(.92)}
+.map-node[data-node-state="puzzles"] .map-stone{background:radial-gradient(circle at 35% 30%,#fff 0 14%,#ffe9a8 45%,#ffcf4d);box-shadow:0 0 0 4px var(--toy-ink),0 7px 0 4px var(--toy-yellow-d)}
+.map-node[data-node-state="game"] .map-stone{background:radial-gradient(circle at 35% 30%,#fff 0 14%,#cfe8ff 45%,#8cc8ff);box-shadow:0 0 0 4px var(--toy-ink),0 7px 0 4px var(--toy-blue-d)}
+.map-node[data-node-state="playground"] .map-stone{background:radial-gradient(circle at 35% 30%,#fff 0 14%,#ffd9ea 45%,#ff9fca);box-shadow:0 0 0 4px var(--toy-ink),0 7px 0 4px var(--toy-pink-d)}
+/* The stop to play now: a bigger stone, a red Play button and a yellow card. */
+.map-node[data-node-state="current"]{gap:1.3rem}
+.map-node[data-node-state="current"] .map-node-icon{width:8.6rem}
+.map-node[data-node-state="current"] .map-stone{background:radial-gradient(circle at 35% 30%,#fff 0 16%,#fff3b0 45%,#ffd52e);box-shadow:0 0 0 5px var(--toy-ink),0 9px 0 5px var(--toy-yellow-d)}
+.map-node[data-node-state="current"] .map-node-text{padding:.55rem 1rem .6rem;background:var(--toy-yellow);box-shadow:0 0 0 3.5px var(--toy-ink),0 5px 0 3.5px var(--toy-yellow-d)}
+.map-node[data-node-state="current"] .map-node-text b{font-size:1.25rem}
+.map-node[data-node-state="current"] .map-status{color:var(--toy-ink)}
+.map-bob::before{content:none}
+.map-play{top:auto;bottom:-1.35rem;padding:.4rem .95rem;border-radius:999px;background:var(--toy-coral);color:#fff;font:900 1.05rem/1 var(--round);letter-spacing:.02em;text-transform:none;
+  box-shadow:0 0 0 3px var(--toy-ink),0 4px 0 3px var(--toy-coral-d)}
+.map-node[data-node-state="current"]:hover .map-play{filter:brightness(1.08)}
+.map-ring{border-width:5px;border-color:#fff}

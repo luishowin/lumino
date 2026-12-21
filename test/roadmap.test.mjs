@@ -80,8 +80,9 @@ test('the dock selection, highlighted node and centered scroll target agree', ()
   // Finished stops show the double tick; only the current stop glows and bobs.
   assert.equal(html.match(/class="map-ticks"/g).length, 3);
   assert.equal(html.match(/class="map-glow"/g).length, 1);
-  assert.equal(html.match(/<line /g).length, 32);
-  assert.equal(html.match(/stroke-width="2.5" transform/g).length, 4);
+  // Every stop is a picture stone; the three finished ones wear a star.
+  assert.equal(html.match(/class="map-stone"/g).length, html.match(/class="map-node"/g).length);
+  assert.equal(html.match(/class="map-badge"/g).length, 3);
   const port = { clientHeight: 600, scrollTop: 100, getBoundingClientRect: () => ({ top: 40 }),
     querySelector(selector) {
       assert.equal(selector, '[aria-current="step"]');

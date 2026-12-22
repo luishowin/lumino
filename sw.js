@@ -1,8 +1,8 @@
-const CACHE = "lumino-v110";
+const CACHE = "lumino-v113";
 const RUNTIME = "lumino-runtime";
 const ASSETS = [
   "./", "./index.html?v=109", "./lumino-app/", "./lumino-app/index.html?v=109", "./learn.html", "./about.html",
-  "./styles.css", "./landing.css", "./app.js?v=109", "./manifest.webmanifest", "./assets/lumino-icon-192.png?v=46", "./assets/lumino-icon-512.png", "./assets/lumino-maskable.png",
+  "./styles.css", "./landing.css", "./app.js?v=112", "./manifest.webmanifest", "./assets/lumino-icon-192.png?v=46", "./assets/lumino-icon-512.png", "./assets/lumino-maskable.png",
   "./assets/lumino-icon-192-white.png?v=67", "./assets/lumino-icon-512-white.png?v=67", "./assets/lumino-maskable-white.png?v=67", "./assets/lumino-apple-touch-white.png?v=67",
   "./assets/lumino-preview.png?v=47", "./assets/lumino-favicon.png?v=46", "./assets/lumino-fire-hydrant.webp", "./assets/lumino-grass-soil.webp",
   "./assets/lumino-linda.webp?v=19", "./assets/lumino-charles.webp?v=19",
@@ -11,7 +11,7 @@ const ASSETS = [
   "./assets/landscapes/city.webp", "./assets/landscapes/rainforest.webp", "./assets/landscapes/desert.webp",
   "./assets/parks/spring-summer.webp", "./assets/parks/summer-autumn.webp", "./assets/parks/autumn-winter.webp",
   "./assets/parks/spring.webp", "./assets/parks/summer.webp", "./assets/parks/autumn.webp", "./assets/parks/winter.webp",
-  "./assets/parks/winter-spring.webp", "./assets/parks/winter-winter-spring.webp", "./assets/parks/winter-spring-spring.webp",
+  "./assets/parks/winter-spring.webp", "./assets/parks/signpost.webp", "./assets/parks/winter-winter-spring.webp", "./assets/parks/winter-spring-spring.webp",
   "./assets/onboarding/tip-the-pan.webp", "./assets/onboarding/lift-a-weight.webp",
   "./assets/onboarding/match-the-move.webp", "./assets/onboarding/mystery-weight.webp",
   "./assets/onboarding/sandpit.webp", "./assets/onboarding/wooden-bridge.webp",
@@ -24,10 +24,10 @@ const ASSETS = [
   "./assets/ui-icons/avatar-coral.webp", "./assets/ui-icons/avatar-sky.webp",
   "./lumino-app/onboarding.mjs?v=86", "./lumino-app/onboarding.css?v=86",
   "./tutor/assets/linda.webp", "./tutor/assets/charles.webp", "./tutor/assets/charles-avatar.webp",
-  "./lumino-app/app.css?v=110", "./lumino-app/practise.css?v=105", "./lumino-app/practise.mjs?v=108", "./lumino-app/tutor-client.mjs?v=106", "./lumino-app/content.mjs?v=106", "./lumino-app/curriculum.mjs?v=85",
+  "./lumino-app/app.css?v=113", "./lumino-app/practise.css?v=105", "./lumino-app/practise.mjs?v=108", "./lumino-app/tutor-client.mjs?v=106", "./lumino-app/content.mjs?v=106", "./lumino-app/curriculum.mjs?v=85",
   "./lumino-app/pixel-art.mjs?v=81", "./lumino-app/progress.mjs?v=106", "./lumino-app/shortcut.mjs?v=68", "./lumino-app/install-guide.mjs?v=1",
   "./lumino-app/profile.mjs?v=106", "./lumino-app/guardian-preview.mjs?v=85",
-  "./lumino-app/roadmap.mjs?v=109", "./lumino-app/physics-motion.mjs?v=106", "./lumino-app/cart-workshop.mjs?v=34",
+  "./lumino-app/roadmap.mjs?v=112", "./lumino-app/physics-motion.mjs?v=106", "./lumino-app/cart-workshop.mjs?v=34",
   "./lumino-app/balance-workshop.mjs?v=106", "./lumino-app/workshop/", "./lumino-app/workshop/index.html?v=109",
   "./lumino-app/story-lesson.css?v=105",
   "./lumino-app/story-lesson.mjs?v=108",
